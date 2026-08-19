@@ -1,0 +1,7 @@
+{
+  "domainSeparator": "2",
+  "claimValue": "85",
+  "credentialBindingField": "12345",
+  "salt": "999",
+  "expectedCommitment": "1cfb69e9bf23f9c57bb0afa50b5f16e0b77ea2304accb71ae3e0fb3449b66261"
+}

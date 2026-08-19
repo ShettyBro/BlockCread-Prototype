@@ -1,0 +1,51 @@
+.env
+node_modules/
+dist/
+build/
+circuits/build/*
+circuits/ptau/
+*.zkey
+contracts/artifacts/
+contracts/cache/
+
+# Without this, the deployed Docker image would have no ZKP proving capability, because
+# circuits/build/ was entirely gitignored, so a fresh clone/ZIP (the actual deployment
+# path, no separate build step regenerates these) never had the compiled artifacts. Only
+# the exact 3 files per circuit that lib/zkp/prover.js and verifier.js load at runtime are
+# un-ignored below -- not the *_js/ witness-calculator dirs, .r1cs/.sym compiler
+# intermediates, the duplicate top-level *_final.zkey copies, or poseidon_test artifacts
+# (none of those are read at runtime). These are confirmed to be the original
+# trusted-setup output (SHA-256 hashes cross-checked against
+# zkp_circuits.verification_key_hash already stored in the database), not regenerated.
+!circuits/
+!circuits/build/
+!circuits/build/cgpa_at_least/
+circuits/build/cgpa_at_least/*
+!circuits/build/cgpa_at_least/circuit.wasm
+!circuits/build/cgpa_at_least/circuit_final.zkey
+!circuits/build/cgpa_at_least/verification_key.json
+
+!circuits/build/qualification_match/
+circuits/build/qualification_match/*
+!circuits/build/qualification_match/circuit.wasm
+!circuits/build/qualification_match/circuit_final.zkey
+!circuits/build/qualification_match/verification_key.json
+
+!circuits/build/academic_eligibility/
+circuits/build/academic_eligibility/*
+!circuits/build/academic_eligibility/circuit.wasm
+!circuits/build/academic_eligibility/circuit_final.zkey
+!circuits/build/academic_eligibility/verification_key.json
+
+!circuits/build/backlogs_at_most/
+circuits/build/backlogs_at_most/*
+!circuits/build/backlogs_at_most/circuit.wasm
+!circuits/build/backlogs_at_most/circuit_final.zkey
+!circuits/build/backlogs_at_most/verification_key.json
+
+!circuits/build/semester_at_least/
+circuits/build/semester_at_least/*
+!circuits/build/semester_at_least/circuit.wasm
+!circuits/build/semester_at_least/circuit_final.zkey
+!circuits/build/semester_at_least/verification_key.json
+

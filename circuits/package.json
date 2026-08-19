@@ -1,0 +1,12 @@
+{
+  "name": "blockcred-circuits",
+  "version": "1.0.0",
+  "description": "Circom zero-knowledge circuits for BlockCred credential claim proofs",
+  "main": "index.js",
+  "private": true,
+  "type": "commonjs",
+  "dependencies": {
+    "circomlib": "^2.0.5",
+    "snarkjs": "^0.7.5"
+  }
+}

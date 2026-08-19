@@ -1,0 +1,36 @@
+{
+  "name": "blockcred-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BlockCred backend — Express API + internal async job processor (single process)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "engines": {
+    "node": ">=24.18.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1110.0",
+    "@aws-sdk/s3-request-presigner": "3.1110.0",
+    "@noble/curves": "2.3.0",
+    "@prisma/client": "6.19.3",
+    "bcryptjs": "3.0.3",
+    "canonicalize": "2.1.0",
+    "circomlibjs": "^0.1.7",
+    "cookie-parser": "1.4.7",
+    "cors": "2.8.6",
+    "dotenv": "17.4.2",
+    "ethers": "6.17.0",
+    "express": "5.2.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "9.0.3",
+    "pdfkit": "0.19.1",
+    "qrcode": "1.5.4",
+    "sharp": "0.35.3",
+    "snarkjs": "^0.7.5"
+  },
+  "devDependencies": {
+    "prisma": "6.19.3"
+  }
+}

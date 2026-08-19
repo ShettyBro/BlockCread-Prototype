@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
+    <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="/favicon/site.webmanifest" />
+    <meta name="theme-color" content="#f5f3ee" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BlockCred — Certificates people can trust</title>
+    <meta name="description" content="BlockCred issues blockchain-anchored academic certificates that anyone can verify in seconds, with student-controlled sharing and zero-knowledge proofs." />
+
+    <!-- Open Graph / link previews (WhatsApp, etc.) — without these, previews fall back
+         to the small favicon and stretch it, which is why it looked blurry. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://block-cread-sas-prototype.vercel.app/" />
+    <meta property="og:title" content="BlockCred — Certificates people can trust" />
+    <meta property="og:description" content="Blockchain-anchored academic certificates, verifiable by anyone in seconds — with student-controlled sharing and zero-knowledge proofs." />
+    <meta property="og:image" content="https://block-cread-sas-prototype.vercel.app/logo.png" />
+    <meta property="og:image:width" content="1254" />
+    <meta property="og:image:height" content="1254" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="BlockCred — Certificates people can trust" />
+    <meta name="twitter:description" content="Blockchain-anchored academic certificates, verifiable by anyone in seconds — with student-controlled sharing and zero-knowledge proofs." />
+    <meta name="twitter:image" content="https://block-cread-sas-prototype.vercel.app/logo.png" />
+    <script>
+      (function () {
+        var stored = localStorage.getItem("blockcred-theme");
+        var theme = stored === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

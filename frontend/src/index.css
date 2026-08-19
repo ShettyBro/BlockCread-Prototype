@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+
+  /* Light theme — warm neutrals (ivory / moondust / smoke), not cold blue-white.
+     The blue/cyan accent family stays identical to dark mode for brand consistency. */
+  --bg: #f5f3ee;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --border: #e6e1d6;
+  --border-strong: #d4cdbd;
+  --ink: #201d18;
+  --ink-muted: #6b6355;
+  --ink-faint: #978f7e;
+
+  --accent: #2878ff;
+  --accent-soft: #20d9ff;
+  --accent-bright: #9edcff;
+  --accent-deep: #1a4fb0;
+
+  /* Reserved for the certificate/verification moment specifically (seals, the
+     verification spinner) — not used as the general site accent, which stays blue. */
+  --gold: #caa64b;
+  --gold-bright: #e8c874;
+
+  --success: #22c55e;
+  --success-soft: #e3f8ea;
+  --warning: #f59e0b;
+  --warning-soft: #fef3dd;
+  --danger: #ef4444;
+  --danger-soft: #fce7e7;
+
+  --shadow-color: 32 28 20;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Dark theme (default) */
+  --bg: #050b16;
+  --surface: #0b1424;
+  --surface-raised: #101c30;
+  --border: #16233a;
+  --border-strong: #24344f;
+  --ink: #f4f7fc;
+  --ink-muted: #94a3b8;
+  --ink-faint: #64758c;
+
+  --accent: #2878ff;
+  --accent-soft: #20d9ff;
+  --accent-bright: #9edcff;
+  --accent-deep: #1a4fb0;
+
+  --gold: #d8b563;
+  --gold-bright: #f0d78e;
+
+  --success: #22c55e;
+  --success-soft: #122a1d;
+  --warning: #f59e0b;
+  --warning-soft: #2e2210;
+  --danger: #ef4444;
+  --danger-soft: #2e1616;
+
+  --shadow-color: 0 0 0;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Self-hosted premium typography — no runtime request to any font CDN. Geist (Vercel's
+   own font, and this deploys to Vercel) for UI/body text; Fraunces for headings/display
+   text; Lobster for the brand wordmark only. All three are single variable-font files. */
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/Fraunces-Variable.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lobster";
+  src: url("/fonts/Lobster-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.011em;
+  font-feature-settings: "ss01" 1, "cv01" 1;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.font-display {
+  font-family: "Fraunces", Georgia, serif;
+  font-optical-sizing: auto;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+}
+.font-brand {
+  font-family: "Lobster", "Brush Script MT", cursive;
+}
+
+/* Ambient background glow — two corner blobs, kept well outside the content area so the
+   center of the page (where the text sits) stays clean and readable, not a muddy wash.
+   Light theme keeps the very faint version already approved; dark theme is deliberately
+   more visible since a plain solid felt flat there. */
+.glow-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(130px);
+  will-change: transform;
+}
+.glow-blob-a {
+  top: -18%;
+  left: -14%;
+  width: 34vw;
+  height: 34vw;
+  background: var(--accent);
+  opacity: 0.06;
+  animation: glow-drift-a 36s ease-in-out infinite alternate;
+}
+.glow-blob-b {
+  bottom: -20%;
+  right: -14%;
+  width: 32vw;
+  height: 32vw;
+  background: var(--accent-soft);
+  opacity: 0.05;
+  animation: glow-drift-b 42s ease-in-out infinite alternate;
+}
+:root[data-theme="dark"] .glow-blob-a {
+  opacity: 0.32;
+}
+:root[data-theme="dark"] .glow-blob-b {
+  opacity: 0.26;
+}
+
+@keyframes glow-drift-a {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(4vw, 5vh);
+  }
+}
+@keyframes glow-drift-b {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(-4vw, -4vh);
+  }
+}
+
+.text-ink-muted {
+  color: var(--ink-muted);
+}
+.text-ink-faint {
+  color: var(--ink-faint);
+}
+.text-accent {
+  color: var(--accent);
+}
+.bg-surface {
+  background: var(--surface);
+}
+.bg-surface-raised {
+  background: var(--surface-raised);
+}
+.border-themed {
+  border-color: var(--border);
+}

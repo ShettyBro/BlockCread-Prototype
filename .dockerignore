@@ -1,0 +1,15 @@
+.env
+.env.*
+.git
+node_modules
+backend/node_modules
+docs
+contracts
+# circuits/build is needed by the Dockerfile -- only the dev-toolchain/source parts are
+# excluded here, not the compiled runtime artifacts.
+circuits/node_modules
+circuits/ptau
+circuits/src
+frontend
+extension
+*.md
