@@ -13,8 +13,8 @@ export function CopyableValue({ label, value }: { label: string; value: string }
   }
 
   return (
-    <div className="flex items-center gap-2 font-mono text-xs">
-      <span>
+    <div className="flex items-start gap-2 font-mono text-xs">
+      <span className="break-all">
         {label}: {value}
       </span>
       <button

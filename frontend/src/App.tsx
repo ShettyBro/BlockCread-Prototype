@@ -7,6 +7,7 @@ import { ScrollToTop } from "./components/ScrollToTop";
 import LandingPage from "./pages/public/LandingPage";
 import VerifyPage from "./pages/public/VerifyPage";
 import DevInfoPage from "./pages/public/DevInfoPage";
+import DemoPage from "./pages/public/DemoPage";
 import ResetPasswordPage from "./pages/public/ResetPasswordPage";
 import InstitutionLoginPage from "./pages/public/InstitutionLoginPage";
 import StudentLoginPage from "./pages/public/StudentLoginPage";
@@ -52,6 +53,7 @@ function App() {
           <Route path="/verify" element={<VerifyPage />} />
           <Route path="/verify/:certificateId" element={<VerifyPage />} />
           <Route path="/dev-info" element={<DevInfoPage />} />
+          <Route path="/demo" element={<DemoPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
 
           <Route path="/institution/login" element={<InstitutionLoginPage />} />
