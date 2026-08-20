@@ -1,0 +1,793 @@
+<title>BlockCred Live Demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Lobster&display=swap" rel="stylesheet" />
+
+<style>
+  /* ============ Tokens ============ */
+  :root {
+    --bg: #f8f5ee;
+    --surface: #ffffff;
+    --surface-raised: #f1ece0;
+    --border: #ddd4c0;
+    --border-strong: #c9bd9f;
+    --ink: #1b1710;
+    --ink-muted: #6b6152;
+    --ink-faint: #9c927c;
+    --gold: #a97a1f;
+    --gold-strong: #8a6318;
+    --gold-tint: #f4e6c6;
+    --verified: #2f7a4f;
+    --verified-tint: #dcefe1;
+    --shadow-color: 34 24 8;
+    --radius-card: 20px;
+    --radius-pill: 999px;
+    --radius-tight: 10px;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: "Geist Mono", "SFMono-Regular", Consolas, monospace;
+    --brand-script: "Lobster", "Brush Script MT", cursive;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b0e14;
+      --surface: #12161f;
+      --surface-raised: #1a2030;
+      --border: #262d3d;
+      --border-strong: #38415a;
+      --ink: #f1ede2;
+      --ink-muted: #a9a190;
+      --ink-faint: #766e5e;
+      --gold: #d9b25c;
+      --gold-strong: #eecb7d;
+      --gold-tint: rgba(217, 178, 92, 0.14);
+      --verified: #6fcf97;
+      --verified-tint: rgba(111, 207, 151, 0.14);
+      --shadow-color: 0 0 0;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0b0e14;
+    --surface: #12161f;
+    --surface-raised: #1a2030;
+    --border: #262d3d;
+    --border-strong: #38415a;
+    --ink: #f1ede2;
+    --ink-muted: #a9a190;
+    --ink-faint: #766e5e;
+    --gold: #d9b25c;
+    --gold-strong: #eecb7d;
+    --gold-tint: rgba(217, 178, 92, 0.14);
+    --verified: #6fcf97;
+    --verified-tint: rgba(111, 207, 151, 0.14);
+    --shadow-color: 0 0 0;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--gold-tint); color: var(--ink); }
+
+  a { color: inherit; }
+  h1, h2, h3 { font-family: var(--serif); text-wrap: balance; margin: 0; }
+  p { margin: 0; }
+  button { font: inherit; }
+
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  @media (min-width: 860px) {
+    .wrap { max-width: 980px; padding: 0 40px; }
+  }
+
+  /* ============ Top bar ============ */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 20px;
+  }
+  .topbar .mark { width: 30px; height: 30px; flex-shrink: 0; }
+  .topbar .word {
+    font-family: var(--brand-script);
+    font-size: 1.35rem;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+  .topbar .theme-toggle {
+    margin-left: auto;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .topbar .theme-toggle svg { width: 16px; height: 16px; }
+
+  /* ============ Hero ============ */
+  .hero {
+    padding: 28px 0 40px;
+  }
+  @media (min-width: 860px) {
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      gap: 48px;
+      padding: 56px 0 72px;
+    }
+  }
+  .hero h1 {
+    font-size: clamp(2.1rem, 7vw, 3.1rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+  .hero .sub {
+    margin-top: 16px;
+    color: var(--ink-muted);
+    font-size: 1.05rem;
+    max-width: 46ch;
+  }
+  .hero .cta-row {
+    margin-top: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 22px;
+    border-radius: var(--radius-tight);
+    font-weight: 600;
+    font-size: 0.95rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--gold);
+    color: #1b1710;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.25) inset, 0 10px 24px -12px rgba(var(--shadow-color) / 0.5);
+  }
+  .btn-primary:hover { background: var(--gold-strong); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--border-strong);
+  }
+  .btn-ghost:hover { background: var(--surface-raised); }
+  .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .hero-art { display: none; }
+  @media (min-width: 860px) {
+    .hero-art { display: block; }
+    .hero-art svg { width: 100%; height: auto; }
+  }
+
+  /* ============ Sections ============ */
+  section { padding: 8px 0 44px; }
+  .section-head { margin-bottom: 22px; }
+  .section-head h2 {
+    font-size: clamp(1.5rem, 4.5vw, 2rem);
+    font-weight: 600;
+  }
+  .section-head p {
+    margin-top: 8px;
+    color: var(--ink-muted);
+    font-size: 0.98rem;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.is-visible { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+
+  /* ============ Credential badges ============ */
+  .badge-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  @media (min-width: 700px) {
+    .badge-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .badge {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 20px 20px 18px;
+    overflow: hidden;
+  }
+  .badge::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--role-color, var(--gold));
+  }
+  .badge .role-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge .role-icon {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--role-color, var(--gold)) 16%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .badge .role-icon svg { width: 18px; height: 18px; color: var(--role-color, var(--gold)); }
+  .badge .role-name { font-weight: 600; font-size: 1.02rem; }
+  .badge .role-desc {
+    margin-top: 10px;
+    color: var(--ink-muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  .badge .cred-list {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cred-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-tight);
+    padding: 9px 10px 9px 12px;
+  }
+  .cred-field .label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    display: block;
+  }
+  .cred-field .value {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--ink);
+    word-break: break-all;
+  }
+  .copy-btn {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .copy-btn svg { width: 13px; height: 13px; }
+  .copy-btn.copied { color: var(--verified); border-color: var(--verified); }
+
+  .badge .login-btn {
+    margin-top: 16px;
+    width: 100%;
+    justify-content: center;
+    background: var(--surface-raised);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+  }
+  .badge .login-btn:hover { background: var(--role-color, var(--gold)); color: var(--role-ink, #1b1710); border-color: transparent; }
+
+  /* ============ Certificate strip ============ */
+  .cert-strip-wrap {
+    margin-top: 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    padding: 16px;
+  }
+  .cert-strip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .cert-strip-head .t { font-weight: 600; font-size: 0.92rem; }
+  .cert-strip-head .n {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .cert-scroll {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scroll-snap-type: x proximity;
+  }
+  .cert-pill {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 14px;
+    border-radius: var(--radius-tight);
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    text-decoration: none;
+    min-width: 148px;
+  }
+  .cert-pill .name { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+  .cert-pill .cgpa { font-size: 0.72rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .cert-pill .id { font-family: var(--mono); font-size: 0.72rem; color: var(--gold); margin-top: 2px; }
+
+  /* ============ Roadmap CTA divider ============ */
+  .roadmap-cta {
+    text-align: center;
+    padding: 30px 0 6px;
+  }
+  .roadmap-cta p {
+    color: var(--ink-muted);
+    font-size: 0.92rem;
+    margin-bottom: 14px;
+  }
+
+  /* ============ Timeline ============ */
+  #roadmap { scroll-margin-top: 20px; }
+  .status-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-muted);
+  }
+  .status-chip .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .status-chip.done .dot { background: var(--verified); }
+  .status-chip.done { color: var(--verified); border-color: color-mix(in srgb, var(--verified) 40%, var(--border)); background: var(--verified-tint); }
+
+  .timeline {
+    position: relative;
+    padding-left: 34px;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: linear-gradient(var(--gold), var(--border) 30%, var(--border));
+  }
+  .t-node {
+    position: relative;
+    padding-bottom: 30px;
+  }
+  .t-node:last-child { padding-bottom: 0; }
+  .t-node .dot {
+    position: absolute;
+    left: -34px;
+    top: 3px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .t-node.active .dot { border-color: var(--gold); background: var(--gold-tint); }
+  .t-node.active .dot::after {
+    content: "";
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  .t-node .phase-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-faint);
+    font-weight: 600;
+  }
+  .t-node .phase-time {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .t-node h3 {
+    margin-top: 4px;
+    font-size: 1.18rem;
+    font-weight: 600;
+  }
+  .t-node .deliverables {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .t-node .deliverables div {
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+    padding-left: 15px;
+    position: relative;
+  }
+  .t-node .deliverables div::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 8px;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--ink-faint);
+  }
+
+  /* ============ Stat strip ============ */
+  .stat-strip {
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+  @media (min-width: 700px) {
+    .stat-strip { grid-template-columns: repeat(4, 1fr); }
+  }
+  .stat {
+    background: var(--surface);
+    padding: 18px 16px;
+  }
+  .stat .n {
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .l {
+    margin-top: 4px;
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+
+  .honest-note {
+    margin-top: 28px;
+    padding: 16px 18px;
+    border-radius: var(--radius-card);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+  .honest-note strong { color: var(--ink); }
+
+  footer {
+    padding: 30px 0 40px;
+    text-align: center;
+    color: var(--ink-faint);
+    font-size: 0.82rem;
+  }
+</style>
+
+<div class="topbar">
+  <svg class="mark" viewBox="0 0 32 32" fill="none" role="img" aria-label="BlockCred seal mark">
+    <circle cx="16" cy="16" r="15" stroke="var(--gold)" stroke-width="2" />
+    <path d="M10 16.5L14 20.5L22 11.5" stroke="var(--gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  <span class="word">BlockCred</span>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle color theme">
+    <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.5 12H2M22 12h-2.5M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></svg>
+  </button>
+</div>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <h1 class="reveal">Blockchain-verified academic credentials.</h1>
+      <p class="sub reveal">Real certificates, real signatures, real proof, live right now. Log in yourself below, no waiting for anyone.</p>
+      <div class="cta-row reveal">
+        <a class="btn btn-primary" href="https://block-cread-sas-prototype.vercel.app" target="_blank" rel="noopener">
+          Visit BlockCred
+          <svg viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H6M12 4V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#roadmap">
+          See the roadmap
+          <svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="hero-art reveal" aria-hidden="true">
+      <svg viewBox="0 0 340 320" fill="none">
+        <rect x="40" y="20" width="220" height="270" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
+        <rect x="66" y="56" width="140" height="10" rx="5" fill="var(--border-strong)" />
+        <rect x="66" y="80" width="100" height="8" rx="4" fill="var(--border)" />
+        <circle cx="150" cy="150" r="46" fill="none" stroke="var(--gold)" stroke-width="2.5" />
+        <path d="M130 150L145 165L173 133" stroke="var(--gold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        <rect x="66" y="216" width="120" height="8" rx="4" fill="var(--border)" />
+        <rect x="66" y="234" width="80" height="8" rx="4" fill="var(--border)" />
+        <g>
+          <rect x="230" y="150" width="90" height="90" rx="12" fill="var(--surface)" stroke="var(--gold)" stroke-width="2" />
+          <rect x="244" y="164" width="8" height="8" fill="var(--gold)" />
+          <rect x="256" y="164" width="8" height="8" fill="var(--gold)" opacity="0.5" />
+          <rect x="268" y="164" width="8" height="8" fill="var(--gold)" />
+          <rect x="244" y="176" width="8" height="8" fill="var(--gold)" opacity="0.5" />
+          <rect x="256" y="176" width="8" height="8" fill="var(--gold)" />
+          <rect x="268" y="176" width="8" height="8" fill="var(--gold)" opacity="0.5" />
+          <rect x="244" y="188" width="8" height="8" fill="var(--gold)" />
+          <rect x="256" y="188" width="8" height="8" fill="var(--gold)" />
+          <rect x="268" y="188" width="8" height="8" fill="var(--gold)" opacity="0.5" />
+          <rect x="244" y="200" width="32" height="16" rx="2" fill="var(--gold)" opacity="0.85" />
+        </g>
+        <line x1="230" y1="195" x2="196" y2="150" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="3 4" />
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head reveal">
+      <h2>Try it yourself.</h2>
+      <p>Three real accounts, already set up on the live platform. Pick a role and sign in.</p>
+    </div>
+
+    <div class="badge-grid">
+      <div class="badge reveal" style="--role-color:#a97a1f">
+        <div class="role-row">
+          <div class="role-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 11h.01M15 11h.01M9 15h.01M15 15h.01"/></svg>
+          </div>
+          <div class="role-name">Institution Admin</div>
+        </div>
+        <p class="role-desc">Nexora Institute of Technology. Issue certificates, manage templates and staff, revoke on demand.</p>
+        <div class="cred-list">
+          <div class="cred-field">
+            <span><span class="label">Login ID</span><span class="value">nex3057@blockcred.in</span></span>
+            <button class="copy-btn" data-copy="nex3057@blockcred.in" aria-label="Copy login ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          </div>
+          <div class="cred-field">
+            <span><span class="label">Password</span><span class="value">DemoPitch@2026!</span></span>
+            <button class="copy-btn" data-copy="DemoPitch@2026!" aria-label="Copy password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          </div>
+        </div>
+        <a class="btn login-btn" href="https://block-cread-sas-prototype.vercel.app/institution/login" target="_blank" rel="noopener">Log in as Institution</a>
+      </div>
+
+      <div class="badge reveal" style="--role-color:#2f7a4f; --role-ink:#ffffff">
+        <div class="role-row">
+          <div class="role-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg>
+          </div>
+          <div class="role-name">Student</div>
+        </div>
+        <p class="role-desc">Aditya Rao, CGPA 9.2. Holds a real issued certificate and has already proved his CGPA by zero-knowledge proof.</p>
+        <div class="cred-list">
+          <div class="cred-field">
+            <span><span class="label">Login ID</span><span class="value">aditya.rao.demo@blockcred-demo.in</span></span>
+            <button class="copy-btn" data-copy="aditya.rao.demo@blockcred-demo.in" aria-label="Copy login ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          </div>
+          <div class="cred-field">
+            <span><span class="label">Password</span><span class="value">DemoPitch@2026!</span></span>
+            <button class="copy-btn" data-copy="DemoPitch@2026!" aria-label="Copy password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          </div>
+        </div>
+        <a class="btn login-btn" href="https://block-cread-sas-prototype.vercel.app/student/login" target="_blank" rel="noopener">Log in as Student</a>
+      </div>
+
+      <div class="badge reveal" style="--role-color:#7a4fa9; --role-ink:#ffffff">
+        <div class="role-row">
+          <div class="role-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          </div>
+          <div class="role-name">Recruiter</div>
+        </div>
+        <p class="role-desc">Vantek Solutions. One published job needing CGPA 7.5+, with eligibility already checked live.</p>
+        <div class="cred-list">
+          <div class="cred-field">
+            <span><span class="label">Login ID</span><span class="value">hr.van5744@blockcred.in</span></span>
+            <button class="copy-btn" data-copy="hr.van5744@blockcred.in" aria-label="Copy login ID"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          </div>
+          <div class="cred-field">
+            <span><span class="label">Password</span><span class="value">DemoPitch@2026!</span></span>
+            <button class="copy-btn" data-copy="DemoPitch@2026!" aria-label="Copy password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          </div>
+        </div>
+        <a class="btn login-btn" href="https://block-cread-sas-prototype.vercel.app/recruiter/login" target="_blank" rel="noopener">Log in as Recruiter</a>
+      </div>
+    </div>
+
+    <div class="cert-strip-wrap reveal">
+      <div class="cert-strip-head">
+        <span class="t">Or skip login. Verify a real certificate, no account needed</span>
+        <span class="n">10 issued</span>
+      </div>
+      <div class="cert-scroll" id="certScroll">
+        <a class="cert-pill" href="https://block-cread-sas-prototype.vercel.app/verify/HWDGSuUGMN" target="_blank" rel="noopener"><span class="name">Aditya Rao</span><span class="cgpa">CGPA 9.2</span><span class="id">HWDGSuUGMN</span></a>
+        <a class="cert-pill" href="https://block-cread-sas-prototype.vercel.app/verify/qDtak5WGkb" target="_blank" rel="noopener"><span class="name">Priya Nair</span><span class="cgpa">CGPA 8.7</span><span class="id">qDtak5WGkb</span></a>
+        <a class="cert-pill" href="https://block-cread-sas-prototype.vercel.app/verify/6vGV8YxyVu" target="_blank" rel="noopener"><span class="name">Rohan Mehta</span><span class="cgpa">CGPA 8.3</span><span class="id">6vGV8YxyVu</span></a>
+        <a class="cert-pill" href="https://block-cread-sas-prototype.vercel.app/verify/MKm9TEDGsc" target="_blank" rel="noopener"><span class="name">Divya Iyer</span><span class="cgpa">CGPA 8.9</span><span class="id">MKm9TEDGsc</span></a>
+        <a class="cert-pill" href="https://block-cread-sas-prototype.vercel.app/verify/nqDU3SZB0g" target="_blank" rel="noopener"><span class="name">Ananya Bhat</span><span class="cgpa">CGPA 9.0</span><span class="id">nqDU3SZB0g</span></a>
+        <a class="cert-pill" href="https://block-cread-sas-prototype.vercel.app/verify/d8txJhBlsf" target="_blank" rel="noopener"><span class="name">Meera Pillai</span><span class="cgpa">CGPA 8.1</span><span class="id">d8txJhBlsf</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <div class="section-head reveal">
+      <h2>Where this goes next.</h2>
+      <p>The prototype works today. Here is the path to a real institution actually using it.</p>
+    </div>
+
+    <div class="status-row reveal">
+      <span class="status-chip done"><span class="dot"></span>Prototype complete</span>
+      <span class="status-chip"><span class="dot" style="background:var(--ink-faint)"></span>No institution live yet</span>
+    </div>
+
+    <div class="timeline">
+      <div class="t-node active reveal">
+        <span class="dot"></span>
+        <span class="phase-label">Phase 0</span>
+        <span class="phase-time"> · 0-3 months</span>
+        <h3>Hardening</h3>
+        <div class="deliverables">
+          <div>Independent security audit and remediation</div>
+          <div>Automated test suite for the crypto, ZKP, and blockchain layers</div>
+          <div>Move the blockchain anchor to Polygon mainnet</div>
+        </div>
+      </div>
+      <div class="t-node reveal">
+        <span class="dot"></span>
+        <span class="phase-label">Phase 1</span>
+        <span class="phase-time"> · 3-6 months</span>
+        <h3>First pilot</h3>
+        <div class="deliverables">
+          <div>One real institution, one department or batch</div>
+          <div>Privacy policy, terms of service, DPDP compliance documentation</div>
+          <div>Real staff and student feedback from real use</div>
+        </div>
+      </div>
+      <div class="t-node reveal">
+        <span class="dot"></span>
+        <span class="phase-label">Phase 2</span>
+        <span class="phase-time"> · 6-12 months</span>
+        <h3>Repeatable sales</h3>
+        <div class="deliverables">
+          <div>Second and third paying institution, using the first as reference</div>
+          <div>Partner API billing goes live</div>
+          <div>First hire: a security and reliability engineer</div>
+        </div>
+      </div>
+      <div class="t-node reveal">
+        <span class="dot"></span>
+        <span class="phase-label">Phase 3</span>
+        <span class="phase-time"> · 12 months+</span>
+        <h3>Scale</h3>
+        <div class="deliverables">
+          <div>Redundant, multi-institution deployment</div>
+          <div>A formal uptime commitment and status page</div>
+          <div>Expansion beyond the first pilot region</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-strip reveal">
+      <div class="stat"><div class="n">64</div><div class="l">API endpoints, all live</div></div>
+      <div class="stat"><div class="n">10</div><div class="l">Real certificates issued for this demo</div></div>
+      <div class="stat"><div class="n">6.3s</div><div class="l">To generate one zero-knowledge proof</div></div>
+      <div class="stat"><div class="n">$250-350</div><div class="l">Estimated monthly cost to reach a pilot</div></div>
+    </div>
+
+    <div class="honest-note reveal">
+      <strong>Said plainly:</strong> no real institution runs this yet. What exists is a fully working prototype, real signing, real blockchain anchoring, real zero-knowledge proofs, tested live against production infrastructure. The roadmap above is what turns that into a product a university's IT team would actually approve.
+    </div>
+  </section>
+
+  <footer>
+    BlockCred, a live prototype. Built for this pitch on 2026-08-20.
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var toggle = document.getElementById('themeToggle');
+    var icon = document.getElementById('themeIcon');
+    var root = document.documentElement;
+    var moon = '<path d="M20.5 14.7A8.5 8.5 0 1 1 9.3 3.5a7 7 0 0 0 11.2 11.2Z" fill="currentColor" stroke="none"/>';
+    var sun = icon.innerHTML;
+
+    function apply(theme) {
+      if (theme) root.setAttribute('data-theme', theme);
+      else root.removeAttribute('data-theme');
+      var dark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      icon.innerHTML = dark ? moon : sun;
+    }
+    apply(localStorage.getItem('bc-theme'));
+
+    toggle.addEventListener('click', function () {
+      var current = root.getAttribute('data-theme');
+      var isDark = current === 'dark' || (!current && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      var next = isDark ? 'light' : 'dark';
+      localStorage.setItem('bc-theme', next);
+      apply(next);
+    });
+
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var text = btn.getAttribute('data-copy');
+        navigator.clipboard.writeText(text).then(function () {
+          var original = btn.innerHTML;
+          btn.classList.add('copied');
+          btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>';
+          setTimeout(function () {
+            btn.classList.remove('copied');
+            btn.innerHTML = original;
+          }, 1600);
+        });
+      });
+    });
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('is-visible'); });
+    } else if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+      document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+    } else {
+      document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('is-visible'); });
+    }
+  })();
+</script>
