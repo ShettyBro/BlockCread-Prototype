@@ -2,6 +2,10 @@
 node_modules/
 dist/
 build/
+
+# Private business/funding material (budget figures, investor pitch content) — not
+# meant for a public repo.
+pitch/
 circuits/build/*
 circuits/ptau/
 *.zkey
