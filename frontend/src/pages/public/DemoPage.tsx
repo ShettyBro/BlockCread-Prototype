@@ -262,19 +262,39 @@ export default function DemoPage() {
             </p>
             <span className="text-xs text-ink-faint">10 issued</span>
           </div>
-          <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
-            {CERTIFICATES.map((c) => (
-              <Link
-                key={c.id}
-                to={`/verify/${c.id}`}
-                className="flex shrink-0 flex-col gap-0.5 rounded-lg border px-3.5 py-2.5 transition-colors hover:bg-surface-raised"
-                style={{ borderColor: "var(--border)", minWidth: "138px" }}
-              >
-                <span className="text-sm font-medium">{c.name}</span>
-                <span className="text-xs text-ink-muted">CGPA {c.cgpa}</span>
-                <span className="font-mono text-xs" style={{ color: "var(--gold)" }}>{c.id}</span>
-              </Link>
-            ))}
+          <div className="mt-4 overflow-x-auto rounded-lg border" style={{ borderColor: "var(--border)" }}>
+            <table className="w-full min-w-[420px] border-collapse text-sm">
+              <thead>
+                <tr style={{ background: "var(--surface-raised)" }}>
+                  <th className="px-3.5 py-2.5 text-left text-xs font-semibold tracking-wide text-ink-faint uppercase">Student</th>
+                  <th className="px-3.5 py-2.5 text-left text-xs font-semibold tracking-wide text-ink-faint uppercase">CGPA</th>
+                  <th className="px-3.5 py-2.5 text-left text-xs font-semibold tracking-wide text-ink-faint uppercase">Certificate ID</th>
+                  <th className="px-3.5 py-2.5"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {CERTIFICATES.map((c, i) => (
+                  <tr
+                    key={c.id}
+                    style={{ borderTop: i === 0 ? "none" : "1px solid var(--border)" }}
+                  >
+                    <td className="px-3.5 py-2.5 font-medium">{c.name}</td>
+                    <td className="px-3.5 py-2.5 tabular-nums text-ink-muted">{c.cgpa}</td>
+                    <td className="px-3.5 py-2.5 font-mono text-xs" style={{ color: "var(--gold)" }}>{c.id}</td>
+                    <td className="px-3.5 py-2.5 text-right">
+                      <Link
+                        to={`/verify/${c.id}`}
+                        className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors hover:bg-surface-raised"
+                        style={{ borderColor: "var(--border-strong)" }}
+                      >
+                        Verify
+                        <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H6M12 4V10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </motion.div>
       </section>
