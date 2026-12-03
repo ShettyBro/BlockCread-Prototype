@@ -1,6 +1,6 @@
 pragma circom 2.0.0;
 
-// Added post-M9, mirrors cgpa_at_least.circom's exact structure (same RID-001 domain
+// mirrors cgpa_at_least.circom's exact structure (same domain
 // constants already used by CommitmentService.js/academic_eligibility.circom).
 // Proves knowledge of (credential_binding_field, backlogs, salt) such that:
 //   Poseidon(DOMAIN_BACKLOGS=3, backlogs, credential_binding_field, salt) == claim_commitment
@@ -19,7 +19,7 @@ template BacklogsAtMost() {
     signal input backlogs;
     signal input salt;
 
-    var DOMAIN_BACKLOGS = 3; // RID-001
+    var DOMAIN_BACKLOGS = 3;
 
     component hasher = Poseidon(4);
     hasher.inputs[0] <== DOMAIN_BACKLOGS;

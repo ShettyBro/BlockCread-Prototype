@@ -1,13 +1,13 @@
 const prisma = require('../lib/prisma');
 const AppError = require('../utils/AppError');
 
-// SRS §87.5: GET /api/v1/institution/jobs/:id — INSTITUTION_ADMIN, ACADEMIC_MANAGER.
+// GET /api/v1/institution/jobs/:id — INSTITUTION_ADMIN, ACADEMIC_MANAGER.
 // Tenant-scoped: a job belonging to another institution is reported as not found, never
-// as a 403 (SRS §77.8 pattern used throughout tenantIsolation.js).
+// as a 403.
 //
 // Named BackgroundJobService (not JobService) to avoid colliding with the pre-existing
 // M3 `services/JobService.js`, which manages recruiter job *postings* (`jobs` table,
-// SRS §82) — an entirely different domain object that happens to share the word "job".
+// an entirely different domain object that happens to share the word "job".
 async function getInstitutionJob(institutionId, jobId) {
   const job = await prisma.background_jobs.findFirst({ where: { id: jobId, institution_id: institutionId } });
   if (!job) {
@@ -16,8 +16,8 @@ async function getInstitutionJob(institutionId, jobId) {
   return job;
 }
 
-// SRS §87.3: GET /api/v1/admin/jobs — SUPER_ADMIN, platform-wide. No filter/pagination
-// contract is specified in the SRS; optional `status`/`jobType` query filters and a
+// GET /api/v1/admin/jobs — SUPER_ADMIN, platform-wide. No filter/pagination
+// contract is specified; optional `status`/`jobType` query filters and a
 // bounded `limit` (default 50, max 200) are a minimum-reasonable decision to keep the
 // endpoint usable once job volume grows.
 async function listJobsAdmin({ status, jobType, limit } = {}) {
@@ -32,7 +32,7 @@ async function listJobsAdmin({ status, jobType, limit } = {}) {
   });
 }
 
-// SRS §87.3: POST /api/v1/admin/jobs/:id/retry — SUPER_ADMIN, platform-wide. Only a
+// POST /api/v1/admin/jobs/:id/retry — SUPER_ADMIN, platform-wide. Only a
 // FAILED job can be manually retried (QUEUED/RUNNING/COMPLETED/CANCELLED are all
 // operator-error to force-retry). Resets `attempts` to 0 so a manual operator retry gets
 // the full 3-attempt transient-failure budget again, rather than immediately

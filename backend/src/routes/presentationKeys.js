@@ -6,7 +6,7 @@ const AppError = require('../utils/AppError');
 
 const router = express.Router();
 
-// SRS roadmap M8: GET /api/v1/presentation-keys/blockcred-vp-v1 — public, no auth. Serves
+// GET /api/v1/presentation-keys/blockcred-vp-v1 — public, no auth. Serves
 // the platform VP public key as an RFC 7517 JWK so a verifier can validate a
 // VP's DataIntegrityProof without a prior out-of-band exchange.
 router.get('/:keyId', (req, res, next) => {

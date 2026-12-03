@@ -12,8 +12,8 @@ const router = express.Router();
 router.use(authenticate);
 router.use(requireRole('STUDENT'));
 
-// SRS §87.6 exact paths. req.auth.studentId is always the authenticated student's own
-// identity (never a client-supplied value — SRS §77.8).
+// exact paths. req.auth.studentId is always the authenticated student's own
+// identity (never a client-supplied value).
 router.get('/certificates', async (req, res, next) => {
   try {
     sendSuccess(res, { items: await StudentPortalService.listMyCertificates(req.auth.studentId) });
@@ -63,7 +63,7 @@ router.post('/credential-requests/:id/approve', async (req, res, next) => {
   }
 });
 
-// Additive (not in SRS §87's frozen list) — read-only "My Profile" tab.
+// Additive — read-only "My Profile" tab.
 router.get('/profile', async (req, res, next) => {
   try {
     sendSuccess(res, await StudentPortalService.getMyProfile(req.auth.studentId));
@@ -72,7 +72,7 @@ router.get('/profile', async (req, res, next) => {
   }
 });
 
-// Additive (not in SRS §87's frozen list) — see JobService.listPublishedJobsForStudent.
+// Additive — see JobService.listPublishedJobsForStudent.
 router.get('/jobs', async (req, res, next) => {
   try {
     sendSuccess(res, { items: await JobService.listPublishedJobsForStudent(req.auth.studentId) });

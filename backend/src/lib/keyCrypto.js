@@ -3,7 +3,7 @@ const ecdsa = require('./crypto/ecdsa');
 
 // Institution private keys are AES-256-GCM encrypted with INSTITUTION_KEY_ENCRYPTION_KEY
 // before being stored in institution_keys.private_key_reference. Never persisted, logged, or returned
-// as plaintext (SRS §23, §69.10, §97.5).
+// as plaintext.
 const ENCRYPTION_PREFIX = 'aes256gcm';
 
 function getEncryptionKey() {
@@ -49,21 +49,21 @@ function decryptPrivateKey(reference) {
 
 // Extracts the raw 32-byte EC private scalar from a PKCS8 PEM, for handing to
 // lib/crypto/ecdsa.js, which operates on raw scalars/points (not PEM/DER) rather than
-// Node's own crypto.sign() for ECDSA.
+// Node's own crypto.sign for ECDSA.
 function pemToRawPrivateScalar(privateKeyPem) {
   const jwk = crypto.createPrivateKey(privateKeyPem).export({ format: 'jwk' });
   return Buffer.from(jwk.d, 'base64url');
 }
 
 // Extracts the raw uncompressed SEC1 public key point (65 bytes: 0x04 || x || y) from
-// an SPKI PEM, for lib/crypto/ecdsa.js verify().
+// an SPKI PEM, for lib/crypto/ecdsa.js verify.
 function pemToRawPublicKey(publicKeyPem) {
   const jwk = crypto.createPublicKey(publicKeyPem).export({ format: 'jwk' });
   return Buffer.concat([Buffer.from([0x04]), Buffer.from(jwk.x, 'base64url'), Buffer.from(jwk.y, 'base64url')]);
 }
 
 // Signs a pre-hashed 32-byte credential_hash buffer. Never re-hashes the input
-// (SRS §84.2, R-006). Returns RAW_RS_64 (64 bytes: r‖s, no DER).
+// Returns RAW_RS_64 (64 bytes: r‖s, no DER).
 function signPrehashedDigest(privateKeyPem, digestBuffer) {
   return ecdsa.sign(digestBuffer, pemToRawPrivateScalar(privateKeyPem));
 }

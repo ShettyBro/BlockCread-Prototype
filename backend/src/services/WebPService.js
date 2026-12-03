@@ -1,6 +1,6 @@
 const sharp = require('sharp');
 
-// SRS §15/§17.2 (verification WebP): a watermarked preview image for the public
+// a watermarked preview image for the public
 // verification page. Rendered directly from the same template + field data as the PDF
 // (via sharp SVG-overlay compositing) rather than rasterizing the generated PDF's first
 // page — avoids depending on an external PDF-rasterization toolchain (Ghostscript/
@@ -68,7 +68,7 @@ function buildTextOverlaySvg(widthPx, heightPx, templateFields, fieldValues, cer
   );
 }
 
-// SRS §17.2/§72.15: verification WebP carries a visible "VERIFICATION COPY" watermark
+// verification WebP carries a visible "VERIFICATION COPY" watermark
 // (distinct from the canonical PDF) so it is never mistaken for the official artifact.
 function buildWatermarkSvg(widthPx, heightPx) {
   const fontSize = Math.round(Math.min(widthPx, heightPx) * 0.08);
@@ -83,10 +83,9 @@ function buildWatermarkSvg(widthPx, heightPx) {
 
 // backgroundPngBuffer is optional — see PDFService.js for why (no live storage
 // credentials in this environment yet). qrPngBuffer is composited at the template's
-// QR_CODE field position so the preview visually matches the canonical PDF
-// (SRS §16/§5.7: public verifiers see "a protected watermarked certificate preview").
+// QR_CODE field position so the preview visually matches the canonical PDF.
 // includeWatermark defaults to true (the real, public-verification-page WebP always
-// carries it, per SRS §17.2/§72.15) — explicitly false for a pre-issuance preview, which
+// carries it) — explicitly false for a pre-issuance preview, which
 // exists to show the institution admin what the certificate will actually look like once
 // issued (print-ready, same as the canonical PDF), not what a public verifier sees.
 async function renderVerificationWebp({ template, templateFields, fieldValues, certificateId, qrPngBuffer, backgroundPngBuffer, includeWatermark = true }) {

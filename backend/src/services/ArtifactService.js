@@ -16,7 +16,7 @@ function sha256hexOf(str) {
   return crypto.createHash('sha256').update(str, 'utf8').digest('hex');
 }
 
-// SRS §6.4A, §70, §72.1-§72.5, §92 (M7): orchestrates the full artifact pipeline for a
+// orchestrates the full artifact pipeline for a
 // single certificate version: render PDF -> enforce 2MB limit -> render WebP -> compute
 // credential_hash -> institution ECDSA signature -> Filebase upload (PDF, canonical) ->
 // R2 upload (WebP) -> write storage_objects + certificate_artifacts rows -> anchor on the
@@ -55,7 +55,7 @@ async function processCertificateArtifacts(certificateVersionId) {
 
   const qrPngBuffer = await QRService.generateQrPng(certificate.certificate_id);
 
-  // §71.1: an institution-uploaded background (TemplateService.uploadBackground) is
+  // an institution-uploaded background (TemplateService.uploadBackground) is
   // optional — a template can still be activated and issued against without one, in which
   // case both renderers fall back to a blank page, exactly as before this was wired up.
   let backgroundPngBuffer;
@@ -91,7 +91,7 @@ async function processCertificateArtifacts(certificateVersionId) {
   // mismatch) the moment it was first checked.
   const issuedAtDate = new Date();
 
-  // SRS §70.4/§84.1: credential_hash over the canonical credential, never the PDF bytes.
+  // credential_hash over the canonical credential, never the PDF bytes.
   const canonicalCredential = buildCanonicalCredential({
     certificateId: certificate.certificate_id,
     versionNumber: version.version_number,
@@ -134,7 +134,7 @@ async function processCertificateArtifacts(certificateVersionId) {
       },
     });
 
-    // R2: verification WebP (never the source of truth for validity — §6.4A).
+    // R2: verification WebP (never the source of truth for validity).
     // upsert, not create: object_key is deterministic (institution+certificate ID), so a
     // job retried after this transaction previously committed but a *later* step failed
     // (anchorOnChain, self-verification) would otherwise hit the (provider, bucket,
@@ -170,7 +170,7 @@ async function processCertificateArtifacts(certificateVersionId) {
       update: { storage_object_id: webpStorageObject.id, artifact_hash: webpArtifactHash, deleted_at: null },
     });
 
-    // Filebase: canonical PDF (source-of-truth decentralized artifact — §6.4A). Same
+    // Filebase: canonical PDF (source-of-truth decentralized artifact). Same
     // retry-safety reasoning as the WebP upsert above — pdfKey is equally deterministic.
     const { key: pdfKey, cid } = await filebase.uploadCertificatePdf(
       process.env.FILEBASE_BUCKET || 'blockcred',
@@ -224,7 +224,7 @@ async function processCertificateArtifacts(certificateVersionId) {
     issuedAtDate,
   });
 
-  // Roadmap M9: Poseidon commitments for ZKP-enabled claims, generated at issuance
+  // M9: Poseidon commitments for ZKP-enabled claims, generated at issuance
   // time. Best-effort — a commitment-generation failure never blocks a certificate
   // from reaching VALID (same "delivery-layer failures don't invalidate certificates"
   // reasoning; no trigger requires these rows to exist).
@@ -235,11 +235,11 @@ async function processCertificateArtifacts(certificateVersionId) {
   return result;
 }
 
-// SRS §92.1, roadmap M7 "anchorCertificate hash inputs" (exact formulas):
+// "anchorCertificate hash inputs" (exact formulas):
 //   certificateIdHash = SHA-256(UTF-8(certificate_id))
 //   institutionIdHash = SHA-256(UTF-8(institution.id::text))
-//   issuerKeyIdHash   = SHA-256(UTF-8(institution_keys.key_id))
-//   artifactHash      = the canonical (PDF) artifact_hash, decoded to bytes32
+//   issuerKeyIdHash = SHA-256(UTF-8(institution_keys.key_id))
+//   artifactHash = the canonical (PDF) artifact_hash, decoded to bytes32
 // Idempotent: skips if a blockchain_certificate_records row already exists for this
 // version (e.g. a retried job after a transient chain failure) rather than re-anchoring
 // and wasting gas — the contract itself would also reject a duplicate anchor.

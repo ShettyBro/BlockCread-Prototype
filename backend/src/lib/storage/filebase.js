@@ -1,6 +1,6 @@
 const { S3Client, PutObjectCommand, HeadObjectCommand, DeleteObjectCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
 
-// SRS §81.3, §97.4 (FROZEN): Filebase/IPFS is used exclusively for CERTIFICATE_PDF —
+// Filebase/IPFS is used exclusively for CERTIFICATE_PDF —
 // the canonical individual certificate artifact. Never Pinata (hard rule). Key pattern:
 // certificate/<certificate-id>/certificate.pdf.
 //
@@ -46,7 +46,7 @@ async function uploadCertificatePdf(bucket, certificateId, pdfBuffer) {
   return { key, cid };
 }
 
-// SRS §11 (GC — M10): unpins an artifact after the 48h revocation retention window.
+// unpins an artifact after the 48h revocation retention window.
 // Filebase's S3-compatible API has no direct "unpin" verb; unpinning is achieved by
 // deleting the object (Filebase's IPFS pinning is tied to object lifecycle).
 async function unpinCertificatePdf(bucket, certificateId) {
@@ -56,7 +56,7 @@ async function unpinCertificatePdf(bucket, certificateId) {
   return { key };
 }
 
-// SRS §83 step 8: re-fetches the canonical PDF for independent artifact-hash
+// step 8: re-fetches the canonical PDF for independent artifact-hash
 // recomputation during verification. Throws on any network/availability error — callers
 // distinguish this from an actual hash mismatch (STORAGE_UNAVAILABLE vs TAMPERED).
 async function downloadCertificatePdf(bucket, certificateId) {

@@ -1,7 +1,7 @@
 const PDFDocument = require('pdfkit');
 const AppError = require('../utils/AppError');
 
-// SRS §14/§97.4 (FROZEN): 2,097,152 bytes (2 MiB) hard limit. Fail with
+// 2,097,152 bytes (2 MiB) hard limit. Fail with
 // CERTIFICATE_ARTIFACT_TOO_LARGE — never silently degrade quality to fit.
 const MAX_ARTIFACT_BYTES = 2097152;
 
@@ -70,7 +70,7 @@ async function renderCertificatePdf({ template, templateFields, fieldValues, qrP
     const h = field.height !== null ? Number(field.height) * heightPx : undefined;
 
     if (field.field_type === 'QR_CODE') {
-      // A QR code is inherently square; PDFKit's image() stretches to fill exactly
+      // A QR code is inherently square; PDFKit's image stretches to fill exactly
       // whatever width/height are given, which distorts the actual QR pattern if a
       // saved field isn't square (the editor now enforces square QR fields going
       // forward, but this keeps already-saved non-square fields readable too). Centering

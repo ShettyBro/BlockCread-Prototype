@@ -2,9 +2,9 @@ const fs = require('fs');
 const path = require('path');
 const snarkjs = require('snarkjs');
 
-// SRS §85 (FROZEN) + roadmap M9. Circuit artifacts live outside backend/ (repo root
+// Circuit artifacts live outside backend/ (repo root
 // circuits/build/<circuit_identifier>/{circuit.wasm,circuit_final.zkey,verification_key.json}
-// — a sibling directory to backend/, same relationship as contracts/ for M7's Hardhat
+// a sibling directory to backend/, same relationship as contracts/ for M7's Hardhat
 // artifacts). If artifacts are absent (e.g. a deployment that never ran the circuit
 // build step), this degrades gracefully to ZKP_UNAVAILABLE rather than crashing.
 const CIRCUITS_BUILD_DIR = path.join(__dirname, '..', '..', '..', '..', 'circuits', 'build');

@@ -1,5 +1,4 @@
-// Golden vector regression suite for the M9 ZKP library (SRS §85, §97.2, §97.8 — FROZEN
-// contracts). Same self-generated-then-locked-baseline pattern as
+// Golden vector regression suite for the ZKP library. Same self-generated-then-locked-baseline pattern as
 // test/crypto/run-golden-vectors.js (see that file's header for the full rationale).
 //
 // PLONK proofs are randomized (blinded) per generation, so proof *bytes* are never
@@ -7,7 +6,7 @@
 // checked here are: (1) Poseidon commitment values for fixed inputs, (2) circuit public
 // signals for fixed witnesses, (3) proof validity itself (a fresh proof for a
 // TRUE statement always verifies; witness generation for a FALSE statement always
-// fails). The Poseidon implementation itself was additionally cross-validated live
+// fails). The Poseidon implementation itself was verified
 // against the actual compiled Poseidon(4) circuit (bit-for-bit identical output for
 // inputs [1,2,3,4]) before being locked in.
 //

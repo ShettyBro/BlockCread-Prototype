@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 
-const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // SRS §88.1: refresh-token lifetime 30 days
-const MAX_ACTIVE_SESSIONS = 5; // SRS §88.1: maximum active sessions per user
+const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // refresh-token lifetime 30 days
+const MAX_ACTIVE_SESSIONS = 5; // maximum active sessions per user
 
 function generateOpaqueToken() {
   return crypto.randomBytes(48).toString('base64url');

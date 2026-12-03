@@ -26,7 +26,7 @@ function secretHashesMatch(a, b) {
   return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
 }
 
-// SRS §87.3: POST /api/v1/admin/api-clients — SUPER_ADMIN only, platform-wide.
+// POST /api/v1/admin/api-clients — SUPER_ADMIN only, platform-wide.
 // trg_validate_api_client_tenant_scope requires exactly one of
 // institution_id/recruiter_id to be set to match tenantScope (or neither for
 // GLOBAL_PLATFORM) — read directly before writing to match it.
@@ -104,7 +104,7 @@ async function createApiClient(
   return { id: client.id, clientId: client.client_id, clientSecret: secret, scopes };
 }
 
-// SRS §87.3: POST /api/v1/admin/api-clients/:id/rotate-secret — SUPER_ADMIN only.
+// POST /api/v1/admin/api-clients/:id/rotate-secret — SUPER_ADMIN only.
 // Old secret is immediately invalid (overwritten, not appended) — there is no dual-secret
 // grace window in this prototype.
 async function rotateSecret(apiClientId, actorUserId, req) {
@@ -133,7 +133,7 @@ async function rotateSecret(apiClientId, actorUserId, req) {
 
 // Used by the partner-API Bearer auth middleware (routes/credentials.js): client sends
 // `clientId:clientSecret` and this resolves + verifies it, mirroring authService.login's
-// server-side-only role resolution (SRS §77.8/§88.3 — the client's tenant/scope context
+// server-side-only role resolution ( — the client's tenant/scope context
 // always comes from this lookup, never from client-supplied claims).
 async function authenticateApiClient(clientId, secret) {
   const client = await prisma.api_clients.findUnique({ where: { client_id: clientId } });
@@ -153,7 +153,7 @@ async function authenticateApiClient(clientId, secret) {
   return { client, scopes: grantedScopes.map((s) => s.api_scopes.scope) };
 }
 
-// Additive (not in SRS §87's frozen list) — the admin console could create API clients
+// Additive — the admin console could create API clients
 // and rotate their secret, but never actually see the ones that already exist, let alone
 // edit or remove one.
 async function listApiClients() {

@@ -23,11 +23,11 @@ const vcLimit = createPartnerRateLimit('partner-vc', 60 * 1000, 60);
 const vpLimit = createPartnerRateLimit('partner-vp', 60 * 1000, 60);
 const zkpLimit = createPartnerRateLimit('partner-zkp', 5 * 60 * 1000, 10);
 
-// SRS §87.8 (partner APIs), §97.6: every partner endpoint requires an already-GRANTED
+// Every partner endpoint requires an already-GRANTED
 // consent_records row for (studentId, this API client) whose approved set covers what's
 // requested — never widened. HOW that consent_records row first gets GRANTED for an
 // API-client-initiated (as opposed to recruiter-initiated) relationship is not specified
-// anywhere in the SRS's exact M8 route list (§76.4 only describes the recruiter flow) —
+// anywhere in the exact M8 route list —
 // a known open gap. These endpoints correctly enforce the invariant once a consent
 // record exists; they do not invent the missing grant mechanism.
 async function requireGrantedConsent(studentId, apiClientId) {
@@ -43,7 +43,7 @@ async function requireGrantedConsent(studentId, apiClientId) {
   return consent;
 }
 
-// SRS §87.11: "Issuance, bulk issuance, partner VC/VP/ZKP requests and other explicitly
+// "Issuance, bulk issuance, partner VC/VP/ZKP requests and other explicitly
 // marked mutations accept" an Idempotency-Key header, "a repeated key returns the
 // original operation result instead of creating duplicate logical operations." These
 // three routes are synchronous (no queued job the way certificate issuance uses), so
@@ -140,10 +140,10 @@ router.post('/vc', requireApiClientScope('REQUEST_VERIFIABLE_CREDENTIAL'), vcLim
   }
 });
 
-// Single-call VP flow (SRS §87.8 lists only this one endpoint, no separate
-// challenge-issuance route): the challenge is generated, the VP is built and signed,
-// and the challenge is atomically consumed all within this one request/response cycle,
-// matching §76.3's "on-demand, short-lived" VP description.
+// Single-call VP flow (only this one endpoint, no separate challenge-issuance route):
+// the challenge is generated, the VP is built and signed, and the challenge is
+// atomically consumed all within this one request/response cycle, matching the
+// "on-demand, short-lived" VP description.
 router.post('/vp', requireApiClientScope('REQUEST_VERIFIABLE_PRESENTATION'), vpLimit, async (req, res, next) => {
   try {
     const { studentId, domain, claims } = req.body || {};
@@ -189,8 +189,8 @@ router.post('/vp', requireApiClientScope('REQUEST_VERIFIABLE_PRESENTATION'), vpL
   }
 });
 
-// SRS §85: real PLONK proof generation, synchronous within the request rather than a
-// queued job (no polling endpoint exists in SRS §87's exact list; measured 30-90s live).
+// real PLONK proof generation, synchronous within the request rather than a
+// queued job (no polling endpoint exists for an async result; measured 30-90s live).
 // `statement` carries only PUBLIC values (the threshold/expected value being proven
 // against) — the actual private claim value is re-derived server-side from the
 // certificate's own source academic record, never accepted from the caller (that would

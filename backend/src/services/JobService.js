@@ -3,7 +3,7 @@ const { recordAudit } = require('../lib/audit');
 const { mapDbConstraintError } = require('../utils/dbError');
 const AppError = require('../utils/AppError');
 
-// SRS §82.1: SKILL and CERTIFICATION exist in the requirement_type enum but are not an
+// SKILL and CERTIFICATION exist in the requirement_type enum but are not an
 // authoritative eligibility input in the prototype — rejected at the service layer.
 const SUPPORTED_REQUIREMENT_TYPES = [
   'QUALIFICATION',
@@ -31,7 +31,7 @@ function validateRequirementGroups(groups) {
       if (!SUPPORTED_REQUIREMENT_TYPES.includes(req.type)) {
         throw new AppError(
           'VALIDATION_ERROR',
-          `Requirement type "${req.type}" is not supported. SKILL and CERTIFICATION are not authoritative eligibility inputs (SRS §82.1).`,
+          `Requirement type "${req.type}" is not supported. SKILL and CERTIFICATION are not authoritative eligibility inputs.`,
           400,
         );
       }
@@ -129,7 +129,7 @@ async function listJobs(recruiterId) {
   return prisma.jobs.findMany({ where: { recruiter_id: recruiterId }, orderBy: { created_at: 'desc' } });
 }
 
-// SRS §78.12/§87.7: "Placement Officers can see recruiter jobs and the eligible
+// "Placement Officers can see recruiter jobs and the eligible
 // candidates belonging to their own institution only." The frozen endpoint list has one
 // GET /recruiter/jobs path shared by both roles (no separate placement-officer path), so
 // this reuses it — a Placement Officer isn't scoped to one recruiter the way
@@ -143,7 +143,7 @@ async function listPublishedJobs() {
   });
 }
 
-// Additive (not in SRS §87's frozen list) — students had no way to browse jobs at all.
+// Additive — students had no way to browse jobs at all.
 // Every published, unexpired job from every recruiter is shown regardless of domain
 // (students aren't scoped to "their" jobs the way institution roles are scoped to their
 // own institution — there's no such boundary between a student and a job posting), each
@@ -214,7 +214,7 @@ async function patchJob(recruiterId, jobId, { title, description, applicationUrl
   return updated;
 }
 
-// SRS §82.7 + trg_validate_job_publication_state: PUBLISHED requires a future expires_at.
+// + trg_validate_job_publication_state: PUBLISHED requires a future expires_at.
 async function publishJob(recruiterId, jobId, { expiresAt }, actorUserId, req) {
   await getOwnedJob(recruiterId, jobId);
   if (!expiresAt) {

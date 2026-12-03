@@ -23,7 +23,7 @@ function extractCertificateId(raw: string): string {
 // Barcode Detection API — that API is still unsupported in a lot of real browsers
 // (most iOS Safari versions, several desktop browsers) and would otherwise skip asking
 // for the camera at all there. This works identically everywhere getUserMedia works, so
-// the camera permission prompt is always real (spec §10 "request camera permission
+// the camera permission prompt is always real (spec "request camera permission
 // correctly", never a fake/simulated one).
 export function QrScanner({ open, onClose, onDetected }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);

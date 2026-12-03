@@ -1,7 +1,7 @@
 const QRCode = require('qrcode');
 
-// SRS roadmap M5: QR encodes https://<DOMAIN>/verify/<certificateId>. No env var in the
-// frozen 21-variable namespace (MASTER_CONTEXT §19 / SRS §95.2) carries a public app
+// QR encodes https://<DOMAIN>/verify/<certificateId>. No env var in the
+// frozen 21-variable namespace carries a public app
 // domain — CORS_ORIGINS is the only configured-origin information available, so its
 // first entry is used as the verification domain.
 function verificationUrl(certificateId) {

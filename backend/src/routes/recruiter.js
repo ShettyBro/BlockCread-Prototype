@@ -42,7 +42,7 @@ router.post('/jobs', requireRole('RECRUITER'), async (req, res, next) => {
   }
 });
 
-// Additive (not in SRS §87.7's frozen list, which never spelled out a single-job GET even
+// Additive (which never spelled out a single-job GET even
 // though the frontend recruiter Job Detail page always depended on one existing) — was
 // simply missing, leaving that page permanently broken for every recruiter. Also backs
 // the Placement Officer's read-only view of a published job (see JobService.getPublishedJob).
@@ -106,7 +106,7 @@ router.post('/jobs/:id/eligibility/refresh', requireRole('RECRUITER'), async (re
 
 // A recruiter never receives student details beyond the eligible list (institution
 // name + student name only). Placement Officer is always restricted to their own
-// institution (SRS §88.3) regardless of which recruiter posted the job.
+// institution regardless of which recruiter posted the job.
 router.get('/jobs/:id/eligibility', requireRole('RECRUITER', 'PLACEMENT_OFFICER'), async (req, res, next) => {
   try {
     let institutionFilter;
@@ -141,7 +141,7 @@ router.get(
   },
 );
 
-// SRS §87.7 exact paths (M8): recruiter-driven consent workflow.
+// exact paths recruiter-driven consent workflow.
 router.post('/credential-requests', requireRole('RECRUITER'), async (req, res, next) => {
   try {
     const { jobId, studentId, requestedClaims, requestedProofs, purpose } = req.body || {};

@@ -111,7 +111,7 @@ export function PortalLayout({ roleLabel, displayName, navItems, title, children
         <SidebarContent roleLabel={roleLabel} navItems={navItems} />
       </aside>
 
-      {/* Mobile drawer — spec §45: burger + proper drawer, body-scroll lock, explicit close. */}
+      {/* Mobile drawer — burger + proper drawer, body-scroll lock, explicit close. */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50 sm:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setDrawerOpen(false)} />

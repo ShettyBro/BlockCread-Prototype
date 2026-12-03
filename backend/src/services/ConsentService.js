@@ -28,18 +28,19 @@ const REQUIREMENT_TYPE_TO_CIRCUIT = {
   QUALIFICATION: 'qualification_match',
 };
 
-// SRS §76.4/§76.5/§78.9 + roadmap M8: the recruiter-driven consent workflow. `requested_proofs`/
+// the recruiter-driven consent workflow. `requested_proofs`/
 // `approved_proofs` (credential_requests columns) have no enumerated value list anywhere
-// in the SRS beyond §76.5's output taxonomy ("A request may result in: VC / VP / ZKP /
-// VC+VP / ..."), so this treats them as a subset of that exact taxonomy — ["VC","VP","ZKP"].
+// in the design beyond its own output taxonomy ("A request may result in: VC / VP / ZKP /
+// VC+VP /..."), so this treats them as a subset of that exact taxonomy — ["VC","VP","ZKP"].
 const SUPPORTED_PROOF_TYPES = ['VC', 'VP', 'ZKP'];
 const RETENTION_MS = 48 * 60 * 60 * 1000; // trg_validate_credential_request_retention: exactly 48h
-const DELIVERED_INFO_RETENTION_MS = 72 * 60 * 60 * 1000; // §90.3: exactly 72h
+const DELIVERED_INFO_RETENTION_MS = 72 * 60 * 60 * 1000; // exactly 72h
 
 function getPayloadEncryptionKey() {
   // Reuses INSTITUTION_KEY_ENCRYPTION_KEY (already the frozen env var for "runtime secret
-  // reference" material) rather than adding a new one — same reasoning the roadmap
-  // itself applies to the platform VP key.
+  // reference" material) rather than adding a new one — same reasoning
+  // reference" material) rather than adding a new one — the same reasoning applies to
+  // the platform VP key.
   return crypto.createHash('sha256').update(process.env.INSTITUTION_KEY_ENCRYPTION_KEY).digest();
 }
 
@@ -78,7 +79,7 @@ function claimValue(fieldKey, snapshot, institution) {
   }
 }
 
-// SRS §87.7: POST /api/v1/recruiter/credential-requests.
+// POST /api/v1/recruiter/credential-requests.
 async function createCredentialRequest(recruiterUserId, { jobId, studentId, requestedClaims, requestedProofs, purpose }, req) {
   if (!studentId || !Array.isArray(requestedClaims) || requestedClaims.length === 0) {
     throw new AppError('VALIDATION_ERROR', 'studentId and at least one requestedClaims entry are required.', 400);
@@ -91,10 +92,10 @@ async function createCredentialRequest(recruiterUserId, { jobId, studentId, requ
     throw new AppError('VALIDATION_ERROR', `requestedProofs may only contain: ${SUPPORTED_PROOF_TYPES.join(', ')}.`, 400);
   }
 
-  // SRS §82.7 (FROZEN): "Active eligibility and new credential requests are allowed only
-  // while: status = PUBLISHED AND expires_at > NOW()" — this was previously never checked
+  // "Active eligibility and new credential requests are allowed only
+  // while: status = PUBLISHED AND expires_at > NOW" — this was previously never checked
   // here at all when a jobId was supplied (found while correcting this file's error
-  // codes against SRS §87.12's catalog, which is what JOB_NOT_FOUND/JOB_EXPIRED are for).
+  // codes, which is what JOB_NOT_FOUND/JOB_EXPIRED are for).
   // A jobId is optional on this endpoint (a recruiter can request credentials outside any
   // job posting), so the check only applies when one is actually given.
   if (jobId) {
@@ -256,11 +257,11 @@ async function generateProveOnlyProofs(certificateVersionId, jobId, claims, requ
   return results;
 }
 
-// SRS §76.4: student may reduce the approved claim/proof set below what was requested,
-// never widen it. §90.3: the delivered payload is encrypted before storage in private R2;
+// student may reduce the approved claim/proof set below what was requested,
+// never widen it. The delivered payload is encrypted before storage in private R2;
 // PostgreSQL stores only the reference/hash/encryption-version/delivery metadata.
 //
-// proveOnlyClaims (additive, not in SRS §87's frozen list): for a provable claim (CGPA,
+// proveOnlyClaims (additive): for a provable claim (CGPA,
 // backlogs, semester, domain) the student can choose to keep the exact value out of
 // approvedClaims entirely and instead have this same approval action generate a real ZKP
 // proof against the job's own posted requirement — "prove I meet it" instead of "share the
@@ -372,7 +373,7 @@ async function approveCredentialRequest(studentId, requestId, { approvedClaims, 
       status: 'ACTIVE',
     },
   });
-  // §90.3 (M10): schedule R2 deletion exactly 72h from delivery.
+  // schedule R2 deletion exactly 72h from delivery.
   await GCService.scheduleSharedPayloadCleanup(storageObject.id, deliveredAt);
 
   const result = await prisma.$transaction(async (tx) => {
@@ -436,7 +437,7 @@ async function approveCredentialRequest(studentId, requestId, { approvedClaims, 
     return { request: updatedRequest, consent };
   });
 
-  // Additive (not in SRS §87's frozen list) — the student had no way to learn whether
+  // Additive — the student had no way to learn whether
   // their own "prove only" claim(s) actually succeeded; that result previously lived only
   // inside the encrypted payload the recruiter later decrypts via getReceivedInformation.
   // Only claim + satisfied are surfaced here — never the raw proof/public-signals object
@@ -473,7 +474,7 @@ async function rejectCredentialRequest(studentId, requestId, { reason }, req) {
   return updated;
 }
 
-// SRS §87.7: GET /api/v1/recruiter/credential-requests/:id/received.
+// GET /api/v1/recruiter/credential-requests/:id/received.
 async function getReceivedInformation(recruiterUserId, requestId) {
   const request = await getOwnedByRecruiter(recruiterUserId, requestId);
   if (!request.delivered_payload_storage_object_id) {
@@ -494,8 +495,8 @@ async function getReceivedInformation(recruiterUserId, requestId) {
   return JSON.parse(plaintext.toString('utf8'));
 }
 
-// SRS §87.7: POST /api/v1/recruiter/credential-requests/:id/verify — re-runs the same
-// shared verification engine used everywhere else (SRS §83), and records a
+// POST /api/v1/recruiter/credential-requests/:id/verify — re-runs the same
+// shared verification engine used everywhere else, and records a
 // recruiter_verifications row (freshness window exactly 6h, DB CHECK-enforced).
 async function verifyCredentialRequestCertificate(recruiterUserId, requestId, req) {
   const request = await getOwnedByRecruiter(recruiterUserId, requestId);
@@ -506,7 +507,7 @@ async function verifyCredentialRequestCertificate(recruiterUserId, requestId, re
     const version = await prisma.certificate_versions.findUnique({ where: { id: certificateVersionId } });
     certificate = await prisma.certificates.findUnique({ where: { id: version.certificate_id } });
   } else {
-    // Found live: an unqualified findFirst() could non-deterministically pick a DRAFT
+    // Found live: an unqualified findFirst could non-deterministically pick a DRAFT
     // certificate with no version at all (e.g. a template-preview leftover) over the
     // student's real issued one, leaving certificateVersionId null and crashing the
     // recruiter_verifications insert below (that relation isn't nullable). Only
@@ -539,8 +540,8 @@ async function verifyCredentialRequestCertificate(recruiterUserId, requestId, re
   return verification;
 }
 
-// SRS §76.5/§87.7: POST /api/v1/recruiter/credential-requests/:id/proof — queues a ZKP
-// proof request; actual PLONK proof generation is M9 (roadmap: "queues job; result in
+// POST /api/v1/recruiter/credential-requests/:id/proof — queues a ZKP
+// proof request; actual PLONK proof generation runs in the background ("queues job; result in
 // M9"), matching the identical treatment already specified for POST /api/v1/partner/zkp.
 async function requestProof(recruiterUserId, requestId, { circuitIdentifier, statement }) {
   const request = await getOwnedByRecruiter(recruiterUserId, requestId);

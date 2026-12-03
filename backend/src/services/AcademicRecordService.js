@@ -27,7 +27,7 @@ function diffChangedCertBoundFields(existing, next) {
   return changed;
 }
 
-// SRS §69.9: cert-bound field changes must be run through ImpactAnalysisService
+// cert-bound field changes must be run through ImpactAnalysisService
 // before the change commits.
 async function upsertAcademicRecord(institutionId, studentId, payload, actorUserId, req) {
   const student = await prisma.students.findFirst({ where: { id: studentId, institution_id: institutionId } });
@@ -102,7 +102,7 @@ async function upsertAcademicRecord(institutionId, studentId, payload, actorUser
       // unconditionally rejects a NULL current_version_id using the row snapshot captured
       // at the statement that fired it — a separate INSERT-then-UPDATE sequence always
       // leaves a doomed NULL snapshot queued from the INSERT, regardless of what a later
-      // UPDATE sets (verified empirically live before this fix). Pre-generating the
+      // UPDATE sets (verified live before this fix). Pre-generating the
       // version's UUID client-side and setting current_version_id in this same INSERT
       // avoids ever creating a NULL-current_version_id snapshot at all — only possible
       // because fk_academic_current_version was made DEFERRABLE INITIALLY DEFERRED.
@@ -303,7 +303,7 @@ async function upsertSemesterRecord(institutionId, studentId, semesterNumber, pa
   return { semesterRecord, affectedCertificateVersionIds };
 }
 
-// Additive (not in SRS §87's frozen list) — upsertAcademicRecord/upsertSemesterRecord
+// Additive — upsertAcademicRecord/upsertSemesterRecord
 // existed as write-only endpoints with no way to read back what was already saved,
 // which meant the edit form had nothing to pre-fill and looked like there was no way to
 // edit an existing record at all.

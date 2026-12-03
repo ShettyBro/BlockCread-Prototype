@@ -8,7 +8,7 @@ function slugify(name) {
     .replace(/^-+|-+$/g, '');
 }
 
-// SRS §77.4 shows the convention `ac.<slug>@blockcred.in` / `po.<slug>@blockcred.in` for
+// shows the convention `ac.<slug>@blockcred.in` / `po.<slug>@blockcred.in` for
 // Academic Manager / Placement Officer. No explicit example is given for Institution Admin;
 // treating Admin as the institution's primary/default identity (no role prefix) is the
 // minimum reasonable extension of the same convention.
@@ -20,7 +20,7 @@ const LOGIN_ID_PREFIX = {
 
 // `disambiguator` is appended before the @domain when the base form (no suffix) is
 // already taken by an earlier same-role user at the same institution — an institution's
-// *first* Academic Manager/Placement Officer still gets the clean SRS §77.4 form
+// *first* Academic Manager/Placement Officer still gets the clean form
 // (`ac.<slug>@blockcred.in`), and only the second one onward gets `ac.<slug>2@blockcred.in`,
 // etc. Without this, the login ID was fully deterministic and a second same-role hire at
 // the same institution could never be created at all (unique constraint collision).

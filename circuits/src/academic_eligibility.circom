@@ -1,13 +1,13 @@
 pragma circom 2.0.0;
 
-// SRS §85.4 (FROZEN, exact spec) + RID-001 domain constants. Combines all four
+// domain constants. Combines all four
 // single-claim predicates (qualification match, CGPA/backlogs/graduation-year
 // thresholds) into one proof, each claim independently committed with its own salt.
 include "../node_modules/circomlib/circuits/poseidon.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
 
 template AcademicEligibility() {
-    // Public inputs (exact order per SRS §85.4)
+    // Public inputs (exact order )
     signal input qualification_commitment;
     signal input expected_qualification_id_field;
     signal input cgpa_commitment;
@@ -28,7 +28,7 @@ template AcademicEligibility() {
     signal input salt_backlogs;
     signal input salt_graduation_year;
 
-    var DOMAIN_QUALIFICATION = 1; // RID-001
+    var DOMAIN_QUALIFICATION = 1;
     var DOMAIN_CGPA = 2;
     var DOMAIN_BACKLOGS = 3;
     var DOMAIN_GRADUATION_YEAR = 4;

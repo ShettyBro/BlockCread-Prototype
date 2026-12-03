@@ -1,5 +1,5 @@
 // One-time operator-run bootstrap for the first SUPER_ADMIN account.
-// Not an HTTP endpoint — no such endpoint exists in the SRS, so this is a CLI-only path.
+// Not an HTTP endpoint — no such endpoint exists, so this is a CLI-only path.
 //
 // Usage: node scripts/create-super-admin.js <loginId> <password> [displayName]
 

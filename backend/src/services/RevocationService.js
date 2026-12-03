@@ -7,9 +7,9 @@ const AppError = require('../utils/AppError');
 const { mapDbConstraintError } = require('../utils/dbError');
 
 const REVOCABLE_STATUSES = ['ISSUED', 'VALID'];
-const GC_WINDOW_MS = 48 * 60 * 60 * 1000; // SRS §28/§69.4: gc_after = revoked_at + 48h (DB CHECK also enforces this)
+const GC_WINDOW_MS = 48 * 60 * 60 * 1000; // gc_after = revoked_at + 48h (DB CHECK also enforces this)
 
-// SRS §73.6 (FROZEN): revocation is permanent — no un-revoke exists anywhere in this
+// revocation is permanent — no un-revoke exists anywhere in this
 // codebase. INSTITUTION_ADMIN only.
 async function revokeCertificate(institutionId, certificateId, { reasonCode, reasonText }, actorUserId, req) {
   if (!reasonCode) {
@@ -79,13 +79,13 @@ async function revokeCertificate(institutionId, certificateId, { reasonCode, rea
     throw err;
   }
 
-  // §17.2: public WebP display is disabled immediately on revocation because
+  // public WebP display is disabled immediately on revocation because
   // VerificationService already gates WebP delivery on status === 'VALID' — no separate
-  // storage_objects mutation needed for that. §90 (M10): schedule the actual deletion of
+  // storage_objects mutation needed for that. schedule the actual deletion of
   // the IPFS PDF, R2 WebP, and any VC/VP/ZKP caches for gc_after = revoked_at + 48h.
   await GCService.scheduleRevocationCleanup(version.id, revokedAt);
 
-  // SRS §92.2 (M7): only anchored certificates (blockchain_certificate_records exists)
+  // only anchored certificates (blockchain_certificate_records exists)
   // have anything to revoke on-chain. A certificate that was never anchored (e.g. the
   // blockchain step failed and was never retried) has nothing to revoke there.
   const chainRecord = await prisma.blockchain_certificate_records.findUnique({

@@ -17,7 +17,7 @@ const MODULES: { id: ModuleId; label: string }[] = [
   { id: "roles", label: "Role Workflows" },
 ];
 
-// SRS §42, framed as an actual integration walkthrough rather than the internal
+// as an actual integration walkthrough rather than the internal
 // service-call sequence — this is the "how does a real ERP/SIS/ATS connect" story.
 const PARTNER_STEPS: FlowStep[] = [
   { label: "A partner application wants access", detail: "An institution's ERP or student information system, or a recruiter's ATS, wants to pull certificate data automatically instead of a person doing it by hand." },
@@ -28,7 +28,7 @@ const PARTNER_STEPS: FlowStep[] = [
   { label: "Only the permitted data comes back", detail: "A partner scoped for a subset of fields gets exactly that subset — never the full academic record." },
 ];
 
-// SRS §59, condensed to the exact stage order the spec defines.
+// to the exact stage order the spec defines.
 const ISSUANCE_STEPS: FlowStep[] = [
   { label: "Register student", detail: "Institution creates a student account with a globally unique login ID." },
   { label: "Create academic record", detail: "Qualification, course, CGPA, semester, backlog count — the source data a certificate will snapshot." },
@@ -44,7 +44,7 @@ const ISSUANCE_STEPS: FlowStep[] = [
   { label: "Mark ISSUED, then self-verify", detail: "The certificate immediately runs through the same verification engine every external check uses — only after that passes does it become VALID." },
 ];
 
-// SRS §83.1 — the exact, shared 13-step sequence every verification surface calls.
+// the exact, shared 13-step sequence every verification surface calls.
 const VERIFICATION_STEPS: FlowStep[] = [
   { label: "Validate ID format", detail: "The 10-character certificate ID must be structurally valid before anything else runs." },
   { label: "Resolve certificate", detail: "Look up the certificate record by ID." },
@@ -119,7 +119,7 @@ const VCVP_STEPS: FlowStep[] = [
 export default function DevInfoPage() {
   const [active, setActive] = useState<ModuleId>("issuance");
   // A plain (non-sticky) sentinel placed immediately before the sticky tab bar. Reading
-  // getBoundingClientRect() on the tab bar itself doesn't work for this: once it's stuck,
+  // getBoundingClientRect on the tab bar itself doesn't work for this: once it's stuck,
   // a `position: sticky` element always reports its *stuck* viewport offset (73px) rather
   // than its real document position, so the computed scroll target ended up almost equal
   // to the current scroll position — a barely-perceptible nudge instead of a real jump.

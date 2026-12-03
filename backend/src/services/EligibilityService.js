@@ -35,7 +35,7 @@ function compare(operator, academicValue, expected) {
   }
 }
 
-// SRS §82.4: NULL academic value against any requirement -> UNKNOWN. Never included in
+// NULL academic value against any requirement -> UNKNOWN. Never included in
 // the eligible list.
 function evaluateRequirement(requirement, academicRecordVersion, catalogOptionIdsByRequirement) {
   const base = { requirementId: requirement.id, type: requirement.requirement_type, operator: requirement.operator };
@@ -47,7 +47,7 @@ function evaluateRequirement(requirement, academicRecordVersion, catalogOptionId
       return { ...base, outcome: 'UNKNOWN' };
     }
     const allowedIds = catalogOptionIdsByRequirement.get(requirement.id) || [];
-    // Catalog requirements always use IN semantics (SRS §82.3) regardless of operator.
+    // Catalog requirements always use IN semantics regardless of operator.
     return { ...base, outcome: allowedIds.includes(academicValue) ? 'PASS' : 'FAIL' };
   }
 
@@ -60,7 +60,7 @@ function evaluateRequirement(requirement, academicRecordVersion, catalogOptionId
   return { ...base, outcome: compare(requirement.operator, academicValue, expected) ? 'PASS' : 'FAIL' };
 }
 
-// Three-valued (Kleene) logic — the SRS specifies ALL/ANY combination and that any
+// Three-valued (Kleene) logic — the design specifies ALL/ANY combination and that any
 // individual UNKNOWN excludes a candidate, but does not give an explicit group-level
 // tri-state truth table. Kleene logic is the standard, principled extension of ALL/ANY
 // to a PASS/FAIL/UNKNOWN domain: for ALL, any FAIL dominates (short-circuits to FAIL)
@@ -83,7 +83,7 @@ function outcomeToResult(outcome) {
   return 'UNKNOWN';
 }
 
-// SRS §82.5: deterministic evaluation for one student against one job. Requires the
+// deterministic evaluation for one student against one job. Requires the
 // student to already have a current academic_record_version — eligibility_evaluation_
 // snapshots.academic_record_version_id is NOT NULL, so a student with no academic
 // record cannot be evaluated at all (naturally excluded, not an UNKNOWN evaluation).
@@ -116,7 +116,7 @@ async function evaluateStudentForJob(job, groups, requirementsByGroup, catalogOp
     groupOutcomes.push(combineOutcomes(group.logic, requirementOutcomes));
   }
 
-  // Top-level combination across groups is always ALL (SRS §82.2).
+  // Top-level combination across groups is always ALL.
   const finalOutcome = combineOutcomes('ALL', groupOutcomes);
 
   return {
@@ -128,8 +128,8 @@ async function evaluateStudentForJob(job, groups, requirementsByGroup, catalogOp
   };
 }
 
-// SRS §82.5-82.6: recalculates eligibility for every student across every institution
-// (recruiters see eligible candidates across institutions — §5.6), persists an immutable
+// recalculates eligibility for every student across every institution
+// (recruiters see eligible candidates across institutions), persists an immutable
 // snapshot per evaluation, and upserts the current eligibility_results row.
 async function refreshEligibilityForJob(jobId) {
   const job = await prisma.jobs.findUnique({ where: { id: jobId } });
@@ -201,8 +201,8 @@ async function refreshEligibilityForJob(jobId) {
 // Recruiters never receive student details beyond the eligible list — institution
 // name + student name only, before a credential request.
 //
-// SRS §82.7 (FROZEN): "Active eligibility and new credential requests are allowed only
-// while: status = PUBLISHED AND expires_at > NOW()" — a DRAFT or expired job must never
+// "Active eligibility and new credential requests are allowed only
+// while: status = PUBLISHED AND expires_at > NOW" — a DRAFT or expired job must never
 // surface its eligible-candidate list, to any caller. Found missing entirely during a
 // white-box audit; the underlying evaluation/snapshot machinery is unaffected, this only
 // gates what's returned here.

@@ -19,10 +19,10 @@ const router = express.Router();
 
 router.use(authenticate);
 
-// SRS §77.8: institution identity is always the authenticated user's own institution —
+// institution identity is always the authenticated user's own institution —
 // every handler below uses req.auth.institutionId, never a client-supplied value.
 
-// Additive endpoint (not in SRS §87) backing real dashboard counts (students/
+// Additive endpoint backing real dashboard counts (students/
 // certificates issued/active templates/verifications) instead of "no data source"
 // placeholders.
 router.get(
@@ -70,7 +70,7 @@ router.get(
   },
 );
 
-// Additive (not in SRS §87's frozen list) — see StudentService.resetStudentPassword.
+// Additive — see StudentService.resetStudentPassword.
 router.post('/students/:id/reset-password', requireRole('ACADEMIC_MANAGER'), async (req, res, next) => {
   try {
     sendSuccess(res, await StudentService.resetStudentPassword(req.auth.institutionId, req.params.id, req.auth.userId, req));
@@ -79,7 +79,7 @@ router.post('/students/:id/reset-password', requireRole('ACADEMIC_MANAGER'), asy
   }
 });
 
-// Additive (not in SRS §87's frozen list) — see StudentService.setStudentStatus.
+// Additive — see StudentService.setStudentStatus.
 router.post('/students/:id/status', requireRole('ACADEMIC_MANAGER'), async (req, res, next) => {
   try {
     sendSuccess(res, await StudentService.setStudentStatus(req.auth.institutionId, req.params.id, req.body?.status, req.auth.userId, req));
@@ -88,7 +88,7 @@ router.post('/students/:id/status', requireRole('ACADEMIC_MANAGER'), async (req,
   }
 });
 
-// Additive (not in SRS §87's frozen list) — see StudentService.removeStudent.
+// Additive — see StudentService.removeStudent.
 router.post('/students/:id/remove', requireRole('ACADEMIC_MANAGER'), async (req, res, next) => {
   try {
     sendSuccess(res, await StudentService.removeStudent(req.auth.institutionId, req.params.id, req.auth.userId, req));
@@ -97,7 +97,7 @@ router.post('/students/:id/remove', requireRole('ACADEMIC_MANAGER'), async (req,
   }
 });
 
-// Additive (not in SRS §87's frozen list) — StudentService.updateStudentContactInfo/
+// Additive — StudentService.updateStudentContactInfo/
 // updateStudentName already existed with no route ever wired to either.
 router.patch('/students/:id/contact', requireRole('ACADEMIC_MANAGER'), async (req, res, next) => {
   try {
@@ -129,7 +129,7 @@ router.patch('/students/:id/name', requireRole('ACADEMIC_MANAGER'), async (req, 
   }
 });
 
-// Additive (not in SRS §87's frozen list) — see AcademicRecordService.getAcademicRecord.
+// Additive — see AcademicRecordService.getAcademicRecord.
 router.get(
   '/students/:id/academic-record',
   requireRole('INSTITUTION_ADMIN', 'ACADEMIC_MANAGER', 'PLACEMENT_OFFICER'),
@@ -177,7 +177,7 @@ router.put(
   },
 );
 
-// Additive (not in SRS §87's frozen list) — CertificateTypeService already existed fully
+// Additive — CertificateTypeService already existed fully
 // built (create + list) but had no route anywhere. Same INSTITUTION_ADMIN scope as
 // template/certificate management below.
 router.post('/certificate-types', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
@@ -212,7 +212,7 @@ router.post('/certificate-types/:id/status', requireRole('INSTITUTION_ADMIN'), a
   }
 });
 
-// SRS §87.5 exact paths. INSTITUTION_ADMIN only — Academic Manager/Placement Officer
+// exact paths. INSTITUTION_ADMIN only — Academic Manager/Placement Officer
 // cannot issue or revoke, and template/certificate operations are treated the same way.
 
 router.post('/templates', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
@@ -224,7 +224,7 @@ router.post('/templates', requireRole('INSTITUTION_ADMIN'), async (req, res, nex
   }
 });
 
-// Additive (not in SRS §87's frozen list) — see TemplateService.listTemplates/
+// Additive — see TemplateService.listTemplates/
 // getOwnedTemplateWithFields for why (no way to browse or resume a DRAFT before this).
 router.get('/templates', requireRole('INSTITUTION_ADMIN', 'ACADEMIC_MANAGER', 'PLACEMENT_OFFICER'), async (req, res, next) => {
   try {
@@ -250,7 +250,7 @@ router.get('/templates/:id/background-url', requireRole('INSTITUTION_ADMIN'), as
   }
 });
 
-// Additive (not in SRS §87's frozen list) — see TemplateService.deleteTemplate.
+// Additive — see TemplateService.deleteTemplate.
 router.delete('/templates/:id', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     sendSuccess(res, await TemplateService.deleteTemplate(req.auth.institutionId, req.params.id, req.auth.userId, req));
@@ -259,7 +259,7 @@ router.delete('/templates/:id', requireRole('INSTITUTION_ADMIN'), async (req, re
   }
 });
 
-// Additive (not in SRS §87's frozen list) — see TemplateService.setTemplateArchived.
+// Additive — see TemplateService.setTemplateArchived.
 router.post('/templates/:id/archive', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     sendSuccess(res, await TemplateService.setTemplateArchived(req.auth.institutionId, req.params.id, true, req.auth.userId, req));
@@ -291,12 +291,12 @@ router.patch('/templates/:id', requireRole('INSTITUTION_ADMIN'), async (req, res
   }
 });
 
-// SRS §71.1 (Locked): PNG upload for a template's certificate background — added to
-// resolve a contradiction where §87.5's frozen endpoint list never included it despite
-// §71.1 mandating it. Raw binary body
-// (Content-Type: image/png), not JSON — express.raw's own `limit` enforces the SRS's
+// PNG upload for a template's certificate background — added to
+// resolve a contradiction in the spec between the upload requirement and the
+// frozen endpoint list, which never included it. Raw binary body
+// (Content-Type: image/png), not JSON — express.raw's own `limit` enforces the
 // exact 2 MB cap at the body-parser level, before TemplateService.uploadBackground's own
-// checks even run. Scoped to this one route only; the global express.json() limit
+// checks even run. Scoped to this one route only; the global express.json limit
 // (app.js) is untouched for every other endpoint since body-parsers are content-type-gated
 // and simply skip a request whose Content-Type they don't own.
 router.post(
@@ -322,7 +322,7 @@ router.post(
   },
 );
 
-// Additive (not in SRS §87's frozen list) — see TemplateService.replaceFields for why a
+// Additive — see TemplateService.replaceFields for why a
 // DRAFT template's field layout needed a real update path.
 router.put('/templates/:id/fields', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
@@ -348,7 +348,7 @@ router.post('/templates/:id/activate', requireRole('INSTITUTION_ADMIN'), async (
   }
 });
 
-// Additive (not in SRS §87's frozen list) — a full A4 preview during template design,
+// Additive — a full A4 preview during template design,
 // before any student/issuance exists. See PreviewService.previewTemplateSample.
 router.post('/templates/:id/preview', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
@@ -359,7 +359,7 @@ router.post('/templates/:id/preview', requireRole('INSTITUTION_ADMIN'), async (r
   }
 });
 
-// Additive (not in SRS §87's frozen list) — see CertificateService.listCertificates.
+// Additive — see CertificateService.listCertificates.
 router.get('/certificates', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     const { studentId, q } = req.query || {};
@@ -369,10 +369,10 @@ router.get('/certificates', requireRole('INSTITUTION_ADMIN'), async (req, res, n
   }
 });
 
-// SRS §71.9/§78.6/§87.5 (FROZEN): mandatory preview before real issuance. Creates
+// mandatory preview before real issuance. Creates
 // nothing (no certificate ID, no DB record, no storage upload, no blockchain write) —
 // found missing from the implementation during a release audit; PDFService/WebPService
-// already existed, so this was implementable, not an SRS gap.
+// already existed, so this was implementable, not an gap.
 router.post('/certificates/preview', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     const result = await PreviewService.previewCertificate(req.auth.institutionId, req.body || {});
@@ -382,7 +382,7 @@ router.post('/certificates/preview', requireRole('INSTITUTION_ADMIN'), async (re
   }
 });
 
-// SRS §87.11: optional Idempotency-Key header on issuance.
+// optional Idempotency-Key header on issuance.
 router.post('/certificates/issue', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     const idempotencyKey = req.headers['idempotency-key'];
@@ -398,7 +398,7 @@ router.post('/certificates/issue', requireRole('INSTITUTION_ADMIN'), async (req,
   }
 });
 
-// Additive (not in SRS §87's frozen list) — see CertificateService.getIssuedCertificateView.
+// Additive — see CertificateService.getIssuedCertificateView.
 router.post('/certificates/:id/view-image', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     sendSuccess(res, await CertificateService.getIssuedCertificateView(req.auth.institutionId, req.params.id));
@@ -407,7 +407,7 @@ router.post('/certificates/:id/view-image', requireRole('INSTITUTION_ADMIN'), as
   }
 });
 
-// Additive (not in SRS §87's frozen list) — see CertificateService.downloadIssuedCertificatePdf.
+// Additive — see CertificateService.downloadIssuedCertificatePdf.
 // Not a JSON response: sends the raw PDF bytes directly so the browser downloads a real
 // file instead of the client having to base64-decode a JSON payload.
 router.get('/certificates/:id/pdf', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
@@ -421,7 +421,7 @@ router.get('/certificates/:id/pdf', requireRole('INSTITUTION_ADMIN'), async (req
   }
 });
 
-// SRS §73.6: revocation is permanent — no un-revoke endpoint exists.
+// revocation is permanent — no un-revoke endpoint exists.
 router.post('/certificates/:id/revoke', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     const result = await RevocationService.revokeCertificate(
@@ -437,7 +437,7 @@ router.post('/certificates/:id/revoke', requireRole('INSTITUTION_ADMIN'), async 
   }
 });
 
-// SRS §87.5/§72.7: bulk issuance preview + create + progress + retry-failed.
+// bulk issuance preview + create + progress + retry-failed.
 // INSTITUTION_ADMIN only, matching single-certificate issue/revoke.
 router.post('/bulk-issuance/preview', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
@@ -448,7 +448,7 @@ router.post('/bulk-issuance/preview', requireRole('INSTITUTION_ADMIN'), async (r
   }
 });
 
-// SRS §87.11: optional Idempotency-Key header, matching single-certificate issuance.
+// optional Idempotency-Key header, matching single-certificate issuance.
 router.post('/bulk-issuance', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     const idempotencyKey = req.headers['idempotency-key'];

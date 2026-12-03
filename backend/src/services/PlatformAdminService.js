@@ -5,13 +5,13 @@ const { recordAudit } = require('../lib/audit');
 const registry = require('../lib/blockchain/registry');
 const AppError = require('../utils/AppError');
 
-// Additive, SUPER_ADMIN-only endpoints (not in SRS §87's frozen list) backing a real
+// Additive, SUPER_ADMIN-only endpoints backing a real
 // platform dashboard: listing institutions/recruiters that already exist (previously only
 // creatable, never browsable), suspending/re-activating them, resetting a login's
 // password, and read-only platform metrics/audit/system-status. No schema change — every
 // field read below already exists; `institutions.status`/`recruiters.status` moving off
 // 'ACTIVE' already blocks login for every user under that tenant via authService's
-// existing resolveUserRole() checks, so "revoke an institution" is exactly that toggle.
+// existing resolveUserRole checks, so "revoke an institution" is exactly that toggle.
 
 const SETTABLE_STATUSES = ['ACTIVE', 'SUSPENDED', 'DISABLED'];
 const ISSUED_CERT_STATUSES = ['ISSUED', 'VALID', 'REVOKED'];
@@ -110,7 +110,7 @@ async function setInstitutionStatus(institutionId, status, actorUserId, req) {
   });
 
   // status != 'ACTIVE' already blocks login for this institution's whole user base via
-  // authService.resolveUserRole() — but a user who is *currently mid-session* keeps their
+  // authService.resolveUserRole — but a user who is *currently mid-session* keeps their
   // still-valid access token for up to 15 minutes. Revoking sessions here closes that gap
   // immediately rather than waiting for natural token expiry.
   if (status !== 'ACTIVE') {
@@ -171,7 +171,7 @@ async function setRecruiterStatus(recruiterId, status, actorUserId, req) {
 }
 
 // Resets any platform login's password (institution admin, recruiter HR user, student,
-// etc.) — same mechanics as a self-service password change (SRS §88.1: revokes every
+// etc.) — same mechanics as a self-service password change (revokes every
 // active session), except admin-triggered and forcing a reset on next login.
 async function resetUserPassword(userId, actorUserId, req) {
   const user = await prisma.users.findUnique({ where: { id: userId } });

@@ -2,8 +2,8 @@ const prisma = require('../lib/prisma');
 const r2 = require('../lib/storage/r2');
 const AppError = require('../utils/AppError');
 
-// SRS §87.6/§78.10: student-facing certificate views, always scoped to req.auth.studentId
-// (never a client-supplied student id — SRS §77.8).
+// student-facing certificate views, always scoped to req.auth.studentId
+// (never a client-supplied student id).
 async function listMyCertificates(studentId) {
   const certificates = await prisma.certificates.findMany({
     where: { student_id: studentId },
@@ -45,7 +45,7 @@ async function getMyCertificate(studentId, certificateDbId) {
   };
 }
 
-// SRS §78.10: "view a watermarked WebP of a valid certificate through a private 15-minute
+// "view a watermarked WebP of a valid certificate through a private 15-minute
 // R2 URL". Revoked certificates remain visible historically, but their WebP viewer is
 // disabled (same pattern already used identically in VerificationService step 12).
 async function getViewImage(studentId, certificateDbId) {
@@ -70,7 +70,7 @@ async function getViewImage(studentId, certificateDbId) {
   return { url, expiresInSeconds: 900 };
 }
 
-// Additive (not in SRS §87's frozen list) — read-only "My Profile" tab. Corrections go
+// Additive — read-only "My Profile" tab. Corrections go
 // through the institution (this student portal has no write path to academic_records),
 // so this only ever reads.
 async function getMyProfile(studentId) {

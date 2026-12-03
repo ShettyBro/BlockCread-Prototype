@@ -1,9 +1,9 @@
 const { ethers } = require('ethers');
 
-// SRS §74, §93 (normative, FROZEN): OpenZeppelin MerkleProof-compatible sorted-pair tree.
+// OpenZeppelin MerkleProof-compatible sorted-pair tree.
 // For two `bytes32` static arguments, Solidity's `ABI.encode` and `ABI.encodePacked`
 // produce identical output (plain 32+32 byte concatenation — no dynamic-type offset
-// table is needed for static types) — verified empirically against ethers.js before
+// table is needed for static types) — verified against ethers.js before
 // relying on it.
 
 function toBuffer32(value) {
@@ -25,7 +25,7 @@ function leaf(credentialHash, certificateIdHash) {
 }
 
 // parent = Keccak-256(ABI.encodePacked(min(left,right), max(left,right))) — sorted,
-// commutative. Odd node is promoted unchanged, never duplicated (SRS §74.5/§93.3).
+// commutative. Odd node is promoted unchanged, never duplicated.
 function parent(left, right) {
   const l = toBuffer32(left);
   const r = toBuffer32(right);
@@ -34,7 +34,7 @@ function parent(left, right) {
   return Buffer.from(ethers.getBytes(ethers.keccak256(packed)));
 }
 
-// Builds the full tree level-by-level from already-sorted leaves (SRS §93.2:
+// Builds the full tree level-by-level from already-sorted leaves (:
 // certificates must be sorted lexicographically by 10-char certificate ID by the caller
 // before leaf construction — this function does not re-sort, it only hashes).
 // Returns { root, levels } where levels[0] is the leaf array and levels[last] is [root].
@@ -59,7 +59,7 @@ function buildTree(sortedLeaves) {
   return { root: current[0], levels };
 }
 
-// Generates a proof (array of sibling hashes, no position needed since parent() is
+// Generates a proof (array of sibling hashes, no position needed since parent is
 // commutative/sorted) for the leaf at `index` in `levels` (as returned by buildTree).
 function generateProof(levels, index) {
   const proof = [];
@@ -78,8 +78,8 @@ function generateProof(levels, index) {
   return proof;
 }
 
-// OpenZeppelin MerkleProof.verify()-compatible: repeatedly combine with each proof
-// element using the same sorted-pair parent() function, and compare to root.
+// OpenZeppelin MerkleProof.verify-compatible: repeatedly combine with each proof
+// element using the same sorted-pair parent function, and compare to root.
 function verifyProof(leafHash, proof, root) {
   let computed = toBuffer32(leafHash);
   for (const sibling of proof) {

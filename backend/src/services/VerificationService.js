@@ -9,13 +9,13 @@ const r2 = require('../lib/storage/r2');
 const registry = require('../lib/blockchain/registry');
 const crypto = require('crypto');
 
-// SRS §83 (FROZEN): the single shared verification engine used by every surface (public
+// the single shared verification engine used by every surface (public
 // page, browser extension, student portal, recruiter, partner API, self-verification).
 // Runs all 13 steps and returns one of the 9 result taxonomy values. Never throws for
 // expected verification outcomes (NOT_FOUND, TAMPERED, etc.) — only for genuine
 // unexpected errors, which callers should map to INTERNAL_ERROR.
 
-// SRS §83.2/§83.3: `authentic` reflects "no evidence of tampering/forgery" — it is
+// `authentic` reflects "no evidence of tampering/forgery" — it is
 // independent of current validity/availability. A REVOKED certificate is still
 // authentic:true (it was genuinely, validly issued, then later revoked). NOT_FOUND,
 // MALFORMED_ID, and TAMPERED are the only statuses where authentic is false — every
@@ -30,7 +30,7 @@ function result(status, extra = {}) {
 // `internal.selfVerification` is never set by any external caller (public route,
 // extension, partner API) — it exists only so SelfVerificationService can distinguish
 // "all checks passed, still ISSUED, ready to promote to VALID" from a genuine
-// VERIFICATION_UNAVAILABLE. The frozen §83.2 public taxonomy (9 values, no ISSUED) is
+// VERIFICATION_UNAVAILABLE. The frozen public taxonomy (9 values, no ISSUED) is
 // otherwise always exactly what's returned.
 async function verifyCertificate(certificateId, verificationType, req, internal = {}) {
   let finalResult;
@@ -59,7 +59,7 @@ async function verifyCertificate(certificateId, verificationType, req, internal 
     }
 
     // Step 11 (checked early so REVOKED short-circuits before spending crypto/network
-    // work, but still returns authentic:true per SRS §83.3): a REVOKED certificate is
+    // work, but still returns authentic:true ): a REVOKED certificate is
     // still cryptographically authentic — it was validly issued and later revoked.
     if (version.status === 'REVOKED') {
       const revocation = await prisma.certificate_revocations.findUnique({ where: { certificate_version_id: version.id } });
@@ -94,7 +94,7 @@ async function verifyCertificate(certificateId, verificationType, req, internal 
       issuedAt: version.issued_at ? version.issued_at.toISOString() : null,
     });
 
-    // Step 5: historical cryptographic profile (never today's default — §84.3).
+    // Step 5: historical cryptographic profile (never today's default).
     const profile = await prisma.cryptographic_profiles.findUnique({ where: { id: version.cryptographic_profile_id } });
     if (!profile || profile.hash_algorithm !== 'SHA-256' || profile.signature_encoding !== 'RAW_RS_64') {
       finalResult = result('VERIFICATION_UNAVAILABLE');
@@ -192,7 +192,7 @@ async function verifyCertificate(certificateId, verificationType, req, internal 
         try {
           webpUrl = await r2.presignedGetUrl(webpStorageObject.bucket, webpStorageObject.object_key, 900);
         } catch (err) {
-          // WebP delivery failure does not invalidate the certificate (§6.4A: R2 is a
+          // WebP delivery failure does not invalidate the certificate (R2 is a
           // delivery layer, never the source of truth) — omit the URL, not the result.
           webpUrl = undefined;
         }
@@ -203,7 +203,7 @@ async function verifyCertificate(certificateId, verificationType, req, internal 
     // credential hash/blockchain transaction/Merkle proof/cryptographic profile (not an
     // invented field set). None of this is private: it's the same on-chain/public-proof
     // data steps 6-10 above already computed and checked, simply not previously returned
-    // to any caller. `registry.getCertificate()` (step 9) only reads current on-chain
+    // to any caller. `registry.getCertificate` (step 9) only reads current on-chain
     // state, not the historical anchor transaction's hash/block — those live in the
     // already-populated blockchain_transactions row from anchor time, one extra local
     // DB read, no extra network call.
@@ -227,7 +227,7 @@ async function verifyCertificate(certificateId, verificationType, req, internal 
     }
 
     // Step 13b: standardized result. Public response NEVER includes phone/email/
-    // student_identifier/raw academic record/VC/VP/ZKP witnesses (SRS §16-17).
+    // student_identifier/raw academic record/VC/VP/ZKP witnesses.
     const passingButNotYetValid = internal.selfVerification && version.status === 'ISSUED';
     finalResult = result(version.status === 'VALID' ? 'VALID' : passingButNotYetValid ? 'ISSUED' : 'VERIFICATION_UNAVAILABLE', {
       certificateId: certificate.certificate_id,

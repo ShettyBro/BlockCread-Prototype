@@ -1,7 +1,7 @@
 const prisma = require('../lib/prisma');
 const VerificationService = require('./VerificationService');
 
-// SRS §89.4 / roadmap M6: called by the issuance job processor after artifact upload.
+// called by the issuance job processor after artifact upload.
 // Transient failure (network/storage) -> increment self_verification_attempts, retry up
 // to 3; integrity failure (hash/signature/artifact mismatch) -> certificate_versions.
 // status = 'FAILED' immediately, no retry, never reaches VALID.

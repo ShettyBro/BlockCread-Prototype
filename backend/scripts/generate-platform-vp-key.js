@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// One-time operator script (RID-002 / B-043): generates the platform VP signing key
+// One-time operator script: generates the platform VP signing key
 // (blockcred-vp-v1) and prints the AES-256-GCM encrypted value to set as
 // PLATFORM_VP_PRIVATE_KEY in deployment secrets. Requires INSTITUTION_KEY_ENCRYPTION_KEY
 // to already be set (the same encryption key institution keys use). Never writes the

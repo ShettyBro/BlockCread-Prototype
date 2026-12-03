@@ -41,7 +41,7 @@ router.get('/credential-fields', async (req, res, next) => {
   }
 });
 
-// Additive (not in SRS §87's frozen list) — see CatalogService.findOrCreateQualification.
+// Additive — see CatalogService.findOrCreateQualification.
 // ACADEMIC_MANAGER only, matching who manages academic records elsewhere.
 router.post('/qualifications', requireRole('ACADEMIC_MANAGER'), async (req, res, next) => {
   try {

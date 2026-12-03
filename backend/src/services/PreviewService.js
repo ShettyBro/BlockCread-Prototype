@@ -17,7 +17,7 @@ async function loadBackgroundPngBuffer(template) {
 // Realistic, clearly-fictional sample data for a template-design-time preview — no real
 // student exists yet at this point in the workflow. Same shape as the real fieldValues
 // object ArtifactService/previewCertificate build, so the preview "resembles final
-// rendering closely" per SRS §71.9 even before any student is issued a certificate
+// rendering closely" even before any student is issued a certificate
 // against this template.
 const SAMPLE_FIELD_VALUES = {
   name: 'Ananya Bhattacharya',
@@ -31,14 +31,14 @@ const SAMPLE_FIELD_VALUES = {
   graduation_year: new Date().getFullYear(),
 };
 
-// SRS §71.9/§78.6 (FROZEN): "Preview is mandatory before real certificate issuance...
+// "Preview is mandatory before real certificate issuance...
 // fetch current database data... render preview... uses the same rendering logic as
 // final generation... does not create certificate IDs, certificate records, blockchain
 // transactions, IPFS objects, or real QR credentials." Reuses the exact field-value
 // shape ArtifactService.processCertificateArtifacts builds from a persisted
 // certificate_snapshots row (SnapshotService.buildSnapshot), but reads directly from the
 // student's *current* academic record instead — a preview has no certificate_version to
-// snapshot against, and must reflect live data, not a frozen one (§71.9: "fetch current
+// snapshot against, and must reflect live data, not a frozen one ("fetch current
 // database data").
 async function previewCertificate(institutionId, { studentId, templateId }) {
   if (!studentId || !templateId) {
@@ -90,8 +90,7 @@ async function previewCertificate(institutionId, { studentId, templateId }) {
     ),
   });
 
-  // Placeholder only — never a real, resolvable certificate ID or verification URL
-  // (SRS §71.9: "The QR shown in preview is only a placeholder").
+  // Placeholder only — never a real, resolvable certificate ID or verification URL.
   const qrPngBuffer = await QRService.generateQrPng(PREVIEW_CERTIFICATE_ID);
   const backgroundPngBuffer = await loadBackgroundPngBuffer(template);
 
@@ -105,7 +104,7 @@ async function previewCertificate(institutionId, { studentId, templateId }) {
     includeWatermark: false,
   });
 
-  // §71.1 makes an uploaded background optional — a template can be ACTIVE and issued
+  // makes an uploaded background optional — a template can be ACTIVE and issued
   // against without one, in which case ArtifactService/WebPService both correctly fall
   // back to a blank page. That's a legitimate (if unusual) design choice, not a rendering
   // bug, but issuing against it without any signal looks exactly like a bug from the
@@ -130,11 +129,11 @@ async function previewCertificate(institutionId, { studentId, templateId }) {
   };
 }
 
-// Additive endpoint (not in SRS §87's frozen list, same class of addition as
+// Additive endpoint (same class of addition as
 // StatsService/PlatformAdminService — read-only, no schema change, no persisted rows).
-// Fills a real gap: §71.9's "preview is mandatory... uses the same rendering logic as
+// Fills a real gap: "preview is mandatory... uses the same rendering logic as
 // final generation" assumes a student already exists to preview against, but the
-// template-design workflow (§32 of the frontend build spec) needs a full A4 preview
+// template-design workflow needs a full A4 preview
 // with the QR/verification group and sample data *before* any student or issuance
 // exists at all. Reuses the exact same WebPService renderer real issuance uses, so this
 // preview is pixel-accurate to what a real certificate will look like — just with

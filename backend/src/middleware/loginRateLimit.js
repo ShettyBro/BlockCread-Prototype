@@ -1,6 +1,6 @@
 const AppError = require('../utils/AppError');
 
-// SRS §88.2: "Login failures: 10 failures/15 minutes per IP + login identifier".
+// "Login failures: 10 failures/15 minutes per IP + login identifier".
 // login_logs (SQL) has no column to store the raw attempted login identifier for
 // failed/unknown accounts, so a durable per-identifier query isn't possible there.
 // This in-memory sliding window (single-container prototype, no Redis per the locked

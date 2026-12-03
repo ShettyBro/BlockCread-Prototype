@@ -1,7 +1,7 @@
 const prisma = require('../lib/prisma');
 const { generateEcdsaP256KeyPair, encryptPrivateKey, decryptPrivateKey, signPrehashedDigest } = require('../lib/keyCrypto');
 
-// SRS §23, §70.6: each institution has exactly one active ECDSA P-256 signing key.
+// each institution has exactly one active ECDSA P-256 signing key.
 // Enforced by the DB partial unique index uq_institution_one_active_key.
 //
 // institution_keys.cryptographic_profile_id (added via ALTER TABLE, not the initial
@@ -38,7 +38,7 @@ async function generateInstitutionKey(institutionId, tx = prisma) {
 
 // Loads and decrypts the institution's active signing key, signs a prehashed 32-byte
 // credential_hash buffer, and discards the decrypted key material immediately.
-// SRS §84.2 / R-006: input must already be the 32-byte hash — never re-hashed here.
+// input must already be the 32-byte hash — never re-hashed here.
 async function loadAndSign(institutionId, credentialHashBuffer) {
   const key = await prisma.institution_keys.findFirst({
     where: { institution_id: institutionId, status: 'ACTIVE' },

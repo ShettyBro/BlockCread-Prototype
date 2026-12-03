@@ -1,9 +1,9 @@
 const APIClientService = require('../services/APIClientService');
 const AppError = require('../utils/AppError');
 
-// SRS §87.8 (partner APIs) specifies the exact paths and required scope per endpoint but
-// never the exact Bearer token encoding for API clients (unlike user JWTs, which have a
-// fully specified login/refresh flow — SRS §88). `Authorization: Bearer <clientId>:<clientSecret>`
+// Partner APIs specify the exact paths and required scope per endpoint but never the
+// exact Bearer token encoding for API clients (unlike user JWTs, which have a fully
+// specified login/refresh flow). `Authorization: Bearer <clientId>:<clientSecret>`
 // is the minimum reasonable decision: it reuses the standard Bearer scheme already used
 // everywhere else in this codebase (middleware/authenticate.js) rather than inventing a
 // new header, and needs no new token-issuance endpoint beyond what admin/api-clients
@@ -30,7 +30,7 @@ function requireApiClientScope(requiredScope) {
         throw new AppError('AUTH_INVALID_CREDENTIALS', 'Invalid API client credentials.', 401);
       }
       if (!result.scopes.includes(requiredScope)) {
-        // SRS §87.12's frozen catalog has a scope-specific code for exactly this — using
+        // This has a scope-specific error code for exactly this — using
         // it instead of the generic FORBIDDEN lets a partner integrator distinguish "wrong
         // scope granted" from every other authorization failure programmatically.
         throw new AppError('INSUFFICIENT_SCOPE', 'This API client is not granted the required scope.', 403);

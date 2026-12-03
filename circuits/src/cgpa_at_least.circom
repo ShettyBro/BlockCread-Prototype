@@ -1,6 +1,6 @@
 pragma circom 2.0.0;
 
-// SRS §85.2 (FROZEN, exact spec) + RID-001 domain constants.
+// domain constants.
 // Proves knowledge of (credential_binding_field, cgpa_scaled, salt) such that:
 //   Poseidon(DOMAIN_CGPA=2, cgpa_scaled, credential_binding_field, salt) == claim_commitment
 //   AND cgpa_scaled >= threshold_scaled
@@ -9,7 +9,7 @@ include "../node_modules/circomlib/circuits/poseidon.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
 
 template CgpaAtLeast() {
-    // Public inputs (exact order per SRS §85.2)
+    // Public inputs (exact order )
     signal input claim_commitment;
     signal input threshold_scaled;
     signal input credential_binding_field;
@@ -18,7 +18,7 @@ template CgpaAtLeast() {
     signal input cgpa_scaled;
     signal input salt;
 
-    var DOMAIN_CGPA = 2; // RID-001
+    var DOMAIN_CGPA = 2;
 
     component hasher = Poseidon(4);
     hasher.inputs[0] <== DOMAIN_CGPA;

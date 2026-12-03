@@ -28,7 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => setUnauthorizedHandler(null);
   }, []);
 
-  // The access token only ever lives in memory (SRS §4 session rules) — on a hard page
+  // The access token only ever lives in memory — on a hard page
   // reload it's gone, so the only way to know if the visitor still has a valid session
   // is to try the refresh-token cookie once on mount.
   useEffect(() => {

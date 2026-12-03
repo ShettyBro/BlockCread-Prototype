@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const ACCESS_TOKEN_TTL_SECONDS = 15 * 60; // SRS §88.1: access JWT lifetime 15 minutes
+const ACCESS_TOKEN_TTL_SECONDS = 15 * 60; // access JWT lifetime 15 minutes
 const ALGORITHM = 'HS256';
 
 function signAccessToken(payload) {

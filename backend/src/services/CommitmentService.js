@@ -2,7 +2,7 @@ const crypto = require('crypto');
 const prisma = require('../lib/prisma');
 const poseidon = require('../lib/zkp/poseidon');
 
-// SRS §84.4/§97.2 (FROZEN): generates Poseidon commitments for every ZKP-enabled claim
+// generates Poseidon commitments for every ZKP-enabled claim
 // (allowed_for_zkp=TRUE on credential_field_definitions: CGPA, QUALIFICATION, BACKLOGS,
 // GRADUATION_YEAR, SEMESTER) at issuance time. Called from
 // ArtifactService.processCertificateArtifacts, best-effort (never blocks a certificate
@@ -43,7 +43,7 @@ function decryptSalt(blob) {
   return BigInt(plaintext.toString('utf8'));
 }
 
-// Roadmap M9 exact claim encodings.
+// Claim value encodings.
 function encodeCgpa(cgpaDecimal) {
   return BigInt(Math.round(Number(cgpaDecimal) * 10));
 }

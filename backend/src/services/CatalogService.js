@@ -11,7 +11,7 @@ function slugCode(name) {
   return `${base}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 }
 
-// Read-only for the prototype (roadmap M2: "write endpoints optional"). Catalog write
+// Read-only for the prototype ( M2: "write endpoints optional"). Catalog write
 // endpoints are intentionally not implemented — qualification_catalog/course_catalog
 // remain unseeded pending an approved dataset.
 async function listQualifications() {
@@ -35,7 +35,7 @@ async function listSpecializations(courseId) {
   });
 }
 
-// Additive (not in SRS §87's frozen list) — needed so the certificate editor can bind a
+// Additive — needed so the certificate editor can bind a
 // DATA_BOUND field to a real credential_field_definitions row (required by
 // trg_validate_template_field_reference) without hardcoding UUIDs in frontend source.
 async function listCredentialFields() {
@@ -45,7 +45,7 @@ async function listCredentialFields() {
   });
 }
 
-// Additive (not in SRS §87's frozen list; CatalogService.js's own original comment
+// Additive (; CatalogService.js's own original comment
 // documented catalog writes as "intentionally not implemented" for the prototype phase —
 // superseded by explicit real-world need: qualification_id/course_id are NOT NULL
 // foreign keys, so a genuinely free-text "type your own" qualification/course in the UI

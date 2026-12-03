@@ -1,6 +1,6 @@
-// Central API client — SRS §87.10 envelope, single place for auth headers, 401
+// Central API client — envelope, single place for auth headers, 401
 // refresh-and-retry, error mapping, and request IDs. Nothing else in this app calls
-// fetch() directly.
+// fetch directly.
 const BASE_URL = import.meta.env.VITE_API_BASE_URL as string;
 
 let accessToken: string | null = null;

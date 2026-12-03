@@ -1,6 +1,6 @@
 pragma circom 2.0.0;
 
-// SRS §85.3 (FROZEN, exact spec) + RID-001 domain constants.
+// domain constants.
 // Proves knowledge of (credential_binding_field, qualification_id_field, salt) such that:
 //   Poseidon(DOMAIN_QUALIFICATION=1, qualification_id_field, credential_binding_field, salt) == claim_commitment
 //   AND qualification_id_field == expected_qualification_id_field
@@ -10,7 +10,7 @@ pragma circom 2.0.0;
 include "../node_modules/circomlib/circuits/poseidon.circom";
 
 template QualificationMatch() {
-    // Public inputs (exact order per SRS §85.3)
+    // Public inputs (exact order )
     signal input claim_commitment;
     signal input expected_qualification_id_field;
     signal input credential_binding_field;
@@ -19,7 +19,7 @@ template QualificationMatch() {
     signal input qualification_id_field;
     signal input salt;
 
-    var DOMAIN_QUALIFICATION = 1; // RID-001
+    var DOMAIN_QUALIFICATION = 1;
 
     component hasher = Poseidon(4);
     hasher.inputs[0] <== DOMAIN_QUALIFICATION;

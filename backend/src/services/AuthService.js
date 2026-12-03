@@ -11,7 +11,7 @@ const {
 const AppError = require('../utils/AppError');
 
 // Role is always resolved server-side from the role-linkage tables, never trusted from
-// client input (SRS §77.8, §88.3).
+// client input.
 async function resolveUserRole(userId) {
   const [platformUser, institutionUser, student, recruiterUser] = await Promise.all([
     prisma.platform_users.findUnique({ where: { user_id: userId } }),
@@ -164,7 +164,7 @@ async function refresh(rawRefreshToken, req) {
 
   if (session.revoked_at) {
     // Reuse of an already-rotated-out (or already-revoked) refresh token: revoke the whole
-    // family immediately. SRS §88.1: "reuse detection revokes the token family".
+    // family immediately: "reuse detection revokes the token family".
     await prisma.$transaction([
       prisma.user_sessions.update({
         where: { id: session.id },
@@ -259,7 +259,7 @@ async function changePassword(userId, currentPassword, newPassword) {
 
   const newHash = await hashPassword(newPassword);
 
-  // SRS §88.1: "password reset revokes all active refresh sessions".
+  // "password reset revokes all active refresh sessions".
   await prisma.$transaction([
     prisma.users.update({
       where: { id: userId },
@@ -288,7 +288,7 @@ async function me(userId) {
   };
 }
 
-// SRS §77.7: no OTP/email reset in the prototype. Always returns the same generic
+// no OTP/email reset in the prototype. Always returns the same generic
 // contact-administrator instruction regardless of whether the login identifier
 // exists, to avoid account enumeration.
 function forgotPassword() {

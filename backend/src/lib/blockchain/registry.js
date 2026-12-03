@@ -1,9 +1,8 @@
 const { ethers } = require('ethers');
 
-// SRS §92 (FROZEN ABI) — BlockCredRegistry. Replaces the temporary mock used before a
+// ethers.js client for the BlockCredRegistry contract. Replaces the temporary mock used before a
 // real contract was deployed to Polygon Amoy. Return-type structs for getCertificate/
-// getMerkleBatch are the minimum-necessary design, since SRS §92.4 itself specifies no
-// return type.
+// getMerkleBatch are a minimum-necessary design giving callers a typed shape.
 const ABI = [
   'function anchorCertificate(bytes32 certificateIdHash, bytes32 credentialHash, bytes32 institutionIdHash, bytes32 issuerKeyIdHash, bytes32 artifactHash, uint64 issuedAt) external',
   'function revokeCertificate(bytes32 certificateIdHash, uint64 revokedAt) external',
@@ -38,7 +37,7 @@ function getProvider() {
   return cachedProvider;
 }
 
-// Relayer wallet — signs and pays gas for writes. SRS §23/MASTER_CONTEXT §8: this is a
+// Relayer wallet — signs and pays gas for writes. /: this is a
 // separate identity from any institution's ECDSA signing key.
 function getRelayerContract() {
   if (!cachedRelayerContract) {

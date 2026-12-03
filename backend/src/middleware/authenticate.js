@@ -3,7 +3,7 @@ const AppError = require('../utils/AppError');
 
 // Populates req.auth from the access token only. Institution/recruiter/student identity
 // comes exclusively from this server-issued, signed context — never from client-supplied
-// request body/query/params (SRS §77.8: tenant isolation is a security boundary).
+// request body/query/params.
 function authenticate(req, res, next) {
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) {
@@ -31,7 +31,7 @@ function authenticate(req, res, next) {
     forcePasswordReset: payload.forcePasswordReset ?? false,
   };
 
-  // SRS §77.3-77.6/§87.12: a user flagged for mandatory password reset must not be able to
+  // a user flagged for mandatory password reset must not be able to
   // use the system until they change it — only the two routes that make that possible
   // (changing the password, and reading who-am-I to know a reset is pending) stay reachable.
   const path = req.originalUrl.split('?')[0];

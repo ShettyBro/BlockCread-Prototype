@@ -6,9 +6,9 @@ const AppError = require('../utils/AppError');
 
 const CREATABLE_ROLES = ['ACADEMIC_MANAGER', 'PLACEMENT_OFFICER'];
 
-// SRS §77.4: Institution Admin can add Academic Manager / Placement Officer users.
+// Institution Admin can add Academic Manager / Placement Officer users.
 // Institution identity is always the authenticated admin's own institution — never a
-// client-supplied institution ID (SRS §77.8 tenant isolation).
+// client-supplied institution ID.
 async function createInstitutionUser({ institutionId, name, phone, role }, actorUserId, req) {
   if (!name || !CREATABLE_ROLES.includes(role)) {
     throw new AppError(
@@ -27,7 +27,7 @@ async function createInstitutionUser({ institutionId, name, phone, role }, actor
   const passwordHash = await hashPassword(tempPassword);
   const institutionSlug = institution.institution_code.toLowerCase();
 
-  // An institution's first Academic Manager/Placement Officer gets the clean SRS §77.4
+  // An institution's first Academic Manager/Placement Officer gets the clean
   // login form; a same-role login_id collision (this institution's 2nd+ hire in that
   // role) retries with an incrementing numeric suffix instead of failing outright. Capped
   // at a small number of attempts — a genuine, non-collision failure should surface, not
@@ -88,7 +88,7 @@ async function createInstitutionUser({ institutionId, name, phone, role }, actor
 
 const SETTABLE_STATUSES = ['ACTIVE', 'SUSPENDED', 'DISABLED'];
 
-// Additive (not in SRS §87's frozen list) — createInstitutionUser previously had no way
+// Additive — createInstitutionUser previously had no way
 // to list what it had already created; StaffPage.tsx was create-only as a result.
 async function listInstitutionUsers(institutionId) {
   const rows = await prisma.institution_users.findMany({

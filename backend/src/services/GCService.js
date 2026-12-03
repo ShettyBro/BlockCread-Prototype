@@ -2,13 +2,13 @@ const prisma = require('../lib/prisma');
 const filebase = require('../lib/storage/filebase');
 const r2 = require('../lib/storage/r2');
 
-// SRS §90 (FROZEN) + roadmap M10: idempotent, retry-safe garbage collection for all 8
+// idempotent, retry-safe garbage collection for all 8
 // cleanup targets. NEVER touches blockchain_certificate_records, blockchain_transactions,
-// or PostgreSQL certificate/revocation history (§90.1/§67) — this file has no code
+// or PostgreSQL certificate/revocation history — this file has no code
 // path that deletes rows from those tables or from certificates/certificate_versions/
 // certificate_revocations.
-const GC_WINDOW_MS = 48 * 60 * 60 * 1000; // §28/§69.4 — revocation-triggered cleanup
-const SHARED_PAYLOAD_WINDOW_MS = 72 * 60 * 60 * 1000; // §90.3 — recruiter shared-data cleanup
+const GC_WINDOW_MS = 48 * 60 * 60 * 1000; // revocation-triggered cleanup
+const SHARED_PAYLOAD_WINDOW_MS = 72 * 60 * 60 * 1000; // recruiter shared-data cleanup
 const MAX_CLEANUP_ATTEMPTS = 5;
 
 const R2_CACHE_KINDS = ['VC_CACHE', 'VP_CACHE', 'ZKP_CACHE'];
@@ -70,7 +70,7 @@ async function scheduleBulkPdfCleanup(bulkIssuanceBatchId, completedAt) {
 }
 
 // Called when a credential_requests row's delivered payload is created (ConsentService.
-// approveCredentialRequest) — exactly 72h from delivery, per §90.3.
+// approveCredentialRequest) — exactly 72h from delivery.
 async function scheduleSharedPayloadCleanup(storageObjectId, deliveredAt) {
   await prisma.cleanup_jobs.create({
     data: {
@@ -89,7 +89,7 @@ function isNotFoundError(err) {
 
 async function processOneCleanupJob(job) {
   const storageObject = await prisma.storage_objects.findUnique({ where: { id: job.target_id } });
-  // Idempotent (§90 requirement): already cleaned up, or the row is gone entirely —
+  // Idempotent: already cleaned up, or the row is gone entirely —
   // either way there is nothing left to delete, and that is success, not failure.
   if (!storageObject || storageObject.status === 'DELETED' || storageObject.status === 'UNPINNED') {
     return;

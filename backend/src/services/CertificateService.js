@@ -6,7 +6,7 @@ const { recordAudit } = require('../lib/audit');
 const SnapshotService = require('./SnapshotService');
 const AppError = require('../utils/AppError');
 
-// SRS §9: 10-char Base62 ID, DB-unique. Regenerate once on collision; if the retry also
+// 10-char Base62 ID, DB-unique. Regenerate once on collision; if the retry also
 // collides, this is treated as an internal error rather than looping indefinitely.
 async function generateUniqueCertificateId(tx) {
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -23,7 +23,7 @@ async function generateUniqueCertificateId(tx) {
 // state a certificate needs before ArtifactService can run its render/hash/sign/upload/
 // anchor pipeline. Does not create a background_jobs row — callers decide how the
 // resulting version gets processed (a queued CERTIFICATE_ISSUANCE job for single issuance;
-// bounded-concurrency inline processing for bulk issuance, per SRS §72.7/§72.10).
+// bounded-concurrency inline processing for bulk issuance).
 async function createCertificateVersionRecord(tx, { institutionId, studentId, templateId, certificateTypeId }) {
   const student = await tx.students.findFirst({ where: { id: studentId, institution_id: institutionId } });
   if (!student) {
@@ -101,10 +101,10 @@ async function createCertificateVersionRecord(tx, { institutionId, studentId, te
   return { certificate, version, student, institution };
 }
 
-// SRS §87.5 + roadmap M4: creates DRAFT certificate + GENERATING version + snapshot +
+// creates DRAFT certificate + GENERATING version + snapshot +
 // a QUEUED CERTIFICATE_ISSUANCE background_jobs row. The actual PDF/hash/sign/upload
 // pipeline that would move this to ISSUED/VALID is dispatch logic implemented in M5 —
-// this milestone only creates the durable job record SRS §87.11 idempotency: a request
+// this milestone only creates the durable job record idempotency: a request
 // with a previously-used Idempotency-Key returns the original result.
 async function issueCertificate(institutionId, { studentId, templateId, certificateTypeId, idempotencyKey }, actorUserId, req) {
   if (!studentId || !templateId) {
@@ -116,7 +116,7 @@ async function issueCertificate(institutionId, { studentId, templateId, certific
       where: { institution_id: institutionId, job_type: 'CERTIFICATE_ISSUANCE', idempotency_key: idempotencyKey },
     });
     if (existingJob) {
-      // SRS §87.11: a repeated key returns the original result, but only for the same
+      // a repeated key returns the original result, but only for the same
       // logical operation — a key reused with different inputs is a client bug, not a
       // legitimate replay, and must be rejected rather than silently returning the
       // original (wrong) certificate for the new request.
@@ -185,13 +185,13 @@ async function issueCertificate(institutionId, { studentId, templateId, certific
   return { ...result, idempotent: false };
 }
 
-// Additive (not in SRS §87's frozen list) — an institution admin had no way to view or
+// Additive — an institution admin had no way to view or
 // download the certificate they just issued anywhere in the app (the issue flow's
 // "Confirm and issue" only ever showed a job status line, never the artifact itself).
 // Mirrors StudentPortalService.getViewImage exactly (same watermarked-WebP-via-15-minute-
 // presigned-R2-URL pattern used everywhere else in this app — the canonical PDF on
 // Filebase/IPFS is never handed to any client, only used server-side for hash
-// verification, per §6.4A), scoped to the institution's own certificate instead of a
+// verification, per ), scoped to the institution's own certificate instead of a
 // student's own.
 async function getIssuedCertificateView(institutionId, certificateDbId) {
   const certificate = await prisma.certificates.findFirst({ where: { id: certificateDbId, institution_id: institutionId } });
@@ -215,7 +215,7 @@ async function getIssuedCertificateView(institutionId, certificateDbId) {
   return { url, expiresInSeconds: 900 };
 }
 
-// Additive (not in SRS §87's frozen list) — the institution admin who actually issued a
+// Additive — the institution admin who actually issued a
 // certificate needs the real, unwatermarked, print-ready PDF, not the watermarked WebP
 // used everywhere else for arm's-length viewing (public verification page, student
 // portal). Explicit product decision: unlike those flows, the issuing institution's own
@@ -244,7 +244,7 @@ async function downloadIssuedCertificatePdf(institutionId, certificateDbId) {
   return { buffer, certificateId: certificate.certificate_id };
 }
 
-// Additive (not in SRS §87's frozen list) — there was no way to browse an institution's
+// Additive — there was no way to browse an institution's
 // issued certificates at all; revoking one meant typing its 10-char ID from memory into a
 // bare text field. `q` matches the certificate ID or the holder's name; `studentId` scopes
 // to one student's certificates (also what a future "certificates" section on a student's

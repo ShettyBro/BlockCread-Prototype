@@ -8,12 +8,12 @@ const { artifactHash } = require('../lib/crypto/hash');
 
 const VERIFICATION_FIELD_TYPES = ['QR_CODE', 'CERTIFICATE_ID'];
 
-// SRS §71.1 (Locked): "PNG only, maximum file size: 2 MB, explicit minimum and maximum
+// "PNG only, maximum file size: 2 MB, explicit minimum and maximum
 // pixel dimensions, controlled A4 portrait or A4 landscape aspect ratio, original template
-// resolution preserved for final PDF rendering." §71.1 never gives the exact min/max pixel
-// numbers, and §87.5 (also Locked) never lists an endpoint for this upload at all — a real
+// resolution preserved for final PDF rendering." never gives the exact min/max pixel
+// numbers, and (also Locked) never lists an endpoint for this upload at all — a real
 // contradiction between two locked sections. Resolving it per the project's own gap
-// process: the endpoint below is the minimum reasonable addition needed to satisfy §71.1,
+// process: the endpoint below is the minimum reasonable addition needed to satisfy it,
 // and these two bounds are the minimum reasonable numbers to satisfy "explicit minimum
 // and maximum pixel dimensions" — generous enough to comfortably cover common print
 // resolutions (a 300 DPI A4 page is ~2480x3508) while
@@ -23,7 +23,7 @@ const MAX_BACKGROUND_BYTES = 2 * 1024 * 1024;
 const MIN_BACKGROUND_DIMENSION_PX = 600;
 const MAX_BACKGROUND_DIMENSION_PX = 6000;
 
-// SRS §12/§78.5: PNG storage itself is M5 — this milestone only scaffolds template
+// PNG storage itself is M5 — this milestone only scaffolds template
 // metadata + field/group structure. Field-count and QR+ID-group rules are enforced by
 // the DB's own triggers (trg_validate_active_template_structure,
 // trg_validate_template_field_reference) on activation, not duplicated here.
@@ -68,7 +68,7 @@ async function createTemplate(institutionId, payload, actorUserId, req) {
       for (const field of fields) {
         const isVerificationField = VERIFICATION_FIELD_TYPES.includes(field.fieldType);
         // The frozen schema has no dedicated column for a MANUAL text field's fixed
-        // value (only `data_source` for DATA_BOUND fields) — a real SRS-vs-SQL gap.
+        // value (only `data_source` for DATA_BOUND fields) — a real -vs-SQL gap.
         // `formatting` JSONB already exists in the frozen schema as an extensible
         // metadata bucket, so a manual value is stored there rather than inventing a
         // new column. ArtifactService/PreviewService read it back the same way.
@@ -126,7 +126,7 @@ async function createTemplate(institutionId, payload, actorUserId, req) {
   return template;
 }
 
-// Additive (not in SRS §87's frozen list): §31 of the frontend build spec implies a DRAFT
+// Additive: a DRAFT
 // template's field layout stays editable up to activation ("Activated templates are
 // immutable... editing an activated template creates a new version" — by contrast, a
 // DRAFT one isn't described as one-shot), but createTemplate only ever accepted the full
@@ -203,7 +203,7 @@ async function replaceFields(institutionId, templateId, fields, actorUserId, req
   return getOwnedTemplate(institutionId, templateId);
 }
 
-// Additive (not in SRS §87's frozen list) — templates were create-only from the
+// Additive — templates were create-only from the
 // institution's own portal, with no way to browse what already exists (DRAFT or ACTIVE).
 // Real gap: an institution had no way to resume an in-progress DRAFT design, or to pick
 // an ACTIVE design by name rather than pasting a raw ID.
@@ -282,7 +282,7 @@ async function patchTemplate(institutionId, templateId, { name, description, cat
   return updated;
 }
 
-// SRS §71.1: the institution's uploaded certificate background. Only DRAFT templates are
+// the institution's uploaded certificate background. Only DRAFT templates are
 // mutable (trg_prevent_active_template_mutation enforces this at the DB level for
 // storage_object_id specifically, same as every other template column — see that
 // trigger's exact column list). Reuses the storage_objects/R2 pattern already established
@@ -323,7 +323,7 @@ async function uploadBackground(institutionId, templateId, pngBuffer, actorUserI
     );
   }
 
-  // Controlled A4 portrait/landscape aspect ratio (§71.1): reuses the template's own
+  // Controlled A4 portrait/landscape aspect ratio: reuses the template's own
   // aspect_ratio + aspect_ratio_tolerance columns (set from widthPx/heightPx at template
   // creation) rather than inventing a second, separate tolerance value — the uploaded
   // image must match the shape the institution already declared for this template.
@@ -390,7 +390,7 @@ async function uploadBackground(institutionId, templateId, pngBuffer, actorUserI
   return updated;
 }
 
-// SRS §71.8/§78.5: activation enforces (at the DB level) max 3 text fields and exactly
+// activation enforces (at the DB level) max 3 text fields and exactly
 // one QR + one certificate-ID field.
 async function activateTemplate(institutionId, templateId, actorUserId, req) {
   await getOwnedTemplate(institutionId, templateId);
@@ -419,7 +419,7 @@ async function activateTemplate(institutionId, templateId, actorUserId, req) {
   return updated;
 }
 
-// Additive (not in SRS §87's frozen list) — an ACTIVE design had no way to be taken out
+// Additive — an ACTIVE design had no way to be taken out
 // of issuance rotation short of deleting it outright (which DRAFT-only deleteTemplate
 // won't do for an ACTIVE design anyway). ARCHIVED is a real, already-defined
 // template_status value with nothing wired up to reach it. trg_prevent_active_template_
@@ -451,7 +451,7 @@ async function setTemplateArchived(institutionId, templateId, archived, actorUse
   return updated;
 }
 
-// Additive (not in SRS §87's frozen list) — only DRAFT designs are deletable, for the
+// Additive — only DRAFT designs are deletable, for the
 // same reason only DRAFT designs are mutable at all (trg_prevent_active_template_mutation):
 // issuance only ever runs against an ACTIVE template (CertificateService.
 // createCertificateVersionRecord requires status: 'ACTIVE'), so a template that has never

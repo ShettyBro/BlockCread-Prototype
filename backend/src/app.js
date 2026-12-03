@@ -6,7 +6,7 @@ const cookieParser = require('cookie-parser');
 // Postgres BIGINT columns (e.g. certificate_templates.max_source_size_bytes,
 // storage_objects.size_bytes) map to JS BigInt via Prisma, which JSON.stringify cannot
 // serialize natively and throws on. Values in this codebase are all well within
-// Number.MAX_SAFE_INTEGER (byte sizes capped at 2 MiB, SRS §14), so converting to Number
+// Number.MAX_SAFE_INTEGER (byte sizes capped at 2 MiB), so converting to Number
 // is safe and keeps API responses as plain JSON numbers rather than strings.
 // eslint-disable-next-line no-extend-native
 BigInt.prototype.toJSON = function toJSON() {
@@ -27,7 +27,7 @@ const requestId = require('./middleware/requestId');
 const errorHandler = require('./middleware/errorHandler');
 const AppError = require('./utils/AppError');
 
-// SRS §77.9: environment-configured CORS allowlist, no wildcard authenticated CORS.
+// environment-configured CORS allowlist, no wildcard authenticated CORS.
 function corsOptions() {
   const origins = (process.env.CORS_ORIGINS || '')
     .split(',')
@@ -58,20 +58,20 @@ function createApp() {
   // proxy hop; trust its X-Forwarded-For so req.ip and rate limiting see the real client
   // IP. `true` (trust every hop, including a client-supplied header on a direct request)
   // would let a caller spoof X-Forwarded-For to bypass IP-keyed rate limiting
-  // (loginRateLimit.js/verificationRateLimit.js, SRS §88.2) — `1` trusts only the
+  // (loginRateLimit.js/verificationRateLimit.js) — `1` trusts only the
   // immediate proxy's own rewrite of the header. Same real-client-IP result behind the
   // actual deployment's single reverse proxy, just closes the spoofing gap.
   app.set('trust proxy', 1);
 
   app.use(requestId);
-  // SRS §88/roadmap M10: security headers (CSP, X-Content-Type-Options, X-Frame-Options,
+  // security headers (CSP, X-Content-Type-Options, X-Frame-Options,
   // HSTS, etc.) on every route. crossOriginResourcePolicy relaxed to cross-origin since
   // this is a pure JSON API consumed by a separate frontend origin (no same-origin HTML
   // assets served here that would need the stricter default).
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cors(corsOptions()));
-  app.use(express.json({ limit: '1mb' })); // SRS §88/roadmap M10: request body size limit
-  // express.json() throws raw body-parser errors (SyntaxError for unparseable JSON,
+  app.use(express.json({ limit: '1mb' })); // request body size limit
+  // express.json throws raw body-parser errors (SyntaxError for unparseable JSON,
   // an `entity.too.large` error for exceeding the 1MB limit) which otherwise reached
   // errorHandler.js as unrecognized error types and returned misleading 500s — found in
   // black-box tests (malformed/oversized request bodies are client errors, not server

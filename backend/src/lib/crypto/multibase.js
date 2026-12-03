@@ -1,5 +1,5 @@
 // Base58 (Bitcoin alphabet) + multibase 'z' prefix, per the W3C Data Integrity spec's
-// convention for `proof.proofValue` (SRS §86.1/§86.2: "<multibase-proof-value>"). No
+// convention for `proof.proofValue`. No
 // existing dependency provides this; the algorithm is a standard, well-known big-number
 // base conversion (identical in structure to every other base58 implementation, e.g.
 // bs58/bitcore) — implemented directly rather than adding a package for ~30 lines.

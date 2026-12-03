@@ -1,10 +1,10 @@
 const canonicalize = require('canonicalize');
 
-// SRS §70.1-§70.3, §84.1: builds canonical_credential_v1 from already-materialized
+// builds canonical_credential_v1 from already-materialized
 // snapshot/version/institution/student data (never raw PostgreSQL rows). Only credential
 // claims and stable credential context are included; operational UUIDs, job IDs, storage
 // URLs, cache/GC/workflow state, blockchain tx hash, Merkle proof, and current revocation
-// status are excluded (SRS §70.2) — never pass those fields into this function.
+// status are excluded — never pass those fields into this function.
 //
 // `decimalToNumber` converts Prisma Decimal (NUMERIC columns) to a plain JS number.
 // CGPA is NUMERIC(3,1) — values in the 1.0-10.0 range at one decimal place round-trip
@@ -60,7 +60,7 @@ function buildCanonicalCredential({
   return omitUndefined(doc);
 }
 
-// Returns the exact UTF-8 byte sequence that gets SHA-256 hashed (SRS §70.4/§84.1).
+// Returns the exact UTF-8 byte sequence that gets SHA-256 hashed.
 function canonicalBytes(canonicalCredential) {
   const json = canonicalize(canonicalCredential);
   return Buffer.from(json, 'utf8');

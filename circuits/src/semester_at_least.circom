@@ -1,7 +1,7 @@
 pragma circom 2.0.0;
 
-// Added post-M9, mirrors cgpa_at_least.circom's exact structure. New domain constant
-// DOMAIN_SEMESTER=5 (RID-001's scheme: QUALIFICATION=1, CGPA=2, BACKLOGS=3,
+// mirrors cgpa_at_least.circom's exact structure. New domain constant
+// DOMAIN_SEMESTER=5 (scheme: QUALIFICATION=1, CGPA=2, BACKLOGS=3,
 // GRADUATION_YEAR=4 were already taken by CommitmentService.js/academic_eligibility.circom).
 // Proves knowledge of (credential_binding_field, semester, salt) such that:
 //   Poseidon(DOMAIN_SEMESTER=5, semester, credential_binding_field, salt) == claim_commitment

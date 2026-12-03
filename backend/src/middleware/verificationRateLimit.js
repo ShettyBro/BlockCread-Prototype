@@ -1,6 +1,6 @@
 const AppError = require('../utils/AppError');
 
-// SRS §88.2: public verification rate limits.
+// public verification rate limits.
 //   Per IP: 60 requests/minute (burst 20)
 //   Per certificate ID + IP: 10 requests/5 minutes
 // Same in-memory sliding-window approach as loginRateLimit.js and for the same reason

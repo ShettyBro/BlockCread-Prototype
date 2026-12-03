@@ -8,16 +8,16 @@ function sha256hexOf(str) {
   return crypto.createHash('sha256').update(str, 'utf8').digest('hex');
 }
 
-// SRS §21/§72.12/§74/§93 (FROZEN) + roadmap M7: after a bulk batch's individual
+// after a bulk batch's individual
 // certificates have each already gone through the full single-certificate pipeline
 // (ArtifactService.processCertificateArtifacts, including its own individual on-chain
-// anchor — SRS §83.1 step 10 is unconditional for every certificate, bulk or not), this
+// anchor — step 10 is unconditional for every certificate, bulk or not), this
 // builds one additional Merkle tree over the successfully-issued certificates in the
 // batch and anchors a single root on the configured EVM network (Ethereum Sepolia at
-// present; originally Polygon Amoy) (SRS §83.1 step 11, "if bulk, verify
+// present; originally Polygon Amoy) ( step 11, "if bulk, verify
 // Merkle proof/root" — additive to, not a replacement for, step 10).
 //
-// batchIdHash formula is not specified anywhere in the SRS (same class of gap as the
+// batchIdHash formula is not specified (same class of gap as the
 // getCertificate/getMerkleBatch return shape) — SHA-256(UTF-8(batch_id)) was chosen to
 // match every other *_id_hash formula already frozen elsewhere (certificateIdHash,
 // institutionIdHash, issuerKeyIdHash all follow this exact pattern).
@@ -44,7 +44,7 @@ async function buildAndAnchorMerkleBatch(institutionId, bulkIssuanceBatchId, cer
   });
   const certificateById = new Map(certificates.map((c) => [c.id, c]));
 
-  // SRS §93.2: sort lexicographically by the 10-char certificate_id BEFORE leaf construction.
+  // sort lexicographically by the 10-char certificate_id BEFORE leaf construction.
   const entries = versions
     .map((version) => ({ version, certificate: certificateById.get(version.certificate_id) }))
     .sort((a, b) => a.certificate.certificate_id.localeCompare(b.certificate.certificate_id));

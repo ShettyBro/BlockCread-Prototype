@@ -8,14 +8,14 @@ const { canonicalBytes } = require('../lib/crypto/jcs');
 const r2 = require('../lib/storage/r2');
 const AppError = require('../utils/AppError');
 
-// SRS §85 (FROZEN) + roadmap M9. ZKP generation is synchronous within the request (like
-// VC/VP, §76.2/§76.3's "on-demand" framing) rather than dispatched as a separate
+// ZKP generation is synchronous within the request (like
+// VC/VP's own "on-demand" framing) rather than dispatched as a separate
 // ZKP_GENERATION background job: real PLONK proving for these circuits measured 30-90s
-// live in this environment, and the SRS's exact M8/M9 route list has no polling endpoint
+// live in this environment, and the exact M8/M9 route list has no polling endpoint
 // for an async ZKP job's result, so a queue-then-poll design would require inventing an
-// endpoint beyond §87. `zkp_requests`/`zkp_proofs` rows are still written (REQUESTED ->
-// GENERATING -> READY/FAILED) for the same audit-trail reasons as every other SRS-
-// specified workflow table, even though nothing external polls them mid-flight. This is
+// endpoint for it. `zkp_requests`/`zkp_proofs` rows are still written (REQUESTED ->
+// GENERATING -> READY/FAILED) for the same audit-trail reasons as every other
+// workflow table, even though nothing external polls them mid-flight. This is
 // a real prototype-scale tradeoff (long HTTP round-trips, no reverse-proxy timeout
 // headroom checked).
 
@@ -31,7 +31,7 @@ async function findCommitment(certificateVersionId, fieldKey) {
 // statement: circuit-specific public threshold(s), e.g. { thresholdScaled: 80 } for
 // cgpa_at_least, { qualificationId: '<uuid>' } for qualification_match.
 // requesterContext: { requesterType: 'STUDENT'|'RECRUITER'|'API_CLIENT', requesterId,
-// consentRecordId } — validate_zkp_requester()/validate_zkp_target_context() (DB
+// consentRecordId } — validate_zkp_requester/validate_zkp_target_context (DB
 // triggers) require both requester_id (matching an ACTIVE row of the stated type) and a
 // GRANTED consent_record_id for RECRUITER/API_CLIENT requesters. An earlier version of
 // this function hardcoded requester_type='API_CLIENT' with no requester_id at all,
@@ -46,7 +46,7 @@ async function generateAndVerifyProof(certificateVersionId, circuitIdentifier, s
   if (!version) {
     throw new AppError('RESOURCE_NOT_FOUND', 'Certificate version not found.', 404);
   }
-  // SRS §76.7: always check current status first — REVOKED must never yield a proof. This
+  // always check current status first — REVOKED must never yield a proof. This
   // check runs BEFORE the cache-read below too (a locked project rule: never skip the
   // current-status check when returning a cached result) — a certificate revoked after a
   // proof was cached must not have that cache entry served just because it still exists.
@@ -61,11 +61,11 @@ async function generateAndVerifyProof(certificateVersionId, circuitIdentifier, s
 
   const certificate = await prisma.certificates.findUnique({ where: { id: version.certificate_id }, select: { institution_id: true } });
 
-  // SRS §85.6: "operational proof caching" with a 15-minute default lifetime and an exact
-  // cache-key format. Found live during a full line-by-line SRS audit that the R2 upload
+  // "operational proof caching" with a 15-minute default lifetime and an exact
+  // cache-key format. Found that the R2 upload
   // at the bottom of this function was write-only — nothing ever read it back, so
   // every request regenerated a full 30-90s PLONK proof even for an identical repeat within
-  // the cache window. `permission_id` in the SRS's key format refers to `credential_permissions`
+  // the cache window. `permission_id` in the key format refers to `credential_permissions`
   // (schema table), but that table is never populated anywhere in this codebase — the
   // API-partner consent-grant mechanism that would create rows there doesn't exist yet.
   // `requesterContext.consentRecordId` is the actual
@@ -94,7 +94,7 @@ async function generateAndVerifyProof(certificateVersionId, circuitIdentifier, s
         const cached = await res.json();
         // Cheap re-verify even on a cache hit (milliseconds, vs. 30-90s to regenerate) —
         // a cached proof is never trusted just because the object exists, same "always
-        // verify before returning" principle as a freshly generated one (§85.5/§97.2).
+        // verify before returning" principle as a freshly generated one.
         const stillValid = await verifier.verifyProof(circuitIdentifier, cached.publicSignals, cached.proof);
         if (stillValid) return { ...cached, cached: true };
       }
@@ -133,7 +133,7 @@ async function generateAndVerifyProof(certificateVersionId, circuitIdentifier, s
     throw new AppError('ZKP_INVALID', 'Unable to generate a proof for the requested statement.', 400);
   }
 
-  // SRS §85.5/§97.2: always verify before returning/caching — a proof is never trusted
+  // always verify before returning/caching — a proof is never trusted
   // merely because generation succeeded.
   const isValid = await verifier.verifyProof(circuitIdentifier, publicSignals, proof);
   if (!isValid) {
@@ -157,7 +157,7 @@ async function generateAndVerifyProof(certificateVersionId, circuitIdentifier, s
 
   const result = { proof, publicSignals, circuitIdentifier, protocol: 'plonk', curve: 'bn128' };
 
-  // SRS §85.6: R2 cache, 15-min TTL (enforced by the `created_at` freshness window on the
+  // R2 cache, 15-min TTL (enforced by the `created_at` freshness window on the
   // read path above, not by any R2-side expiration). Also writes a `storage_objects`
   // tracking row — same upsert pattern VCService.getOrGenerateVC already uses for its own
   // cache — since that's what the read path above actually queries to know a fresh entry

@@ -10,11 +10,9 @@ const {
 // INSTITUTION_KEY_ENCRYPTION_KEY mechanism institution keys already use.
 //
 // There is no table in the locked SQL schema for a platform-level key, and the schema
-// isn't editable without explicit permission — a genuine gap the roadmap itself flagged
-// as unresolved. Resolved by adding exactly one new environment variable,
-// PLATFORM_VP_PRIVATE_KEY, holding the AES-256-GCM encrypted blob, rather than a schema
-// addition or a non-persisted key — an explicit, documented exception to the otherwise
-// frozen environment variable list.
+// isn't editable without explicit permission. Resolved by adding exactly one new
+// environment variable, PLATFORM_VP_PRIVATE_KEY, holding the AES-256-GCM encrypted blob,
+// rather than a schema addition or a non-persisted key.
 const VP_KEY_ID = 'blockcred-vp-v1';
 
 let cached;

@@ -4,12 +4,11 @@ pragma solidity ^0.8.24;
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 
-/// SRS §92 (Normative Solidity Contract Interface, FROZEN) + §9 (MASTER_CONTEXT).
 /// Stores hashes/context only — no student academic data, PDF, WebP, R2 URL, or full
 /// IPFS content is ever written on-chain. Records are never mutated or deleted; there
-/// is no un-revoke operation (D-015, D-045).
+/// is no un-revoke operation.
 ///
-/// getCertificate/getMerkleBatch return types are not specified in SRS §92.4 (the
+/// getCertificate/getMerkleBatch return types are not specified (the
 /// document itself uses `returns (...)`) — the structs below are the minimum-necessary
 /// design filling that gap.
 contract BlockCredRegistry is AccessControl, Pausable {
@@ -59,7 +58,7 @@ contract BlockCredRegistry is AccessControl, Pausable {
         _grantRole(PAUSER_ROLE, admin);
     }
 
-    /// SRS §92.1. Reverts if this certificateIdHash was already anchored — anchors are
+    /// Reverts if this certificateIdHash was already anchored — anchors are
     /// immutable and never overwritten.
     function anchorCertificate(
         bytes32 certificateIdHash,
@@ -85,7 +84,7 @@ contract BlockCredRegistry is AccessControl, Pausable {
         emit CertificateAnchored(certificateIdHash, credentialHash, institutionIdHash, issuerKeyIdHash, artifactHash, issuedAt);
     }
 
-    /// SRS §92.2. "There is no un-revoke operation" — reverts if already revoked or
+    /// "There is no un-revoke operation" — reverts if already revoked or
     /// never anchored.
     function revokeCertificate(bytes32 certificateIdHash, uint64 revokedAt)
         external
@@ -102,7 +101,7 @@ contract BlockCredRegistry is AccessControl, Pausable {
         emit CertificateRevoked(certificateIdHash, revokedAt);
     }
 
-    /// SRS §92.3. Reverts if this batchIdHash was already anchored.
+    /// Reverts if this batchIdHash was already anchored.
     function anchorMerkleRoot(
         bytes32 batchIdHash,
         bytes32 merkleRoot,
@@ -121,13 +120,13 @@ contract BlockCredRegistry is AccessControl, Pausable {
         emit MerkleRootAnchored(batchIdHash, merkleRoot, certificateCount, anchoredAt);
     }
 
-    /// SRS §92.4. `exists = false` for an unanchored certificateIdHash (the caller —
+    /// `exists = false` for an unanchored certificateIdHash (the caller —
     /// VerificationService step 9 — treats this as BLOCKCHAIN_UNCONFIRMED).
     function getCertificate(bytes32 certificateIdHash) external view returns (CertificateRecord memory) {
         return _certificates[certificateIdHash];
     }
 
-    /// SRS §92.4. `exists = false` for an unanchored batchIdHash.
+    /// `exists = false` for an unanchored batchIdHash.
     function getMerkleBatch(bytes32 batchIdHash) external view returns (MerkleBatchRecord memory) {
         return _merkleBatches[batchIdHash];
     }

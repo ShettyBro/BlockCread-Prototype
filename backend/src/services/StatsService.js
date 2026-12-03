@@ -1,7 +1,7 @@
 const prisma = require('../lib/prisma');
 
 // Additive endpoints supporting real (never fabricated) counts on the frontend hero/
-// dashboard. Not in SRS §87's frozen list; existing endpoints and their behavior are
+// dashboard.; existing endpoints and their behavior are
 // unchanged — these are pure additions, read-only, no new tables, no schema change.
 
 // "Issued" here means the certificate has actually left DRAFT/GENERATING/FAILED and has
@@ -11,7 +11,7 @@ const prisma = require('../lib/prisma');
 const ISSUED_STATUSES = ['ISSUED', 'VALID', 'REVOKED'];
 
 // Platform-wide, public — no tenant-scoped data, only aggregate counts (no institution
-// name, no student data, nothing SRS §16-17 already restricts on the public verification
+// name, no student data, nothing already restricts on the public verification
 // endpoint). Safe to expose without authentication for the landing page.
 async function getPublicStats() {
   const [certificatesIssued, verificationsPerformed, verificationsLast30Days] = await Promise.all([
@@ -31,7 +31,7 @@ async function getInstitutionStats(institutionId) {
     prisma.certificate_templates.count({ where: { institution_id: institutionId, status: 'ACTIVE' } }),
     // certificate_versions' relation to certificates is Prisma-disambiguated with a long
     // auto-generated name (this table has two relations to certificate_versions), so a
-    // single nested-filter count() would need that exact generated name — two plain
+    // single nested-filter count would need that exact generated name — two plain
     // queries here are simpler and don't depend on remembering it.
     prisma.certificate_versions.findMany({
       where: { certificates_certificate_versions_certificate_idTocertificates: { institution_id: institutionId } },

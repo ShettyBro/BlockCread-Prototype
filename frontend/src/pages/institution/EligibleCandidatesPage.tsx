@@ -5,7 +5,7 @@ import { isApiError } from "../../contexts/AuthContext";
 import { recruiterApi, type Job, type EligibleCandidate } from "../../api/recruiter";
 import { getInstitutionNav } from "./nav";
 
-// SRS §78.12/§88.3: "Placement Officers can see recruiter jobs and the eligible
+// "Placement Officers can see recruiter jobs and the eligible
 // candidates belonging to their own institution only." Backed by the same
 // GET /recruiter/jobs and GET /recruiter/jobs/:id/eligibility endpoints recruiters use —
 // the backend scopes both to a Placement Officer's own institution automatically based on

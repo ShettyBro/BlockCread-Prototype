@@ -5,7 +5,7 @@ const KeyService = require('./KeyService');
 const { recordAudit } = require('../lib/audit');
 const AppError = require('../utils/AppError');
 
-// SRS §77.3: Super Admin adds an institution using institution name, institution
+// Super Admin adds an institution using institution name, institution
 // administrator name and phone. The system generates a login identifier, a temporary
 // password, and the institution-specific ECDSA signing identity. First-login reset
 // is mandatory (users.force_password_reset).
@@ -32,7 +32,7 @@ async function createInstitution({ name, adminName, phone }, actorUserId, req) {
           institution_code: institutionCode,
           name,
           slug,
-          // No SRS-described "pending approval" transition exists once an institution is
+          // No -described "pending approval" transition exists once an institution is
           // created by Super Admin with an immediately-usable admin account, so the
           // institution is created ACTIVE rather than left at the SQL default PENDING
           // (which has no described path back to ACTIVE).

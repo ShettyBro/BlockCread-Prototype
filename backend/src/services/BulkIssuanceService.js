@@ -7,10 +7,10 @@ const MerkleService = require('./MerkleService');
 const PreviewService = require('./PreviewService');
 const AppError = require('../utils/AppError');
 
-// SRS §78.9: "filter/select students by academic attributes such as course, semester,
+// "filter/select students by academic attributes such as course, semester,
 // passing year and other supported filters" — non-exhaustive. `studentIds` is an explicit
-// manual-selection escape hatch (not itself named in the SRS text, but the roadmap's
-// "selects one or more students" wording in §72.7 doesn't rule out direct selection, and
+// manual-selection escape hatch (not itself named text, but
+// "selects one or more students" wording in doesn't rule out direct selection, and
 // every filter still enforces tenant isolation).
 async function resolveSelectedStudents(institutionId, selectionFilters = {}) {
   if (Array.isArray(selectionFilters.studentIds) && selectionFilters.studentIds.length > 0) {
@@ -48,7 +48,7 @@ async function resolveSelectedStudents(institutionId, selectionFilters = {}) {
   return students.filter((s) => matchingStudentIds.has(s.id));
 }
 
-// SRS §72.7: "previews one random selected student" — a lightweight count + single
+// "previews one random selected student" — a lightweight count + single
 // sample, no durable state created.
 async function previewBulkIssuance(institutionId, { templateId, selectionFilters }) {
   if (!templateId) {
@@ -84,7 +84,7 @@ async function previewBulkIssuance(institutionId, { templateId, selectionFilters
   }));
   const validCount = studentSummaries.filter((s) => s.ready).length;
 
-  // SRS §72.7 ("previews one random selected student") only required a name/ID sample,
+  // ("previews one random selected student") only required a name/ID sample,
   // but a bare name told the institution admin nothing about what will actually be
   // issued — reuses the exact same single-certificate preview renderer so this bulk
   // preview is pixel-accurate too, not a second, divergent rendering path.
@@ -122,10 +122,10 @@ async function previewBulkIssuance(institutionId, { templateId, selectionFilters
   };
 }
 
-// SRS §20/§87.5 + roadmap M7: creates a durable BULK_CERTIFICATE_ISSUANCE background_jobs
+// creates a durable BULK_CERTIFICATE_ISSUANCE background_jobs
 // row + bulk_issuance_batches row and returns immediately; the internal async processor
 // (jobProcessor.js) runs processBulkIssuance in the same container.
-// Idempotency mirrors CertificateService.issueCertificate (SRS §87.11).
+// Idempotency mirrors CertificateService.issueCertificate.
 async function createBulkIssuance(institutionId, { templateId, selectionFilters, idempotencyKey }, actorUserId, req) {
   if (!templateId) {
     throw new AppError('VALIDATION_ERROR', 'templateId is required.', 400);
@@ -136,7 +136,7 @@ async function createBulkIssuance(institutionId, { templateId, selectionFilters,
       where: { institution_id: institutionId, job_type: 'BULK_CERTIFICATE_ISSUANCE', idempotency_key: idempotencyKey },
     });
     if (existingJob) {
-      // SRS §87.11: reject a key reused with different inputs rather than silently
+      // reject a key reused with different inputs rather than silently
       // returning the original (wrong) batch — same reasoning as CertificateService.
       const original = existingJob.payload || {};
       const sameRequest =
@@ -227,11 +227,10 @@ function workerConcurrency() {
 }
 
 // Processes one item of the batch end to end through the same pipeline single-certificate
-// issuance uses (SRS §72.7 "creates independent issuance items"; §72.9 "the institution
+// issuance uses (creates independent issuance items; "the institution
 // can later retry the failed student through the normal single-certificate issuance
 // workflow" implies the same underlying engine). Returns { versionId } on success or
-// throws — the caller records the outcome per-item so one failure never cancels the batch
-// (SRS §72.7/§72.10).
+// throws — the caller records the outcome per-item so one failure never cancels the batch.
 async function processOneItem(batch, student, sequenceNumber) {
   const { certificate, version } = await prisma.$transaction((tx) =>
     CertificateService.createCertificateVersionRecord(tx, {
@@ -282,10 +281,10 @@ async function processOneItem(batch, student, sequenceNumber) {
   }
 }
 
-// SRS §20/§72.7-§72.13 + roadmap M7: invoked by jobProcessor for a BULK_CERTIFICATE_ISSUANCE
+// invoked by jobProcessor for a BULK_CERTIFICATE_ISSUANCE
 // job. Bounded internal concurrency only — never a separate worker/queue.
 // One student's failure never cancels the batch; only successfully-issued certificates
-// enter the Merkle batch (§72.12).
+// enter the Merkle batch.
 async function processBulkIssuance(bulkIssuanceBatchId) {
   const batch = await prisma.bulk_issuance_batches.findUnique({ where: { id: bulkIssuanceBatchId } });
   const students = await resolveSelectedStudents(batch.institution_id, batch.selection_filters || {});
@@ -359,7 +358,7 @@ async function processBulkIssuance(bulkIssuanceBatchId) {
   return { batchId: batch.id, status: finalStatus, generatedCount: successVersionIds.length, failedCount };
 }
 
-// SRS §72.9: "the institution can later retry the failed student through the normal
+// "the institution can later retry the failed student through the normal
 // single-certificate issuance workflow" — this re-runs only the FAILED items of an
 // already-processed batch through the same per-item pipeline, in place, rather than
 // routing them through CertificateService.issueCertificate (which would mint a second,

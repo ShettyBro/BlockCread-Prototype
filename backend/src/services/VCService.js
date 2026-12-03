@@ -6,7 +6,7 @@ const KeyService = require('./KeyService');
 const r2 = require('../lib/storage/r2');
 const AppError = require('../utils/AppError');
 
-// SRS §86.1 (FROZEN shape), §76.2, §97.6. Signs with the *institution's* native ECDSA
+// Signs with the *institution's* native ECDSA
 // key (the credential issuer), never the platform VP key (that's VPService only).
 //
 // CAVEAT: the `ecdsa-jcs-2019` cryptosuite is a real external W3C Data Integrity spec.
@@ -63,7 +63,7 @@ async function generateVC(certificateVersionId, allowedClaims) {
   if (!version) {
     throw new AppError('RESOURCE_NOT_FOUND', 'Certificate version not found.', 404);
   }
-  // SRS §76.7: VC/VP/ZKP requests always check current status before release; cached
+  // VC/VP/ZKP requests always check current status before release; cached
   // material cannot override current revocation state — checked again below at
   // read/cache-hit time by the caller, not just here at generation time.
   if (version.status !== 'VALID') {
@@ -119,7 +119,7 @@ async function generateVC(certificateVersionId, allowedClaims) {
   return { ...documentWithoutProof, proof: { ...proofConfig, proofValue } };
 }
 
-// SRS §86.4: VC cache TTL 3 hours, keyed by `vc:v1:{cert_version_id}:{claim_set_hash}`
+// VC cache TTL 3 hours, keyed by `vc:v1:{cert_version_id}:{claim_set_hash}`
 // (a stable hash of the sorted allowedClaims set, since not every caller has a
 // credential_permissions row — there's a still-open gap on the API-partner consent
 // flow). Every cache read still re-checks certificate_versions.status before returning

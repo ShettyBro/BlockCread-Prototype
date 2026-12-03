@@ -3,7 +3,7 @@ const prisma = require('../lib/prisma');
 // certificate_snapshots columns that mirror certificate-bound academic/profile data.
 // A changed field is "certificate-bound" for a given certificate only if that
 // certificate's snapshot actually captured it (non-null) — different certificate types
-// display different subsets of fields (SRS §24).
+// display different subsets of fields.
 const SNAPSHOT_COLUMN_BY_FIELD = {
   student_name: 'student_name',
   student_identifier: 'student_identifier',

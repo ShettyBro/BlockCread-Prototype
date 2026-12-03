@@ -5,7 +5,7 @@ import { isApiError } from "../../contexts/AuthContext";
 import { AmbientGlow } from "../../components/AmbientGlow";
 import { Button } from "../../components/Button";
 
-// SRS §4 first-login rule: block normal portal navigation until this succeeds.
+// first-login rule: block normal portal navigation until this succeeds.
 // RequireAuth redirects here whenever forcePasswordReset is true, for every role.
 export default function ResetPasswordPage() {
   const { clearForcePasswordReset, logout } = useAuth();
@@ -30,7 +30,7 @@ export default function ResetPasswordPage() {
     setSubmitting(true);
     try {
       await authApi.changePassword(currentPassword, newPassword);
-      // Password change revokes every session server-side (SRS §88.1) — the cleanest,
+      // Password change revokes every session server-side — the cleanest,
       // most honest UX is to send the user back through a fresh login, not pretend the
       // in-memory session is still valid.
       await logout();

@@ -162,7 +162,7 @@ async function updateStudentContactInfo(institutionId, studentId, { email, phone
   return updated;
 }
 
-// Certificate-bound: name changes require impact analysis (SRS §24).
+// Certificate-bound: name changes require impact analysis.
 async function updateStudentName(institutionId, studentId, { firstName, middleName, lastName }, actorUserId, req) {
   const student = await getStudent(institutionId, studentId);
 
@@ -194,7 +194,7 @@ async function updateStudentName(institutionId, studentId, { firstName, middleNa
   return { student: updated, affectedCertificateVersionIds };
 }
 
-// Additive (not in SRS §87's frozen list) — an Academic Manager had no way to reset a
+// Additive — an Academic Manager had no way to reset a
 // student's password at all if they forgot it, anywhere in the app. Same mechanics as
 // PlatformAdminService.resetUserPassword (temp password, forced reset, session
 // revocation), reimplemented here rather than reused so the audit trail correctly
@@ -244,7 +244,7 @@ async function resetStudentPassword(institutionId, studentId, actorUserId, req) 
 
 const SETTABLE_STUDENT_STATUSES = ['ACTIVE', 'SUSPENDED', 'DISABLED'];
 
-// Additive (not in SRS §87's frozen list) — there was no way to remove/deactivate a
+// Additive — there was no way to remove/deactivate a
 // student either. A hard DELETE isn't viable once a student has an academic record or
 // certificate (both reference students.id with ON DELETE RESTRICT) and would destroy
 // certificate history for a real credential-issuance record — status is set to DISABLED
@@ -291,7 +291,7 @@ async function setStudentStatus(institutionId, studentId, status, actorUserId, r
   return { id: updated.id, status: updated.status };
 }
 
-// Additive (not in SRS §87's frozen list) — "remove a student" can't mean a real SQL
+// Additive — "remove a student" can't mean a real SQL
 // DELETE: students.id is referenced by academic_records/certificates with
 // ON DELETE RESTRICT, and certificates/their blockchain anchors must never become
 // deletable (a locked project rule). So this is the closest honest equivalent — permanently revoke

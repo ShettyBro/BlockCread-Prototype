@@ -4,7 +4,7 @@ const { slugify, generateTempPassword, generateShortCode } = require('../lib/idG
 const { recordAudit } = require('../lib/audit');
 const AppError = require('../utils/AppError');
 
-// SRS §77.5: Super Admin adds a recruiter using company name, HR name, HR phone, and
+// Super Admin adds a recruiter using company name, HR name, HR phone, and
 // official website. System creates the recruiter account + temp password; first login
 // requires reset. login_id convention mirrors institutions/students since none is
 // specified for recruiters either.

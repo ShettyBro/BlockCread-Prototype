@@ -1,6 +1,6 @@
 const prisma = require('../lib/prisma');
 
-// SRS §24: builds the immutable snapshot from the student's current Academic Bank state
+// builds the immutable snapshot from the student's current Academic Bank state
 // at issuance time. Later academic changes never retroactively alter an issued
 // certificate — only a revoke+reissue (M6/M7/ImpactAnalysisService) can.
 async function buildSnapshot(certificateVersionId, student, institution, academicRecord, academicRecordVersion, tx = prisma) {

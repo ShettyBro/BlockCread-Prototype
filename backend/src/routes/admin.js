@@ -15,7 +15,7 @@ const router = express.Router();
 
 router.use(authenticate);
 
-// SRS §87.3 exact path. SUPER_ADMIN only (§77.3).
+// exact path. SUPER_ADMIN only.
 router.post('/institutions', requireRole('SUPER_ADMIN'), async (req, res, next) => {
   try {
     const { name, adminName, phone } = req.body || {};
@@ -26,7 +26,7 @@ router.post('/institutions', requireRole('SUPER_ADMIN'), async (req, res, next) 
   }
 });
 
-// SRS §87.3 exact path. §77.4 gives this capability to Institution Admin; the roadmap's
+// exact path. gives this capability to Institution Admin;
 // namespace placement gives it to Super Admin platform-wide. Both are allowed, with
 // Institution Admin restricted to their own institution.
 router.post(
@@ -48,7 +48,7 @@ router.post(
   },
 );
 
-// Additive (not in SRS §87's frozen list) — createInstitutionUser above existed with no
+// Additive — createInstitutionUser above existed with no
 // way to see what had already been created. Same role/tenant rules as creation.
 router.get(
   '/institutions/:id/users',
@@ -83,7 +83,7 @@ router.post(
   },
 );
 
-// SRS §87.3 exact path. SUPER_ADMIN only (§77.5).
+// exact path. SUPER_ADMIN only.
 router.post('/recruiters', requireRole('SUPER_ADMIN'), async (req, res, next) => {
   try {
     const { organizationName, hrName, hrPhone, officialWebsite } = req.body || {};
@@ -98,7 +98,7 @@ router.post('/recruiters', requireRole('SUPER_ADMIN'), async (req, res, next) =>
   }
 });
 
-// SRS §87.3 exact paths. SUPER_ADMIN only, platform-wide job visibility/control.
+// exact paths. SUPER_ADMIN only, platform-wide job visibility/control.
 router.get('/jobs', requireRole('SUPER_ADMIN'), async (req, res, next) => {
   try {
     const { status, jobType, limit } = req.query || {};
@@ -116,7 +116,7 @@ router.post('/jobs/:id/retry', requireRole('SUPER_ADMIN'), async (req, res, next
   }
 });
 
-// SRS §87.3 exact paths. SUPER_ADMIN only, platform-wide API-client management (M8).
+// exact paths. SUPER_ADMIN only, platform-wide API-client management (M8).
 router.post('/api-clients', requireRole('SUPER_ADMIN'), async (req, res, next) => {
   try {
     const result = await APIClientService.createApiClient(req.body || {}, req.auth.userId, req);
@@ -134,7 +134,7 @@ router.post('/api-clients/:id/rotate-secret', requireRole('SUPER_ADMIN'), async 
   }
 });
 
-// Additive (not in SRS §87's frozen list) — see APIClientService.listApiClients /
+// Additive — see APIClientService.listApiClients /
 // updateApiClient / deleteApiClient.
 router.get('/api-clients', requireRole('SUPER_ADMIN'), async (req, res, next) => {
   try {
@@ -160,7 +160,7 @@ router.delete('/api-clients/:id', requireRole('SUPER_ADMIN'), async (req, res, n
   }
 });
 
-// Additive dashboard endpoints (not in SRS §87's frozen list) — browsing/managing what
+// Additive dashboard endpoints — browsing/managing what
 // already exists, and read-only platform health signals. SUPER_ADMIN only throughout.
 
 router.get('/institutions', requireRole('SUPER_ADMIN'), async (req, res, next) => {

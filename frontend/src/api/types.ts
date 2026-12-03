@@ -1,4 +1,4 @@
-// Matches the real, frozen SRS §87.12 catalog plus confirmed backend additions
+// Matches the real, frozen catalog plus confirmed backend additions
 // (RATE_LIMITED, AUTH_TOO_MANY_ATTEMPTS, IDEMPOTENCY_CONFLICT usage, etc.).
 export type ErrorCode =
   | "AUTH_INVALID_CREDENTIALS"
@@ -53,7 +53,7 @@ export type AuthUser = {
   studentId: string | null;
 };
 
-// SRS §83.2/§83.3 frozen public verification taxonomy — exactly 9 values, plus ISSUED
+// frozen public verification taxonomy — exactly 9 values, plus ISSUED
 // which only ever appears internally (never returned to an external caller).
 export type VerificationStatus =
   | "VALID"

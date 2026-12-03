@@ -2,7 +2,7 @@ const fs = require('fs');
 const snarkjs = require('snarkjs');
 const { circuitPaths, assertArtifactsExist } = require('./prover');
 
-// SRS §85.5/§97.2: always verify before returning/caching any proof — a proof is never
+// always verify before returning/caching any proof — a proof is never
 // trusted merely because `generateProof` succeeded (see ZKPService.js).
 async function verifyProof(circuitIdentifier, publicSignals, proof) {
   assertArtifactsExist(circuitIdentifier);

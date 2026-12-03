@@ -41,7 +41,7 @@ export function RoleLoginPage({ roleLabel, tagline, panelPath, expectedRoles, id
   async function handleForgotPassword() {
     // The real backend endpoint doesn't take an email/loginId at all in this prototype —
     // it always returns the same static "contact your admin" guidance (see
-    // backend/src/services/AuthService.js forgotPassword()) — so this is a one-click
+    // backend/src/services/AuthService.js forgotPassword) — so this is a one-click
     // reveal, not a form, matching what the API actually does rather than implying a
     // reset email gets sent.
     const { message } = await authApi.forgotPassword();
@@ -64,7 +64,7 @@ export function RoleLoginPage({ roleLabel, tagline, panelPath, expectedRoles, id
         );
         return;
       }
-      // Backend resolves the real role server-side (SRS §77.8) — the check above just
+      // Backend resolves the real role server-side — the check above just
       // confirms it matches the portal the visitor is actually on.
       navigate(panelPath);
     } catch (err) {
