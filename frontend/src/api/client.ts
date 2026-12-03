@@ -1,7 +1,23 @@
 // Central API client — envelope, single place for auth headers, 401
 // refresh-and-retry, error mapping, and request IDs. Nothing else in this app calls
 // fetch directly.
-const BASE_URL = import.meta.env.VITE_API_BASE_URL as string;
+// VITE_API_BASE_URL must include a scheme (https://). Without one, `${BASE_URL}${path}`
+// below is a scheme-relative string that fetch() resolves against the *current page's*
+// origin instead of the API host -- it still "works" in dev (http://localhost:5173 has
+// a scheme) but silently breaks every request in prod if the env var is ever set to a
+// bare hostname. Normalize defensively so a misconfigured env var fails loudly in the
+// console instead of producing a mystifyingly-malformed request URL.
+const RAW_BASE_URL = import.meta.env.VITE_API_BASE_URL as string;
+if (!RAW_BASE_URL) {
+  throw new Error('VITE_API_BASE_URL is not set.');
+}
+const BASE_URL = /^https?:\/\//.test(RAW_BASE_URL) ? RAW_BASE_URL : `https://${RAW_BASE_URL}`;
+if (BASE_URL !== RAW_BASE_URL) {
+  console.error(
+    `VITE_API_BASE_URL ("${RAW_BASE_URL}") is missing its scheme -- falling back to ` +
+      `"${BASE_URL}". Fix the environment variable; do not rely on this fallback.`
+  );
+}
 
 let accessToken: string | null = null;
 let refreshPromise: Promise<boolean> | null = null;
