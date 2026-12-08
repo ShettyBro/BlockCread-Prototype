@@ -1,8 +1,15 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('./prisma');
 
-// important institution, certificate, credential, revocation, login,
-// verification and storage operations are logged. audit_logs is append-only (no UPDATE/DELETE
-// anywhere in the codebase).
+// Every important institution, certificate, credential, revocation, login,
+// verification, and storage operation is logged here. audit_logs is append-only
+// (no UPDATE/DELETE anywhere in the codebase).
 async function recordAudit({ actorType, actorId, institutionId, action, entityType, entityId, oldValue, newValue, req }, tx = prisma) {
   await tx.audit_logs.create({
     data: {

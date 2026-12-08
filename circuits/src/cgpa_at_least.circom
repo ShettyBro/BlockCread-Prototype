@@ -1,6 +1,12 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 pragma circom 2.0.0;
 
-// domain constants.
 // Proves knowledge of (credential_binding_field, cgpa_scaled, salt) such that:
 //   Poseidon(DOMAIN_CGPA=2, cgpa_scaled, credential_binding_field, salt) == claim_commitment
 //   AND cgpa_scaled >= threshold_scaled
@@ -9,7 +15,7 @@ include "../node_modules/circomlib/circuits/poseidon.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
 
 template CgpaAtLeast() {
-    // Public inputs (exact order )
+    // Public inputs
     signal input claim_commitment;
     signal input threshold_scaled;
     signal input credential_binding_field;

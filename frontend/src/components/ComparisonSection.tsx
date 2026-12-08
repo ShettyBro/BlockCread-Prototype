@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { motion } from "motion/react";
 
 const COMPARISON_ROWS = [
@@ -33,7 +40,7 @@ const COMPARISON_ROWS = [
   },
 ];
 
-// Shared between the landing page and the verify page — the verify page is the single
+// Shared between the landing page and the verify page: the verify page is the single
 // most-visited page (every QR scan and shared link lands here), so it carries the same
 // "why this is actually better" case rather than only appearing on the marketing home page.
 export function ComparisonSection() {

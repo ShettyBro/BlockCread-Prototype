@@ -1,9 +1,16 @@
-// Central API client — envelope, single place for auth headers, 401
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
+// Central API client: envelope, single place for auth headers, 401
 // refresh-and-retry, error mapping, and request IDs. Nothing else in this app calls
 // fetch directly.
 // VITE_API_BASE_URL must include a scheme (https://). Without one, `${BASE_URL}${path}`
-// below is a scheme-relative string that fetch() resolves against the *current page's*
-// origin instead of the API host -- it still "works" in dev (http://localhost:5173 has
+// below is a scheme-relative string that fetch() resolves against the current page's
+// origin instead of the API host. It still "works" in dev (http://localhost:5173 has
 // a scheme) but silently breaks every request in prod if the env var is ever set to a
 // bare hostname. Normalize defensively so a misconfigured env var fails loudly in the
 // console instead of producing a mystifyingly-malformed request URL.

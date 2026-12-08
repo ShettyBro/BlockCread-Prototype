@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const WebPService = require('./WebPService');
 const QRService = require('./QRService');
@@ -14,11 +21,11 @@ async function loadBackgroundPngBuffer(template) {
   return r2.download(storageObject.bucket, storageObject.object_key);
 }
 
-// Realistic, clearly-fictional sample data for a template-design-time preview — no real
+// Realistic, clearly-fictional sample data for a template-design-time preview: no real
 // student exists yet at this point in the workflow. Same shape as the real fieldValues
-// object ArtifactService/previewCertificate build, so the preview "resembles final
-// rendering closely" even before any student is issued a certificate
-// against this template.
+// object ArtifactService/previewCertificate build, so the preview resembles final
+// rendering closely even before any student is issued a certificate against this
+// template.
 const SAMPLE_FIELD_VALUES = {
   name: 'Ananya Bhattacharya',
   student_identifier: '2023CS047',
@@ -31,15 +38,14 @@ const SAMPLE_FIELD_VALUES = {
   graduation_year: new Date().getFullYear(),
 };
 
-// "Preview is mandatory before real certificate issuance...
-// fetch current database data... render preview... uses the same rendering logic as
-// final generation... does not create certificate IDs, certificate records, blockchain
-// transactions, IPFS objects, or real QR credentials." Reuses the exact field-value
-// shape ArtifactService.processCertificateArtifacts builds from a persisted
-// certificate_snapshots row (SnapshotService.buildSnapshot), but reads directly from the
-// student's *current* academic record instead — a preview has no certificate_version to
-// snapshot against, and must reflect live data, not a frozen one ("fetch current
-// database data").
+// Preview is mandatory before real certificate issuance: it fetches current database
+// data and renders using the same rendering logic as final generation, but creates no
+// certificate IDs, certificate records, blockchain transactions, IPFS objects, or real
+// QR credentials. Reuses the exact field-value shape
+// ArtifactService.processCertificateArtifacts builds from a persisted
+// certificate_snapshots row (SnapshotService.buildSnapshot), but reads directly from
+// the student's current academic record instead, since a preview has no
+// certificate_version to snapshot against and must reflect live data.
 async function previewCertificate(institutionId, { studentId, templateId }) {
   if (!studentId || !templateId) {
     throw new AppError('VALIDATION_ERROR', 'studentId and templateId are required.', 400);
@@ -90,7 +96,7 @@ async function previewCertificate(institutionId, { studentId, templateId }) {
     ),
   });
 
-  // Placeholder only — never a real, resolvable certificate ID or verification URL.
+  // Placeholder only: never a real, resolvable certificate ID or verification URL.
   const qrPngBuffer = await QRService.generateQrPng(PREVIEW_CERTIFICATE_ID);
   const backgroundPngBuffer = await loadBackgroundPngBuffer(template);
 
@@ -104,22 +110,22 @@ async function previewCertificate(institutionId, { studentId, templateId }) {
     includeWatermark: false,
   });
 
-  // makes an uploaded background optional — a template can be ACTIVE and issued
-  // against without one, in which case ArtifactService/WebPService both correctly fall
-  // back to a blank page. That's a legitimate (if unusual) design choice, not a rendering
-  // bug, but issuing against it without any signal looks exactly like a bug from the
-  // institution admin's side — surfaced here so it's caught at preview time, before a
-  // real (immutable, un-editable) certificate gets issued without the intended artwork.
+  // An uploaded background is optional: a template can be ACTIVE and issued against
+  // without one, in which case ArtifactService/WebPService both correctly fall back to
+  // a blank page. That's a legitimate (if unusual) design choice, not a rendering bug,
+  // but issuing against it without any signal looks exactly like a bug from the
+  // institution admin's side, so it's surfaced here and caught at preview time, before
+  // a real (immutable, un-editable) certificate gets issued without the intended artwork.
   const warnings = [];
   if (!template.storage_object_id) {
     warnings.push(
-      'This certificate design has no background image uploaded — certificates issued with it will render on a blank page. Upload a background under Certificate designs first if that\'s not intended.',
+      'This certificate design has no background image uploaded. Certificates issued with it will render on a blank page. Upload a background under Certificate designs first if that\'s not intended.',
     );
   }
 
   // No storage_objects/certificate_artifacts/certificates/certificate_versions row is
-  // ever created here — returned inline as base64 rather than uploaded anywhere, per the
-  // frozen "Preview does not create... IPFS objects" constraint.
+  // ever created here: returned inline as base64 rather than uploaded anywhere, since a
+  // preview must never create real IPFS objects.
   return {
     previewImageBase64: webpBuffer.toString('base64'),
     contentType: 'image/webp',
@@ -129,16 +135,14 @@ async function previewCertificate(institutionId, { studentId, templateId }) {
   };
 }
 
-// Additive endpoint (same class of addition as
-// StatsService/PlatformAdminService — read-only, no schema change, no persisted rows).
-// Fills a real gap: "preview is mandatory... uses the same rendering logic as
-// final generation" assumes a student already exists to preview against, but the
-// template-design workflow needs a full A4 preview
-// with the QR/verification group and sample data *before* any student or issuance
-// exists at all. Reuses the exact same WebPService renderer real issuance uses, so this
-// preview is pixel-accurate to what a real certificate will look like — just with
-// fictional sample data and a placeholder QR, identical in spirit to previewCertificate
-// above.
+// Additive endpoint (same class of addition as StatsService/PlatformAdminService:
+// read-only, no schema change, no persisted rows). Fills a real gap: the standard
+// preview flow assumes a student already exists to preview against, but the
+// template-design workflow needs a full A4 preview with the QR/verification group and
+// sample data before any student or issuance exists at all. Reuses the exact same
+// WebPService renderer real issuance uses, so this preview is pixel-accurate to what a
+// real certificate will look like, just with fictional sample data and a placeholder
+// QR, identical in spirit to previewCertificate above.
 async function previewTemplateSample(institutionId, templateId) {
   const template = await prisma.certificate_templates.findFirst({ where: { id: templateId, institution_id: institutionId } });
   if (!template) {

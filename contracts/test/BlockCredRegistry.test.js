@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const { expect } = require('chai');
 const { ethers } = require('hardhat');
 
@@ -116,12 +123,12 @@ describe('BlockCredRegistry', function () {
     ).to.not.be.reverted;
   });
 
-  it('never stores raw student data on-chain — only the 4 frozen hash fields + timestamp + flags', async function () {
+  it('never stores raw student data on-chain: only the 4 hash fields, timestamp, and flags', async function () {
     const certIdHash = bytes32('SHAPE_CHECK');
     await registry.connect(writer).anchorCertificate(certIdHash, bytes32('a'), bytes32('b'), bytes32('c'), bytes32('d'), 1);
     const record = await registry.getCertificate(certIdHash);
-    // Confirms the on-chain struct is exactly the 8 frozen/A-014 fields (no student name,
-    // course, CGPA, or any other academic data field exists on the struct at all).
+    // Confirms the on-chain struct only has these 8 fields: no student name,
+    // course, CGPA, or other academic data is ever stored on-chain.
     expect(record.credentialHash).to.equal(bytes32('a'));
     expect(record.institutionIdHash).to.equal(bytes32('b'));
     expect(record.issuerKeyIdHash).to.equal(bytes32('c'));

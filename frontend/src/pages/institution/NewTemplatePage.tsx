@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { PortalLayout } from "../../layouts/PortalLayout";
@@ -188,9 +195,8 @@ export default function NewTemplatePage() {
     institutionApi.certificateTypes().then((all) => setCertificateTypes(all.filter((t) => t.status === "ACTIVE"))).catch(() => {});
   }, []);
 
-  // Fit-to-page zoom tracks the actual available canvas column width, recomputed
-  // whenever the window/layout resizes — a fixed zoom constant is what caused the
-  // certificate to render oversized and cropped regardless of screen size.
+  // Fit-to-page zoom tracks the actual available canvas column width, recomputed on resize,
+  // since a fixed zoom constant caused the certificate to render oversized on small screens.
   useEffect(() => {
     if (!canvasWrapRef.current) return;
     const el = canvasWrapRef.current;
@@ -301,9 +307,8 @@ export default function NewTemplatePage() {
     img.src = objectUrl;
   }
 
-  // Persists a real DRAFT (template row + uploaded background) the moment upload
-  // finishes, rather than waiting until "Save & preview" — so navigating away and coming
-  // back resumes from Certificate designs instead of starting over.
+  // Persists a real DRAFT (template row plus uploaded background) the moment upload
+  // finishes, so navigating away and back resumes from Certificate designs instead of starting over.
   async function continueToEditor() {
     if (!pngMeta || !pngFile) return;
     setError(null);
@@ -313,10 +318,9 @@ export default function NewTemplatePage() {
     }
     setSavingAction("upload");
     try {
-      // Pixel-square by construction: width/height are normalized fractions of two
-      // different axes (page width vs. height), so a naive "equal fractions" default is
-      // only pixel-square on a square page — A4 isn't, so heightFraction is derived from
-      // widthFraction via the page's real aspect ratio.
+      // Width/height are normalized fractions of different axes, so an equal-fractions
+      // default is only pixel-square on a square page. A4 isn't, so heightFraction is
+      // derived from widthFraction via the page's real aspect ratio.
       const qrWidthFraction = 0.18;
       const qrHeightFraction = qrWidthFraction * (pngMeta.width / pngMeta.height);
       const initialFields: EditorField[] =

@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PortalLayout } from "../../layouts/PortalLayout";
@@ -13,7 +20,7 @@ const CATALOG_TYPES: RequirementType[] = ["QUALIFICATION", "COURSE", "SPECIALIZA
 const NUMERIC_TYPES: RequirementType[] = ["MIN_CGPA", "MAX_BACKLOGS", "GRADUATION_YEAR", "SEMESTER"];
 const OPERATORS: NumericOperator[] = ["EQ", "NEQ", "GT", "GTE", "LT", "LTE"];
 
-// Display-only relabel — the wire value stays QUALIFICATION (backend contract), but the
+// Display-only relabel: the wire value stays QUALIFICATION (backend contract), but the
 // catalog it now points to represents a broad domain (e.g. "Engineering") rather than a
 // specific degree, so the recruiter-facing label says "domain" to match.
 function requirementTypeLabel(t: RequirementType) {

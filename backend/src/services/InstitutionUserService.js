@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const { hashPassword } = require('../lib/password');
 const { buildLoginId, generateTempPassword } = require('../lib/idGen');
@@ -7,7 +14,7 @@ const AppError = require('../utils/AppError');
 const CREATABLE_ROLES = ['ACADEMIC_MANAGER', 'PLACEMENT_OFFICER'];
 
 // Institution Admin can add Academic Manager / Placement Officer users.
-// Institution identity is always the authenticated admin's own institution — never a
+// Institution identity is always the authenticated admin's own institution: never a
 // client-supplied institution ID.
 async function createInstitutionUser({ institutionId, name, phone, role }, actorUserId, req) {
   if (!name || !CREATABLE_ROLES.includes(role)) {
@@ -30,7 +37,7 @@ async function createInstitutionUser({ institutionId, name, phone, role }, actor
   // An institution's first Academic Manager/Placement Officer gets the clean
   // login form; a same-role login_id collision (this institution's 2nd+ hire in that
   // role) retries with an incrementing numeric suffix instead of failing outright. Capped
-  // at a small number of attempts — a genuine, non-collision failure should surface, not
+  // at a small number of attempts: a genuine, non-collision failure should surface, not
   // loop forever.
   let user;
   for (let attempt = 0; ; attempt += 1) {
@@ -88,8 +95,8 @@ async function createInstitutionUser({ institutionId, name, phone, role }, actor
 
 const SETTABLE_STATUSES = ['ACTIVE', 'SUSPENDED', 'DISABLED'];
 
-// Additive — createInstitutionUser previously had no way
-// to list what it had already created; StaffPage.tsx was create-only as a result.
+// Additive: createInstitutionUser previously had no way to list what it had already
+// created; StaffPage.tsx was create-only as a result.
 async function listInstitutionUsers(institutionId) {
   const rows = await prisma.institution_users.findMany({
     where: { institution_id: institutionId, role: { in: CREATABLE_ROLES } },
@@ -108,7 +115,7 @@ async function listInstitutionUsers(institutionId) {
 }
 
 // Same pattern as StudentService.setStudentStatus: institution_users.status is what
-// AuthService.resolveUserRole actually checks at login (`status: 'ACTIVE'`), so setting
+// AuthService.resolveUserRole actually checks at login (status: 'ACTIVE'), so setting
 // it non-ACTIVE is what actually blocks the account, not just a display flag. Mirrored
 // onto users.status too and any live sessions revoked, exactly like the student version.
 async function setInstitutionUserStatus(institutionId, institutionUserId, status, actorUserId, req) {

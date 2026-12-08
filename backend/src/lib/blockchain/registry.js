@@ -1,8 +1,14 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const { ethers } = require('ethers');
 
-// ethers.js client for the BlockCredRegistry contract. Replaces the temporary mock used before a
-// real contract was deployed to Polygon Amoy. Return-type structs for getCertificate/
-// getMerkleBatch are a minimum-necessary design giving callers a typed shape.
+// ethers.js client for the BlockCredRegistry contract. Return-type structs for
+// getCertificate/getMerkleBatch give callers a typed shape.
 const ABI = [
   'function anchorCertificate(bytes32 certificateIdHash, bytes32 credentialHash, bytes32 institutionIdHash, bytes32 issuerKeyIdHash, bytes32 artifactHash, uint64 issuedAt) external',
   'function revokeCertificate(bytes32 certificateIdHash, uint64 revokedAt) external',
@@ -18,12 +24,11 @@ let cachedProvider;
 let cachedRelayerContract;
 let cachedReadOnlyContract;
 
-// blockchain_transactions.network is a Postgres enum (POLYGON | ETHEREUM) — this project
-// runs exactly one active chain at a time (configured entirely via the POLYGON_* env
-// vars, whatever chain they actually point to), so the enum value to write is derived
-// from POLYGON_NETWORK's label rather than hardcoded, so a future network switch is a
-// config-only change, not a code change. Defaults to POLYGON to match every var/route
-// name already in place; Sepolia/Ethereum is the one explicit exception.
+// blockchain_transactions.network is a Postgres enum (POLYGON | ETHEREUM). This project
+// runs exactly one active chain at a time, so the enum value to write is derived from
+// POLYGON_NETWORK's label rather than hardcoded, making a future network switch a
+// config-only change. Defaults to POLYGON to match every var/route name already in
+// place; Sepolia/Ethereum is the one explicit exception.
 function getNetworkEnumValue() {
   const label = (process.env.POLYGON_NETWORK || '').toLowerCase();
   if (label === 'sepolia' || label === 'ethereum' || label === 'mainnet-ethereum') return 'ETHEREUM';
@@ -37,8 +42,8 @@ function getProvider() {
   return cachedProvider;
 }
 
-// Relayer wallet — signs and pays gas for writes. /: this is a
-// separate identity from any institution's ECDSA signing key.
+// Relayer wallet: signs and pays gas for writes. This is a separate identity
+// from any institution's ECDSA signing key.
 function getRelayerContract() {
   if (!cachedRelayerContract) {
     const wallet = new ethers.Wallet(process.env.POLYGON_RELAYER_PRIVATE_KEY, getProvider());
@@ -102,7 +107,7 @@ async function getMerkleBatch(batchIdHash) {
   };
 }
 
-// Lightweight RPC reachability check for the admin system-status panel — a single
+// Lightweight RPC reachability check for the admin system-status panel: a single
 // eth_blockNumber call, not a contract read, so it stays cheap and fast.
 async function getChainStatus() {
   const start = Date.now();

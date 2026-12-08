@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const { recordAudit } = require('../lib/audit');
 const { mapDbConstraintError } = require('../utils/dbError');
@@ -72,7 +79,7 @@ async function listCertificateTypes(institutionId) {
 
 const SETTABLE_STATUSES = ['DRAFT', 'ACTIVE', 'ARCHIVED'];
 
-// No downstream service currently reads/enforces this status — kept anyway so the
+// No downstream service currently reads/enforces this status: kept anyway so the
 // template/issuance dropdowns (which only offer ACTIVE options, matching how templates
 // themselves already work) have something real to filter on rather than showing every
 // type an institution has ever drafted.

@@ -1,25 +1,25 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const AppError = require('../utils/AppError');
 
-// Added post-M9 audit: the partner routes (routes/credentials.js) had no rate limiting at
-// all, unlike login (loginRateLimit.js) and public verification (verificationRateLimit.js)
-// — a real gap, since ZKP proof generation is CPU-expensive (30-90s measured live,
-// ZKPService.js) and a scoped-but-compromised or simply careless API client could hammer
-// it with no backpressure. Same in-memory sliding-window approach as the other two
-// limiters, for the same reason (single-container prototype, no Redis), keyed on
-// `req.apiClient.id` (set by `requireApiClientScope`, which must run before this
-// middleware on every route it's applied to) rather than IP, since these are
-// authenticated, scoped, machine-to-machine callers, not anonymous browsers.
+// Rate-limits partner/recruiter routes that hit the CPU-expensive ZKP proof generation
+// (ZKPService.js). Same in-memory sliding-window approach as the other rate limiters
+// (single-container, no Redis), keyed on req.apiClient.id rather than IP, since these
+// are authenticated, scoped callers, not anonymous browsers.
 const windows = new Map(); // label -> Map<apiClientId, timestamps[]>
 
 function prune(timestamps, windowMs, now) {
   return timestamps.filter((t) => now - t < windowMs);
 }
 
-// windowMs/max are per (label, key). `keyFn` defaults to the partner-API-client id but
-// can be overridden (e.g. req.auth.recruiterUserId) for a same-cost-shape route reached
-// through a different auth middleware — the recruiter-initiated ZKP proof request
-// (routes/recruiter.js) hits the exact same expensive ZKPService.generateAndVerifyProof
-// call the partner /zkp route does, so it gets the same budget here.
+// windowMs/max are per (label, key). keyFn defaults to the partner API client id but
+// can be overridden (e.g. req.auth.recruiterUserId) for a route reached through a
+// different auth middleware that hits the same expensive call.
 function createPartnerRateLimit(label, windowMs, max, keyFn = (req) => req.apiClient?.id) {
   if (!windows.has(label)) windows.set(label, new Map());
   const byClient = windows.get(label);
@@ -27,9 +27,8 @@ function createPartnerRateLimit(label, windowMs, max, keyFn = (req) => req.apiCl
   return function partnerRateLimit(req, res, next) {
     const clientId = keyFn(req);
     if (!clientId) {
-      // Whichever auth middleware sits in front of this on a given route (apiClientAuth
-      // or authenticate) always runs first and would already have rejected the request
-      // if identity was missing — this is defense-in-depth, not a real reachable path.
+      // The auth middleware in front of this route always runs first and would
+      // already have rejected a missing identity; this is just defense-in-depth.
       next(new AppError('AUTH_SESSION_EXPIRED', 'Authentication required.', 401));
       return;
     }

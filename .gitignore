@@ -3,24 +3,17 @@ node_modules/
 dist/
 build/
 
-# Private business/funding material (budget figures, investor pitch content) — not
-# meant for a public repo.
-
 circuits/build/*
 circuits/ptau/
 *.zkey
 contracts/artifacts/
 contracts/cache/
 
-# Without this, the deployed Docker image would have no ZKP proving capability, because
-# circuits/build/ was entirely gitignored, so a fresh clone/ZIP (the actual deployment
-# path, no separate build step regenerates these) never had the compiled artifacts. Only
-# the exact 3 files per circuit that lib/zkp/prover.js and verifier.js load at runtime are
-# un-ignored below -- not the *_js/ witness-calculator dirs, .r1cs/.sym compiler
-# intermediates, the duplicate top-level *_final.zkey copies, or poseidon_test artifacts
-# (none of those are read at runtime). These are confirmed to be the original
-# trusted-setup output (SHA-256 hashes cross-checked against
-# zkp_circuits.verification_key_hash already stored in the database), not regenerated.
+# Without this, the deployed Docker image has no ZKP proving capability, since there is no
+# separate build step to regenerate these from a fresh clone. Only the exact 3 files per
+# circuit that lib/zkp/prover.js and verifier.js read at runtime are un-ignored below, not
+# the witness-calculator dirs or compiler intermediates. These are the original trusted-setup
+# output, with SHA-256 hashes cross-checked against the database; they are never regenerated.
 !circuits/
 !circuits/build/
 !circuits/build/cgpa_at_least/

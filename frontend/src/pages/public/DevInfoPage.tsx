@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { SiteHeader } from "../../components/SiteHeader";
@@ -17,8 +24,8 @@ const MODULES: { id: ModuleId; label: string }[] = [
   { id: "roles", label: "Role Workflows" },
 ];
 
-// as an actual integration walkthrough rather than the internal
-// service-call sequence — this is the "how does a real ERP/SIS/ATS connect" story.
+// Models partner integration as an actual walkthrough rather than the internal
+// service-call sequence: this is the "how does a real ERP/SIS/ATS connect" story.
 const PARTNER_STEPS: FlowStep[] = [
   { label: "A partner application wants access", detail: "An institution's ERP or student information system, or a recruiter's ATS, wants to pull certificate data automatically instead of a person doing it by hand." },
   { label: "The platform admin creates an API client", detail: "BlockCred's admin issues a client ID and secret for that partner, and grants only the specific scopes it actually needs — nothing more." },
@@ -28,7 +35,7 @@ const PARTNER_STEPS: FlowStep[] = [
   { label: "Only the permitted data comes back", detail: "A partner scoped for a subset of fields gets exactly that subset — never the full academic record." },
 ];
 
-// to the exact stage order the spec defines.
+// Mirrors the exact stage order used for certificate issuance.
 const ISSUANCE_STEPS: FlowStep[] = [
   { label: "Register student", detail: "Institution creates a student account with a globally unique login ID." },
   { label: "Create academic record", detail: "Qualification, course, CGPA, semester, backlog count — the source data a certificate will snapshot." },
@@ -44,7 +51,7 @@ const ISSUANCE_STEPS: FlowStep[] = [
   { label: "Mark ISSUED, then self-verify", detail: "The certificate immediately runs through the same verification engine every external check uses — only after that passes does it become VALID." },
 ];
 
-// the exact, shared 13-step sequence every verification surface calls.
+// The exact, shared 13-step sequence every verification surface calls.
 const VERIFICATION_STEPS: FlowStep[] = [
   { label: "Validate ID format", detail: "The 10-character certificate ID must be structurally valid before anything else runs." },
   { label: "Resolve certificate", detail: "Look up the certificate record by ID." },
@@ -120,21 +127,21 @@ export default function DevInfoPage() {
   const [active, setActive] = useState<ModuleId>("issuance");
   // A plain (non-sticky) sentinel placed immediately before the sticky tab bar. Reading
   // getBoundingClientRect on the tab bar itself doesn't work for this: once it's stuck,
-  // a `position: sticky` element always reports its *stuck* viewport offset (73px) rather
+  // a position: sticky element always reports its stuck viewport offset (73px) rather
   // than its real document position, so the computed scroll target ended up almost equal
-  // to the current scroll position — a barely-perceptible nudge instead of a real jump.
+  // to the current scroll position, a barely-perceptible nudge instead of a real jump.
   // A normal block element right before it has no such quirk.
   const anchorRef = useRef<HTMLDivElement>(null);
 
   // Switching modules while scrolled deep into the previous one left the new module's
-  // content wherever the scroll position already was, sometimes past its own end — jump
-  // back to the top of that module's section, just below the sticky bars, whenever a tab
-  // is actually clicked. This used to live in a useEffect keyed on `active`, guarded by
-  // a "skip the first run" ref — but React StrictMode deliberately double-invokes effects
-  // in development, and that guard only protects the *first* of the two invocations: the
-  // second one saw the guard already spent and fired the scroll on every mount, not just
-  // real tab switches (exactly the "lands scrolled past the hero" bug). A plain click
-  // handler isn't subject to StrictMode's replay, so it can't have this problem.
+  // content wherever the scroll position already was, sometimes past its own end, so
+  // this jumps back to the top of that module's section, just below the sticky bars,
+  // whenever a tab is actually clicked. This used to live in a useEffect keyed on
+  // active, guarded by a "skip the first run" ref, but React StrictMode deliberately
+  // double-invokes effects in development, and that guard only protects the first of
+  // the two invocations: the second one saw the guard already spent and fired the
+  // scroll on every mount, not just real tab switches. A plain click handler isn't
+  // subject to StrictMode's replay, so it can't have this problem.
   function selectModule(id: ModuleId) {
     setActive(id);
     if (!anchorRef.current) return;

@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { PortalLayout } from "../../layouts/PortalLayout";
@@ -42,8 +49,8 @@ export default function JobDetailPage() {
     if (!id) return;
     recruiterApi.job(id).then(setJob).catch((err) => setError(isApiError(err) ? err.message : "Couldn't load this job."));
     recruiterApi.eligibility(id).then((r) => setEligible(r.items)).catch(() => {});
-    // credentialRequests() returns every request across all of this recruiter's jobs —
-    // scope it to just this job so one job's page doesn't show another job's requests.
+    // credentialRequests() returns every request across all of this recruiter's jobs.
+    // Scope it to just this job so one job's page doesn't show another job's requests.
     recruiterApi.credentialRequests().then((all) => setRequests(all.filter((r) => r.job_id === id))).catch(() => {});
   }
 

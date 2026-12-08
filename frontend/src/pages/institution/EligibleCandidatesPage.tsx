@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useEffect, useState } from "react";
 import { PortalLayout } from "../../layouts/PortalLayout";
 import { useAuth } from "../../contexts/AuthContext";
@@ -5,11 +12,8 @@ import { isApiError } from "../../contexts/AuthContext";
 import { recruiterApi, type Job, type EligibleCandidate } from "../../api/recruiter";
 import { getInstitutionNav } from "./nav";
 
-// "Placement Officers can see recruiter jobs and the eligible
-// candidates belonging to their own institution only." Backed by the same
-// GET /recruiter/jobs and GET /recruiter/jobs/:id/eligibility endpoints recruiters use —
-// the backend scopes both to a Placement Officer's own institution automatically based on
-// their role, so this page never sends an institution filter itself.
+// Scoped to the Placement Officer's own institution automatically by the backend, using
+// the same job/eligibility endpoints recruiters use, so this page sends no institution filter.
 export default function EligibleCandidatesPage() {
   const { user } = useAuth();
   const [jobs, setJobs] = useState<Job[]>([]);

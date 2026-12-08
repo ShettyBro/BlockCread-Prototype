@@ -1,7 +1,13 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useState } from "react";
 
-// A single real, working contact address shown with a copy button — used anywhere the
-// app previously pointed at a placeholder @blockcred.com address.
+// A single real, working contact address shown with a copy button.
 export function CopyableEmail({ email = "contact@sudeepbro.works" }: { email?: string }) {
   const [copied, setCopied] = useState(false);
 

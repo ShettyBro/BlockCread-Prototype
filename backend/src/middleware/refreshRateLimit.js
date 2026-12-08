@@ -1,14 +1,15 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const AppError = require('../utils/AppError');
 
-// only specifies a rate limit for /auth/login ("10 failures/15 minutes per IP
-// + login identifier"). POST /auth/refresh has no specified limit, but is
-// unauthenticated and hits the database on every call — leaving it fully uncovered while
-// login and the verification routes are both limited is an inconsistent hardening gap,
-// found during the security-hardening pass. A generous per-IP window (well above any
-// legitimate refresh-rotation pattern, which happens at most once per access-token expiry)
-// closes it without touching the design-specified login limit or refresh-token semantics
-// themselves. Same in-memory sliding-window approach as loginRateLimit.js (single-
-// container prototype, no Redis).
+// POST /auth/refresh is unauthenticated and hits the database on every call, so it
+// gets its own rate limit too (generous, well above any real refresh pattern). Same
+// in-memory sliding-window approach as loginRateLimit.js (single-container, no Redis).
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_REQUESTS = 30;
 

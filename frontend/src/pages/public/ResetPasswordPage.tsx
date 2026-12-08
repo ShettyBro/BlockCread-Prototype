@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useState } from "react";
 import { authApi } from "../../api/auth";
 import { useAuth } from "../../contexts/AuthContext";
@@ -5,7 +12,7 @@ import { isApiError } from "../../contexts/AuthContext";
 import { AmbientGlow } from "../../components/AmbientGlow";
 import { Button } from "../../components/Button";
 
-// first-login rule: block normal portal navigation until this succeeds.
+// First-login rule: block normal portal navigation until this succeeds.
 // RequireAuth redirects here whenever forcePasswordReset is true, for every role.
 export default function ResetPasswordPage() {
   const { clearForcePasswordReset, logout } = useAuth();
@@ -30,7 +37,7 @@ export default function ResetPasswordPage() {
     setSubmitting(true);
     try {
       await authApi.changePassword(currentPassword, newPassword);
-      // Password change revokes every session server-side — the cleanest,
+      // Password change revokes every session server-side: the cleanest,
       // most honest UX is to send the user back through a fresh login, not pretend the
       // in-memory session is still valid.
       await logout();

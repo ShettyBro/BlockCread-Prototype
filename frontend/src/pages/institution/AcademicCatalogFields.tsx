@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useEffect, useState } from "react";
 import { Button } from "../../components/Button";
 import { catalogApi, type CatalogItem } from "../../api/catalog";
@@ -11,12 +18,9 @@ export type AcademicCatalogValue = {
   courseDurationYears: string;
 };
 
-// Qualification / Course / Specialization pickers, each with a "type your own" escape
-// hatch that creates a real catalog row on the fly (qualification_id/course_id are NOT
-// NULL foreign keys, so a free-text value has to become a real row before it can be
-// saved). Shared between the student-creation form and the student detail page's academic
-// record editor so this fairly involved three-level, cascading, create-on-the-fly picker
-// only exists in one place.
+// Qualification/Course/Specialization pickers, each with a "type your own" option that
+// creates a real catalog row on the fly, since qualificationId/courseId are NOT NULL
+// foreign keys. Shared by the student-creation form and the student detail page's editor.
 export function AcademicCatalogFields({
   value,
   onChange,

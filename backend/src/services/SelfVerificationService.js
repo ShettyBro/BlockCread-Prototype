@@ -1,7 +1,14 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const VerificationService = require('./VerificationService');
 
-// called by the issuance job processor after artifact upload.
+// Called by the issuance job processor after artifact upload.
 // Transient failure (network/storage) -> increment self_verification_attempts, retry up
 // to 3; integrity failure (hash/signature/artifact mismatch) -> certificate_versions.
 // status = 'FAILED' immediately, no retry, never reaches VALID.
@@ -10,7 +17,7 @@ const INTEGRITY_FAILURE_STATUSES = new Set(['TAMPERED']);
 const MAX_SELF_VERIFICATION_ATTEMPTS = 3;
 
 // Thrown to jobProcessor so it's classified as a non-retryable integrity failure
-// (jobProcessor checks `err.integrityFailure === true`).
+// (jobProcessor checks err.integrityFailure === true).
 class SelfVerificationIntegrityError extends Error {
   constructor(message) {
     super(message);

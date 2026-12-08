@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const { hashPassword } = require('../lib/password');
 const { slugify, generateTempPassword, generateShortCode } = require('../lib/idGen');
@@ -38,7 +45,7 @@ async function createRecruiter({ organizationName, hrName, hrPhone, officialWebs
 
       const hrUser = await tx.users.create({
         data: {
-          // Short org code (see generateShortCode) rather than the full org-name slug —
+          // Short org code (see generateShortCode) rather than the full org-name slug:
           // same reasoning as institution staff logins.
           login_id: `hr.${generateShortCode(slug)}@blockcred.in`,
           display_name: hrName,

@@ -1,13 +1,19 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 pragma circom 2.0.0;
 
-// domain constants. Combines all four
-// single-claim predicates (qualification match, CGPA/backlogs/graduation-year
-// thresholds) into one proof, each claim independently committed with its own salt.
+// Combines four single-claim predicates (qualification match, CGPA, backlogs,
+// graduation-year thresholds) into one proof, each independently committed with its own salt.
 include "../node_modules/circomlib/circuits/poseidon.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
 
 template AcademicEligibility() {
-    // Public inputs (exact order )
+    // Public inputs
     signal input qualification_commitment;
     signal input expected_qualification_id_field;
     signal input cgpa_commitment;

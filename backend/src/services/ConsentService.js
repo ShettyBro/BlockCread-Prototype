@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const crypto = require('crypto');
 const prisma = require('../lib/prisma');
 const { recordAudit } = require('../lib/audit');
@@ -12,7 +19,7 @@ const MAX_SKILLS_LENGTH = 3000;
 
 // A claim the student chooses to "prove only" (keep the exact value private, but let the
 // recruiter confirm the job's own requirement is met) maps onto one of the 4 threshold/
-// match ZKP circuits — the same ones the recruiter's own manual "Request a proof" form
+// match ZKP circuits, the same ones the recruiter's own manual "Request a proof" form
 // already uses (JobDetailPage.tsx), just derived automatically from the job's posted
 // requirement instead of typed in by the recruiter after the fact.
 const PROVABLE_CLAIM_TO_REQUIREMENT_TYPE = {
@@ -28,19 +35,15 @@ const REQUIREMENT_TYPE_TO_CIRCUIT = {
   QUALIFICATION: 'qualification_match',
 };
 
-// the recruiter-driven consent workflow. `requested_proofs`/
-// `approved_proofs` (credential_requests columns) have no enumerated value list anywhere
-// in the design beyond its own output taxonomy ("A request may result in: VC / VP / ZKP /
-// VC+VP /..."), so this treats them as a subset of that exact taxonomy — ["VC","VP","ZKP"].
+// The recruiter-driven consent workflow. requested_proofs/approved_proofs
+// (credential_requests columns) can be any subset of ["VC","VP","ZKP"].
 const SUPPORTED_PROOF_TYPES = ['VC', 'VP', 'ZKP'];
 const RETENTION_MS = 48 * 60 * 60 * 1000; // trg_validate_credential_request_retention: exactly 48h
 const DELIVERED_INFO_RETENTION_MS = 72 * 60 * 60 * 1000; // exactly 72h
 
 function getPayloadEncryptionKey() {
-  // Reuses INSTITUTION_KEY_ENCRYPTION_KEY (already the frozen env var for "runtime secret
-  // reference" material) rather than adding a new one — same reasoning
-  // reference" material) rather than adding a new one — the same reasoning applies to
-  // the platform VP key.
+  // Reuses INSTITUTION_KEY_ENCRYPTION_KEY rather than adding a new one: the same
+  // reasoning applies to the platform VP key.
   return crypto.createHash('sha256').update(process.env.INSTITUTION_KEY_ENCRYPTION_KEY).digest();
 }
 
@@ -92,12 +95,10 @@ async function createCredentialRequest(recruiterUserId, { jobId, studentId, requ
     throw new AppError('VALIDATION_ERROR', `requestedProofs may only contain: ${SUPPORTED_PROOF_TYPES.join(', ')}.`, 400);
   }
 
-  // "Active eligibility and new credential requests are allowed only
-  // while: status = PUBLISHED AND expires_at > NOW" — this was previously never checked
-  // here at all when a jobId was supplied (found while correcting this file's error
-  // codes, which is what JOB_NOT_FOUND/JOB_EXPIRED are for).
-  // A jobId is optional on this endpoint (a recruiter can request credentials outside any
-  // job posting), so the check only applies when one is actually given.
+  // Active eligibility and new credential requests are allowed only while
+  // status = PUBLISHED AND expires_at > NOW. A jobId is optional on this endpoint (a
+  // recruiter can request credentials outside any job posting), so the check only
+  // applies when one is actually given.
   if (jobId) {
     const job = await prisma.jobs.findUnique({ where: { id: jobId } });
     if (!job) {
@@ -146,7 +147,7 @@ async function listRecruiterCredentialRequests(recruiterUserId) {
 }
 
 // Returns every request regardless of status (Pending/Approved/Rejected/Expired all show
-// in the student's history — previously only PENDING_STUDENT rows were ever returned,
+// in the student's history: previously only PENDING_STUDENT rows were ever returned,
 // which meant a student had no way to see what they'd already responded to), enriched
 // with the requester's organization name and the related job's title so the frontend
 // never has to display a bare recruiter_user_id/job_id UUID.
@@ -167,7 +168,7 @@ async function listStudentCredentialRequests(studentId) {
   const jobById = new Map(jobs.map((j) => [j.id, j]));
 
   // Requests past their 48h response window read as EXPIRED to the student even if a
-  // background sweep hasn't flipped the stored status row yet — the deadline itself is
+  // background sweep hasn't flipped the stored status row yet: the deadline itself is
   // always authoritative (matches approveCredentialRequest's own expiry check).
   const now = new Date();
   return requests.map((r) => ({
@@ -203,7 +204,7 @@ async function getOwnedByRecruiter(recruiterUserId, requestId) {
 }
 
 // For each "prove only" claim, finds the job's own posted requirement of the matching
-// type and derives a real ZKP statement from it — the exact same statement shapes the
+// type and derives a real ZKP statement from it: the exact same statement shapes the
 // recruiter's manual "Request a proof" form already builds (JobDetailPage.tsx), just
 // read off the job instead of typed in after the fact. A claim with no matching
 // requirement on this job (e.g. the recruiter asked to keep CGPA private on a job that
@@ -231,7 +232,7 @@ async function generateProveOnlyProofs(certificateVersionId, jobId, claims, requ
     } else if (circuitIdentifier === 'semester_at_least') {
       statement = { minimumSemester: Number(requirement.value?.value) };
     } else if (circuitIdentifier === 'qualification_match') {
-      // "Match" proves the credential's committed domain equals a specific catalog ID —
+      // "Match" proves the credential's committed domain equals a specific catalog ID:
       // that's the student's own actual domain, not one of the (possibly several) IDs the
       // job's requirement allows via IN semantics.
       const version = await prisma.certificate_versions.findUnique({ where: { id: certificateVersionId } });
@@ -249,7 +250,7 @@ async function generateProveOnlyProofs(certificateVersionId, jobId, claims, requ
       results.push({ claim, circuitIdentifier, satisfied: true, ...proof });
     } catch (err) {
       // The statement genuinely not holding (e.g. a stale requirement vs. the student's
-      // current record) is a real, honest result — recorded as such, not thrown, so one
+      // current record) is a real, honest result: recorded as such, not thrown, so one
       // failed proof doesn't block the rest of the approval.
       results.push({ claim, circuitIdentifier, satisfied: false, error: err.message || String(err) });
     }
@@ -257,16 +258,16 @@ async function generateProveOnlyProofs(certificateVersionId, jobId, claims, requ
   return results;
 }
 
-// student may reduce the approved claim/proof set below what was requested,
+// The student may reduce the approved claim/proof set below what was requested,
 // never widen it. The delivered payload is encrypted before storage in private R2;
 // PostgreSQL stores only the reference/hash/encryption-version/delivery metadata.
 //
-// proveOnlyClaims (additive): for a provable claim (CGPA,
-// backlogs, semester, domain) the student can choose to keep the exact value out of
-// approvedClaims entirely and instead have this same approval action generate a real ZKP
-// proof against the job's own posted requirement — "prove I meet it" instead of "share the
-// number." Disjoint from approvedClaims by construction (a claim is either disclosed or
-// proved, never both) and only meaningful for a claim actually in requested_claims.
+// proveOnlyClaims (additive): for a provable claim (CGPA, backlogs, semester, domain)
+// the student can choose to keep the exact value out of approvedClaims entirely and
+// instead have this same approval action generate a real ZKP proof against the job's
+// own posted requirement: proving the requirement is met instead of sharing the number.
+// Disjoint from approvedClaims by construction (a claim is either disclosed or proved,
+// never both) and only meaningful for a claim actually in requested_claims.
 async function approveCredentialRequest(studentId, requestId, { approvedClaims, approvedProofs, proveOnlyClaims, skillsText }, req) {
   const request = await getOwnedByStudent(studentId, requestId);
   if (request.status !== 'PENDING_STUDENT') {
@@ -330,14 +331,14 @@ async function approveCredentialRequest(studentId, requestId, { approvedClaims, 
 
   // Pre-generated so it can be handed to ZKPService below (which requires a real
   // consentRecordId up front) before the consent_records row itself is actually created
-  // further down in the transaction — same client-generated-id pattern used elsewhere in
+  // further down in the transaction: same client-generated-id pattern used elsewhere in
   // this codebase (e.g. AcademicRecordService) to avoid a create-then-reference ordering
   // problem.
   const consentRecordId = crypto.randomUUID();
 
   const disclosedValues = {};
   for (const claim of finalApprovedClaims) {
-    // SKILLS has no academic-snapshot backing (it's not a certificate field at all) —
+    // SKILLS has no academic-snapshot backing (it's not a certificate field at all):
     // it's whatever the student typed into this specific approval, not looked up.
     const value = claim === 'SKILLS' ? skillsText.trim() : claimValue(claim, snapshot, institution);
     if (value !== undefined && value !== null) disclosedValues[claim] = value;
@@ -437,11 +438,10 @@ async function approveCredentialRequest(studentId, requestId, { approvedClaims, 
     return { request: updatedRequest, consent };
   });
 
-  // Additive — the student had no way to learn whether
-  // their own "prove only" claim(s) actually succeeded; that result previously lived only
-  // inside the encrypted payload the recruiter later decrypts via getReceivedInformation.
-  // Only claim + satisfied are surfaced here — never the raw proof/public-signals object
-  // (`...proof` inside generateProveOnlyProofs' results) and never the raw `error` string,
+  // Additive: the student had no way to learn whether their own "prove only" claim(s)
+  // actually succeeded; that result previously lived only inside the encrypted payload
+  // the recruiter later decrypts via getReceivedInformation. Only claim + satisfied are
+  // surfaced here: never the raw proof/public-signals object or the raw error string,
   // which could otherwise leak internal ZKP-service error text to the student.
   if (outputs.zkp) {
     result.zkpResults = outputs.zkp.map((z) => ({ claim: z.claim, satisfied: z.satisfied }));
@@ -495,9 +495,9 @@ async function getReceivedInformation(recruiterUserId, requestId) {
   return JSON.parse(plaintext.toString('utf8'));
 }
 
-// POST /api/v1/recruiter/credential-requests/:id/verify — re-runs the same
-// shared verification engine used everywhere else, and records a
-// recruiter_verifications row (freshness window exactly 6h, DB CHECK-enforced).
+// POST /api/v1/recruiter/credential-requests/:id/verify: re-runs the same shared
+// verification engine used everywhere else, and records a recruiter_verifications
+// row (freshness window exactly 6h, DB CHECK-enforced).
 async function verifyCredentialRequestCertificate(recruiterUserId, requestId, req) {
   const request = await getOwnedByRecruiter(recruiterUserId, requestId);
 
@@ -507,9 +507,9 @@ async function verifyCredentialRequestCertificate(recruiterUserId, requestId, re
     const version = await prisma.certificate_versions.findUnique({ where: { id: certificateVersionId } });
     certificate = await prisma.certificates.findUnique({ where: { id: version.certificate_id } });
   } else {
-    // Found live: an unqualified findFirst could non-deterministically pick a DRAFT
-    // certificate with no version at all (e.g. a template-preview leftover) over the
-    // student's real issued one, leaving certificateVersionId null and crashing the
+    // An unqualified findFirst could non-deterministically pick a DRAFT certificate
+    // with no version at all (e.g. a template-preview leftover) over the student's real
+    // issued one, leaving certificateVersionId null and crashing the
     // recruiter_verifications insert below (that relation isn't nullable). Only
     // considering certificates that actually have a version fixes both the crash and
     // the non-determinism.
@@ -540,9 +540,9 @@ async function verifyCredentialRequestCertificate(recruiterUserId, requestId, re
   return verification;
 }
 
-// POST /api/v1/recruiter/credential-requests/:id/proof — queues a ZKP
-// proof request; actual PLONK proof generation runs in the background ("queues job; result in
-// M9"), matching the identical treatment already specified for POST /api/v1/partner/zkp.
+// POST /api/v1/recruiter/credential-requests/:id/proof: queues a ZKP proof request;
+// actual PLONK proof generation runs in the background, matching the identical
+// treatment already specified for POST /api/v1/partner/zkp.
 async function requestProof(recruiterUserId, requestId, { circuitIdentifier, statement }) {
   const request = await getOwnedByRecruiter(recruiterUserId, requestId);
   if (!request.approved_proofs.includes('ZKP')) {

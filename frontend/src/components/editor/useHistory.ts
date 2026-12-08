@@ -1,6 +1,13 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useCallback, useRef, useState } from "react";
 
-// A committed-snapshot history stack — callers push a new entry only when an interaction
+// A committed-snapshot history stack: callers push a new entry only when an interaction
 // finishes (drag end, resize end, a field added/removed, an inspector value changed),
 // never per-pixel during a drag. That keeps undo/redo meaningful ("undo that move") rather
 // than replaying hundreds of intermediate frames.

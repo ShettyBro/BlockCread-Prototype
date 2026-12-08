@@ -1,16 +1,19 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: UNLICENSED
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ */
 pragma solidity ^0.8.24;
 
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 
-/// Stores hashes/context only — no student academic data, PDF, WebP, R2 URL, or full
+/// Stores hashes/context only: no student academic data, PDF, WebP, R2 URL, or full
 /// IPFS content is ever written on-chain. Records are never mutated or deleted; there
 /// is no un-revoke operation.
 ///
-/// getCertificate/getMerkleBatch return types are not specified (the
-/// document itself uses `returns (...)`) — the structs below are the minimum-necessary
-/// design filling that gap.
+/// Return types for getCertificate/getMerkleBatch are defined by the structs below.
 contract BlockCredRegistry is AccessControl, Pausable {
     bytes32 public constant BLOCKCRED_WRITER_ROLE = keccak256("BLOCKCRED_WRITER_ROLE");
     bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
@@ -58,7 +61,7 @@ contract BlockCredRegistry is AccessControl, Pausable {
         _grantRole(PAUSER_ROLE, admin);
     }
 
-    /// Reverts if this certificateIdHash was already anchored — anchors are
+    /// Reverts if this certificateIdHash was already anchored. Anchors are
     /// immutable and never overwritten.
     function anchorCertificate(
         bytes32 certificateIdHash,
@@ -84,8 +87,8 @@ contract BlockCredRegistry is AccessControl, Pausable {
         emit CertificateAnchored(certificateIdHash, credentialHash, institutionIdHash, issuerKeyIdHash, artifactHash, issuedAt);
     }
 
-    /// "There is no un-revoke operation" — reverts if already revoked or
-    /// never anchored.
+    /// Reverts if already revoked or never anchored. There is no un-revoke
+    /// operation.
     function revokeCertificate(bytes32 certificateIdHash, uint64 revokedAt)
         external
         onlyRole(BLOCKCRED_WRITER_ROLE)
@@ -120,13 +123,13 @@ contract BlockCredRegistry is AccessControl, Pausable {
         emit MerkleRootAnchored(batchIdHash, merkleRoot, certificateCount, anchoredAt);
     }
 
-    /// `exists = false` for an unanchored certificateIdHash (the caller —
-    /// VerificationService step 9 — treats this as BLOCKCHAIN_UNCONFIRMED).
+    /// exists = false for an unanchored certificateIdHash (callers treat this
+    /// as BLOCKCHAIN_UNCONFIRMED).
     function getCertificate(bytes32 certificateIdHash) external view returns (CertificateRecord memory) {
         return _certificates[certificateIdHash];
     }
 
-    /// `exists = false` for an unanchored batchIdHash.
+    /// exists = false for an unanchored batchIdHash.
     function getMerkleBatch(bytes32 batchIdHash) external view returns (MerkleBatchRecord memory) {
         return _merkleBatches[batchIdHash];
     }

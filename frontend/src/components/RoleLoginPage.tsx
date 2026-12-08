@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AmbientGlow } from "./AmbientGlow";
@@ -15,7 +22,7 @@ type Props = {
   idLabel?: string;
 };
 
-// Every role's own login portal — used so a login that succeeds but on the wrong portal
+// Every role's own login portal: used so a login that succeeds but on the wrong portal
 // (e.g. a student's credentials entered on the institution login page) can point the
 // visitor at the correct one instead of silently continuing into a panel that isn't
 // theirs.
@@ -39,9 +46,9 @@ export function RoleLoginPage({ roleLabel, tagline, panelPath, expectedRoles, id
   const [forgotMessage, setForgotMessage] = useState<string | null>(null);
 
   async function handleForgotPassword() {
-    // The real backend endpoint doesn't take an email/loginId at all in this prototype —
+    // The real backend endpoint doesn't take an email/loginId at all in this prototype:
     // it always returns the same static "contact your admin" guidance (see
-    // backend/src/services/AuthService.js forgotPassword) — so this is a one-click
+    // backend/src/services/AuthService.js forgotPassword), so this is a one-click
     // reveal, not a form, matching what the API actually does rather than implying a
     // reset email gets sent.
     const { message } = await authApi.forgotPassword();
@@ -64,7 +71,7 @@ export function RoleLoginPage({ roleLabel, tagline, panelPath, expectedRoles, id
         );
         return;
       }
-      // Backend resolves the real role server-side — the check above just
+      // Backend resolves the real role server-side; the check above just
       // confirms it matches the portal the visitor is actually on.
       navigate(panelPath);
     } catch (err) {

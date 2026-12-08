@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -40,11 +47,8 @@ function corsOptions() {
         callback(null, true);
         return;
       }
-      // A plain Error here reached errorHandler.js as an unrecognized error type,
-      // returning a misleading 500 (and triggering its server-error console.error log)
-      // for what is actually a correctly-enforced, expected rejection — found in a
-      // black-box test. Same CORS decision either way (still blocked, still no
-      // Access-Control-Allow-Origin header), just the right status code and no log noise.
+      // AppError here (not a plain Error) so this expected rejection gets the right
+      // status code instead of falling through to a misleading 500 in errorHandler.js.
       callback(new AppError('FORBIDDEN', 'This origin is not allowed to access this API.', 403));
     },
     credentials: true,
@@ -54,13 +58,9 @@ function corsOptions() {
 function createApp() {
   const app = express();
 
-  // Cloud hosts (Azure Container Apps, DigitalOcean, etc.) sit behind exactly one reverse
-  // proxy hop; trust its X-Forwarded-For so req.ip and rate limiting see the real client
-  // IP. `true` (trust every hop, including a client-supplied header on a direct request)
-  // would let a caller spoof X-Forwarded-For to bypass IP-keyed rate limiting
-  // (loginRateLimit.js/verificationRateLimit.js) — `1` trusts only the
-  // immediate proxy's own rewrite of the header. Same real-client-IP result behind the
-  // actual deployment's single reverse proxy, just closes the spoofing gap.
+  // Trusts exactly one reverse-proxy hop's X-Forwarded-For so req.ip and rate limiting
+  // (loginRateLimit.js/verificationRateLimit.js) see the real client IP. Trusting every
+  // hop would let a caller spoof the header directly to bypass IP-keyed rate limiting.
   app.set('trust proxy', 1);
 
   app.use(requestId);
@@ -71,12 +71,9 @@ function createApp() {
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cors(corsOptions()));
   app.use(express.json({ limit: '1mb' })); // request body size limit
-  // express.json throws raw body-parser errors (SyntaxError for unparseable JSON,
-  // an `entity.too.large` error for exceeding the 1MB limit) which otherwise reached
-  // errorHandler.js as unrecognized error types and returned misleading 500s — found in
-  // black-box tests (malformed/oversized request bodies are client errors, not server
-  // ones). Same limits either way (still exactly 1MB, still rejects invalid JSON), just
-  // the correct HTTP status codes.
+  // express.json's raw body-parser errors (bad JSON, body over the 1MB limit) are client
+  // errors, not server errors, so map them to AppError here instead of letting them fall
+  // through to errorHandler.js as unrecognized types and return a misleading 500.
   app.use((err, req, res, next) => {
     if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
       next(new AppError('VALIDATION_ERROR', 'Request body is not valid JSON.', 400));

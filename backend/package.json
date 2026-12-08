@@ -2,7 +2,7 @@
   "name": "blockcred-backend",
   "version": "0.1.0",
   "private": true,
-  "description": "BlockCred backend — Express API + internal async job processor (single process)",
+  "description": "BlockCred backend: Express API and internal async job processor (single process)",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js"

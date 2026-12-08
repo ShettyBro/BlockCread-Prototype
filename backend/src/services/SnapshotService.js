@@ -1,8 +1,15 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 
-// builds the immutable snapshot from the student's current Academic Bank state
-// at issuance time. Later academic changes never retroactively alter an issued
-// certificate — only a revoke+reissue (M6/M7/ImpactAnalysisService) can.
+// Builds the immutable snapshot from the student's current academic record state at
+// issuance time. Later academic changes never retroactively alter an issued
+// certificate: only a revoke+reissue (see ImpactAnalysisService) can.
 async function buildSnapshot(certificateVersionId, student, institution, academicRecord, academicRecordVersion, tx = prisma) {
   const [qualification, course, specialization] = await Promise.all([
     tx.qualification_catalog.findUnique({ where: { id: academicRecordVersion.qualification_id } }),

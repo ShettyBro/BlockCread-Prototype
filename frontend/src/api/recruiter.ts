@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { apiRequest } from "./client";
 
 export type RequirementType = "QUALIFICATION" | "COURSE" | "SPECIALIZATION" | "MIN_CGPA" | "MAX_BACKLOGS" | "GRADUATION_YEAR" | "SEMESTER";
@@ -24,15 +31,15 @@ export type EligibleCandidate = {
   studentName: string;
   institutionId: string;
   institutionName: string;
-  // Only populated for the Placement Officer's own-institution view — never for a
+  // Only populated for the Placement Officer's own-institution view: never for a
   // recruiter (see EligibilityService.listEligibleCandidates on the backend).
   currentSemester?: number | null;
   courseName?: string;
 };
 
-// The 5 real, active circuits (checked live against zkp_circuits) and the exact
-// statement shape ZKPService.buildCircuitInput expects for each — never invented, taken
-// directly from backend/src/services/ZKPService.js.
+// The 5 real, active circuits and the exact statement shape
+// ZKPService.buildCircuitInput expects for each, taken directly from
+// backend/src/services/ZKPService.js.
 export type CircuitIdentifier =
   | "cgpa_at_least"
   | "qualification_match"

@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const { buildCanonicalCredential, canonicalBytes } = require('../lib/crypto/jcs');
 const { credentialHash: computeCredentialHash, artifactHash, certIdHashBytes } = require('../lib/crypto/hash');
@@ -9,26 +16,26 @@ const r2 = require('../lib/storage/r2');
 const registry = require('../lib/blockchain/registry');
 const crypto = require('crypto');
 
-// the single shared verification engine used by every surface (public
-// page, browser extension, student portal, recruiter, partner API, self-verification).
-// Runs all 13 steps and returns one of the 9 result taxonomy values. Never throws for
-// expected verification outcomes (NOT_FOUND, TAMPERED, etc.) — only for genuine
-// unexpected errors, which callers should map to INTERNAL_ERROR.
+// The single shared verification engine used by every surface (public page, browser
+// extension, student portal, recruiter, partner API, self-verification). Runs all 13
+// steps and returns one of the 9 result taxonomy values. Never throws for expected
+// verification outcomes (NOT_FOUND, TAMPERED, etc.); only for genuine unexpected
+// errors, which callers should map to INTERNAL_ERROR.
 
-// `authentic` reflects "no evidence of tampering/forgery" — it is
-// independent of current validity/availability. A REVOKED certificate is still
-// authentic:true (it was genuinely, validly issued, then later revoked). NOT_FOUND,
-// MALFORMED_ID, and TAMPERED are the only statuses where authentic is false — every
-// other status is only reachable after credential_hash/signature checks (steps 6-7)
-// already passed without detecting tampering.
+// authentic reflects "no evidence of tampering/forgery": it is independent of current
+// validity/availability. A REVOKED certificate is still authentic:true (it was
+// genuinely, validly issued, then later revoked). NOT_FOUND, MALFORMED_ID, and
+// TAMPERED are the only statuses where authentic is false; every other status is only
+// reachable after credential_hash/signature checks (steps 6-7) already passed without
+// detecting tampering.
 const NOT_AUTHENTIC_STATUSES = new Set(['NOT_FOUND', 'MALFORMED_ID', 'TAMPERED', 'INTERNAL_ERROR']);
 
 function result(status, extra = {}) {
   return { status, authentic: !NOT_AUTHENTIC_STATUSES.has(status), ...extra };
 }
 
-// `internal.selfVerification` is never set by any external caller (public route,
-// extension, partner API) — it exists only so SelfVerificationService can distinguish
+// internal.selfVerification is never set by any external caller (public route,
+// extension, partner API): it exists only so SelfVerificationService can distinguish
 // "all checks passed, still ISSUED, ready to promote to VALID" from a genuine
 // VERIFICATION_UNAVAILABLE. The frozen public taxonomy (9 values, no ISSUED) is
 // otherwise always exactly what's returned.
@@ -60,7 +67,7 @@ async function verifyCertificate(certificateId, verificationType, req, internal 
 
     // Step 11 (checked early so REVOKED short-circuits before spending crypto/network
     // work, but still returns authentic:true ): a REVOKED certificate is
-    // still cryptographically authentic — it was validly issued and later revoked.
+    // still cryptographically authentic: it was validly issued and later revoked.
     if (version.status === 'REVOKED') {
       const revocation = await prisma.certificate_revocations.findUnique({ where: { certificate_version_id: version.id } });
       finalResult = result('REVOKED', { certificateId, revokedAt: revocation?.revoked_at ?? null, reasonCode: revocation?.reason_code ?? null });
@@ -71,7 +78,7 @@ async function verifyCertificate(certificateId, verificationType, req, internal 
     const snapshot = await prisma.certificate_snapshots.findUnique({ where: { certificate_version_id: version.id } });
     const institution = await prisma.institutions.findUnique({ where: { id: certificate.institution_id } });
     if (!snapshot || !version.credential_hash || !version.signature_bytes) {
-      // Not yet through the issuance pipeline (still DRAFT/GENERATING) — not a public
+      // Not yet through the issuance pipeline (still DRAFT/GENERATING): not a public
       // verification target yet.
       finalResult = result('NOT_FOUND');
       return finalResult;
@@ -118,7 +125,7 @@ async function verifyCertificate(certificateId, verificationType, req, internal 
       return finalResult;
     }
 
-    // Step 8: artifact hash recomputation against the canonical PDF (storage-dependent —
+    // Step 8: artifact hash recomputation against the canonical PDF (storage-dependent:
     // distinguishes STORAGE_UNAVAILABLE (fetch failed) from TAMPERED (hash mismatch)).
     const pdfArtifact = await prisma.certificate_artifacts.findFirst({
       where: { certificate_version_id: version.id, artifact_type: 'PDF' },
@@ -160,7 +167,7 @@ async function verifyCertificate(certificateId, verificationType, req, internal 
     }
 
     // Step 10: Merkle proof verification, only if this certificate was part of a bulk
-    // batch (merkle_proofs row exists) — single-certificate issuance has none (M7+).
+    // batch (merkle_proofs row exists); single-certificate issuance has none.
     const merkleProof = await prisma.merkle_proofs.findFirst({ where: { certificate_version_id: version.id } }).catch(() => null);
     if (merkleProof) {
       const batch = await prisma.merkle_batches.findUnique({ where: { id: merkleProof.batch_id } });
@@ -181,7 +188,7 @@ async function verifyCertificate(certificateId, verificationType, req, internal 
       return finalResult;
     }
 
-    // Step 12: WebP signed URL only for VALID — never for ISSUED-not-yet-VALID.
+    // Step 12: WebP signed URL only for VALID: never for ISSUED-not-yet-VALID.
     let webpUrl;
     if (version.status === 'VALID') {
       const webpArtifact = await prisma.certificate_artifacts.findFirst({
@@ -193,18 +200,18 @@ async function verifyCertificate(certificateId, verificationType, req, internal 
           webpUrl = await r2.presignedGetUrl(webpStorageObject.bucket, webpStorageObject.object_key, 900);
         } catch (err) {
           // WebP delivery failure does not invalidate the certificate (R2 is a
-          // delivery layer, never the source of truth) — omit the URL, not the result.
+          // delivery layer, never the source of truth): omit the URL, not the result.
           webpUrl = undefined;
         }
       }
     }
 
-    // Step 13a: technical proof details, VALID only — surfaces the underlying signature/
+    // Step 13a: technical proof details, VALID only: surfaces the underlying signature/
     // credential hash/blockchain transaction/Merkle proof/cryptographic profile (not an
     // invented field set). None of this is private: it's the same on-chain/public-proof
     // data steps 6-10 above already computed and checked, simply not previously returned
-    // to any caller. `registry.getCertificate` (step 9) only reads current on-chain
-    // state, not the historical anchor transaction's hash/block — those live in the
+    // to any caller. registry.getCertificate (step 9) only reads current on-chain
+    // state, not the historical anchor transaction's hash/block; those live in the
     // already-populated blockchain_transactions row from anchor time, one extra local
     // DB read, no extra network call.
     let technicalDetails;

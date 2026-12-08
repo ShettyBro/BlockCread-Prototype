@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const express = require('express');
 
 const InstitutionService = require('../services/InstitutionService');
@@ -48,8 +55,8 @@ router.post(
   },
 );
 
-// Additive — createInstitutionUser above existed with no
-// way to see what had already been created. Same role/tenant rules as creation.
+// Additive: createInstitutionUser above existed with no way to see what had
+// already been created. Same role/tenant rules as creation.
 router.get(
   '/institutions/:id/users',
   requireRole('SUPER_ADMIN', 'INSTITUTION_ADMIN'),
@@ -134,8 +141,7 @@ router.post('/api-clients/:id/rotate-secret', requireRole('SUPER_ADMIN'), async 
   }
 });
 
-// Additive — see APIClientService.listApiClients /
-// updateApiClient / deleteApiClient.
+// Additive: see APIClientService.listApiClients / updateApiClient / deleteApiClient.
 router.get('/api-clients', requireRole('SUPER_ADMIN'), async (req, res, next) => {
   try {
     sendSuccess(res, { items: await APIClientService.listApiClients() });
@@ -160,8 +166,8 @@ router.delete('/api-clients/:id', requireRole('SUPER_ADMIN'), async (req, res, n
   }
 });
 
-// Additive dashboard endpoints — browsing/managing what
-// already exists, and read-only platform health signals. SUPER_ADMIN only throughout.
+// Additive dashboard endpoints: browsing/managing what already exists, and
+// read-only platform health signals. SUPER_ADMIN only throughout.
 
 router.get('/institutions', requireRole('SUPER_ADMIN'), async (req, res, next) => {
   try {

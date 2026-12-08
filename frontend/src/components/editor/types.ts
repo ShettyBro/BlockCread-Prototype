@@ -1,8 +1,15 @@
-// Canonical, backend-resolvable data-bound fields. `key` matches exactly the fieldValues
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
+// Canonical, backend-resolvable data-bound fields. key matches exactly the fieldValues
 // keys ArtifactService.processCertificateArtifacts / PreviewService build at real
-// issuance/preview time — a field bound to anything outside this list would silently
-// render blank on the real certificate. `catalogKey` is the matching
-// credential_field_definitions.field_key — trg_validate_template_field_reference
+// issuance/preview time: a field bound to anything outside this list would silently
+// render blank on the real certificate. catalogKey is the matching
+// credential_field_definitions.field_key. trg_validate_template_field_reference
 // requires every DATA_BOUND field to reference a real row there, resolved at runtime via
 // GET /catalog/credential-fields rather than hardcoding UUIDs here.
 export const DATA_FIELDS: { label: string; key: string; catalogKey: string }[] = [

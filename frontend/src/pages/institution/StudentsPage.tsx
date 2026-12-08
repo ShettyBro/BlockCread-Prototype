@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { PortalLayout } from "../../layouts/PortalLayout";
@@ -14,8 +21,8 @@ import { SemesterTable, useSemesterDrafts } from "./SemesterFields";
 
 export default function StudentsPage() {
   const { user } = useAuth();
-  // POST /institution/students is ACADEMIC_MANAGER-only on the backend — hiding the
-  // button for other roles avoids a dead-end "Add student" that would just 403.
+  // POST /institution/students is ACADEMIC_MANAGER-only on the backend, so the button is
+  // hidden for other roles to avoid a dead-end "Add student" that would just 403.
   const canCreateStudents = user?.role === "ACADEMIC_MANAGER";
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -58,9 +65,8 @@ export default function StudentsPage() {
 
   useEffect(reload, []);
 
-  // One form, one save: creates the student, their academic record, and their
-  // semester-wise record together in a single submit — no second trip to the student
-  // detail page afterward just to fill in what course/semester they're on.
+  // One form, one save: creates the student, academic record, and semester-wise record
+  // together, so there's no second trip to the student detail page afterward.
   function openCreateConfirm(e: React.FormEvent) {
     e.preventDefault();
     setFormError(null);
@@ -137,7 +143,7 @@ export default function StudentsPage() {
     }
   }
 
-  // Suspend is reversible (ACTIVE <-> SUSPENDED) — a temporary hold, e.g. a fee dispute
+  // Suspend is reversible (ACTIVE <-> SUSPENDED): a temporary hold, e.g. a fee dispute
   // or a records check, with no certificate impact.
   async function handleToggleSuspend(student: StudentRow) {
     setActionError(null);
@@ -152,12 +158,9 @@ export default function StudentsPage() {
     }
   }
 
-  // Remove is permanent and one-directional, unlike Suspend — the student's row itself
-  // can't be hard-deleted once they have an academic record or any certificate (both
-  // reference students.id with ON DELETE RESTRICT, and certificates/their blockchain
-  // anchors must never become deletable), so "remove" here means: revoke every
-  // certificate this student holds (permanent, same as the existing revoke flow) and
-  // disable their login for good. There is deliberately no "re-enable" for this action.
+  // Remove is permanent, unlike Suspend: the student row can't be hard-deleted once it has
+  // an academic record or certificate, so remove instead revokes every certificate held
+  // and disables the login for good. There is deliberately no re-enable for this action.
   async function handleRemove(student: StudentRow) {
     setActionError(null);
     setBusyId(student.id);

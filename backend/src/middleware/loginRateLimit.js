@@ -1,10 +1,15 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const AppError = require('../utils/AppError');
 
-// "Login failures: 10 failures/15 minutes per IP + login identifier".
-// login_logs (SQL) has no column to store the raw attempted login identifier for
-// failed/unknown accounts, so a durable per-identifier query isn't possible there.
-// This in-memory sliding window (single-container prototype, no Redis per the locked
-// architecture) tracks it directly by the literal (ip, login_id) pair.
+// Login failures: 10 per 15 minutes per (IP, login identifier). login_logs has no
+// column for the raw attempted identifier on failed/unknown accounts, so this tracks
+// it in-memory instead (single-container, no Redis).
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILURES = 10;
 

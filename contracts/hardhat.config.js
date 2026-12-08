@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 require('@nomicfoundation/hardhat-toolbox');
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 
@@ -15,9 +22,8 @@ module.exports = {
       accounts: process.env.POLYGON_RELAYER_PRIVATE_KEY ? [process.env.POLYGON_RELAYER_PRIVATE_KEY] : [],
       chainId: Number(process.env.POLYGON_CHAIN_ID) || 80002,
     },
-    // Deploy-tool-only network vars (SEPOLIA_*), kept distinct from the runtime app's
-    // frozen POLYGON_* env-var list — this config file is a one-time developer deploy
-    // tool, not the running application, so it doesn't need to reuse those names.
+    // Deploy-only network vars (SEPOLIA_*), separate from the app's POLYGON_*
+    // vars since this config isn't part of the running app.
     sepolia: {
       url: process.env.SEPOLIA_RPC_URL || '',
       accounts: process.env.SEPOLIA_RELAYER_PRIVATE_KEY ? [process.env.SEPOLIA_RELAYER_PRIVATE_KEY] : [],

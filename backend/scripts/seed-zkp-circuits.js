@@ -1,4 +1,11 @@
 #!/usr/bin/env node
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 // One-time (idempotent) seed for zkp_circuits rows, matching the compiled circuit
 // artifacts at circuits/build/<circuit_identifier>/. Run after compiling/setting up the
 // circuits (see circuits/README for the build steps).

@@ -1,6 +1,12 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 pragma circom 2.0.0;
 
-// domain constants.
 // Proves knowledge of (credential_binding_field, qualification_id_field, salt) such that:
 //   Poseidon(DOMAIN_QUALIFICATION=1, qualification_id_field, credential_binding_field, salt) == claim_commitment
 //   AND qualification_id_field == expected_qualification_id_field
@@ -10,7 +16,7 @@ pragma circom 2.0.0;
 include "../node_modules/circomlib/circuits/poseidon.circom";
 
 template QualificationMatch() {
-    // Public inputs (exact order )
+    // Public inputs
     signal input claim_commitment;
     signal input expected_qualification_id_field;
     signal input credential_binding_field;

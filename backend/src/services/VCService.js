@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const crypto = require('crypto');
 const prisma = require('../lib/prisma');
 const { canonicalBytes } = require('../lib/crypto/jcs');
@@ -6,18 +13,18 @@ const KeyService = require('./KeyService');
 const r2 = require('../lib/storage/r2');
 const AppError = require('../utils/AppError');
 
-// Signs with the *institution's* native ECDSA
-// key (the credential issuer), never the platform VP key (that's VPService only).
+// Signs with the institution's native ECDSA key (the credential issuer), never the
+// platform VP key (that's VPService only).
 //
-// CAVEAT: the `ecdsa-jcs-2019` cryptosuite is a real external W3C Data Integrity spec.
+// CAVEAT: the ecdsa-jcs-2019 cryptosuite is a real external W3C Data Integrity spec.
 // This implements a best-effort reading of its structure (JCS-canonicalize the
 // proof-options object and the document separately, hash each with SHA-256, concatenate,
 // hash once more to get a signable 32-byte digest, then sign with the already-verified
-// native ECDSA primitives) but is NOT cross-checked against an official W3C test vector
-// the way the native BC-CRED-V1 profile was (independently verified against the OpenSSL
-// CLI) — no such vector was reliably obtainable in this environment. Treat the exact
-// byte-level proof construction as
-// unverified against the reference implementation until checked.
+// native ECDSA primitives), but it is NOT cross-checked against an official W3C test
+// vector the way the native BC-CRED-V1 profile was (independently verified against the
+// OpenSSL CLI): no such vector was reliably obtainable in this environment. Treat the
+// exact byte-level proof construction as unverified against the reference
+// implementation until checked.
 const VC_CONTEXT = ['https://www.w3.org/ns/credentials/v2'];
 const VC_TYPE = ['VerifiableCredential', 'BlockCredAcademicCredential'];
 
@@ -56,7 +63,7 @@ async function signDataIntegrityProof(documentWithoutProof, proofConfig, institu
 }
 
 // allowedClaims: array of field_key strings the caller is authorized to see (already
-// intersected with student consent / credential_permissions upstream — this function
+// intersected with student consent / credential_permissions upstream: this function
 // does not itself re-derive authorization, only renders + signs what it's given).
 async function generateVC(certificateVersionId, allowedClaims) {
   const version = await prisma.certificate_versions.findUnique({ where: { id: certificateVersionId } });
@@ -64,7 +71,7 @@ async function generateVC(certificateVersionId, allowedClaims) {
     throw new AppError('RESOURCE_NOT_FOUND', 'Certificate version not found.', 404);
   }
   // VC/VP/ZKP requests always check current status before release; cached
-  // material cannot override current revocation state — checked again below at
+  // material cannot override current revocation state, checked again below at
   // read/cache-hit time by the caller, not just here at generation time.
   if (version.status !== 'VALID') {
     throw new AppError('VALIDATION_ERROR', `Certificate is not currently VALID (status: ${version.status}).`, 400);
@@ -119,11 +126,11 @@ async function generateVC(certificateVersionId, allowedClaims) {
   return { ...documentWithoutProof, proof: { ...proofConfig, proofValue } };
 }
 
-// VC cache TTL 3 hours, keyed by `vc:v1:{cert_version_id}:{claim_set_hash}`
-// (a stable hash of the sorted allowedClaims set, since not every caller has a
-// credential_permissions row — there's a still-open gap on the API-partner consent
-// flow). Every cache read still re-checks certificate_versions.status before returning
-// (a locked project rule: never skip the status check on a cache hit).
+// VC cache TTL 3 hours, keyed by vc:v1:{cert_version_id}:{claim_set_hash} (a stable
+// hash of the sorted allowedClaims set, since not every caller has a
+// credential_permissions row; there's a still-open gap on the API-partner consent
+// flow). Every cache read still re-checks certificate_versions.status before
+// returning: never skip the status check on a cache hit.
 function cacheKey(certificateVersionId, allowedClaims) {
   const claimSetHash = crypto.createHash('sha256').update([...allowedClaims].sort().join(',')).digest('hex').slice(0, 16);
   return `vc/v1/${certificateVersionId}/${claimSetHash}.json`;

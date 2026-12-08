@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useRef, useState } from "react";
 import { FieldBox } from "./FieldBox";
 import { dataFieldLabel, MIN_QR_SIZE, MIN_TEXT_SIZE, type EditorField } from "./types";
@@ -40,7 +47,7 @@ export function CertificateCanvas({
             backgroundSize: "100% 100%",
           }}
         >
-          {/* Safe-area indicator — a 4% inset margin, matching typical print-safe bleed. */}
+          {/* Safe-area indicator: a 4% inset margin, matching typical print-safe bleed. */}
           <div
             className="pointer-events-none absolute inset-[4%] rounded border border-dashed opacity-40"
             style={{ borderColor: "var(--ink-faint)" }}

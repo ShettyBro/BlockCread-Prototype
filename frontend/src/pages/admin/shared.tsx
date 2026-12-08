@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import type { ApiScope, TenantStatus } from "../../api/admin";
 
 export type Creds = { loginId: string; tempPassword: string; extra?: { label: string; value: string } };

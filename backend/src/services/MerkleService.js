@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const crypto = require('crypto');
 const prisma = require('../lib/prisma');
 const { leaf, buildTree, generateProof } = require('../lib/crypto/merkle');
@@ -8,24 +15,20 @@ function sha256hexOf(str) {
   return crypto.createHash('sha256').update(str, 'utf8').digest('hex');
 }
 
-// after a bulk batch's individual
-// certificates have each already gone through the full single-certificate pipeline
-// (ArtifactService.processCertificateArtifacts, including its own individual on-chain
-// anchor — step 10 is unconditional for every certificate, bulk or not), this
-// builds one additional Merkle tree over the successfully-issued certificates in the
-// batch and anchors a single root on the configured EVM network (Ethereum Sepolia at
-// present; originally Polygon Amoy) ( step 11, "if bulk, verify
-// Merkle proof/root" — additive to, not a replacement for, step 10).
+// After a bulk batch's individual certificates have each already gone through the full
+// single-certificate pipeline (ArtifactService.processCertificateArtifacts, including
+// its own individual on-chain anchor), this builds one additional Merkle tree over the
+// successfully-issued certificates in the batch and anchors a single root on the
+// configured EVM network (Ethereum Sepolia at present; originally Polygon Amoy). This
+// is additive to, not a replacement for, the per-certificate anchor.
 //
-// batchIdHash formula is not specified (same class of gap as the
-// getCertificate/getMerkleBatch return shape) — SHA-256(UTF-8(batch_id)) was chosen to
-// match every other *_id_hash formula already frozen elsewhere (certificateIdHash,
-// institutionIdHash, issuerKeyIdHash all follow this exact pattern).
+// batchIdHash uses SHA-256(UTF-8(batch_id)), matching the same pattern as every other
+// *_id_hash formula elsewhere (certificateIdHash, institutionIdHash, issuerKeyIdHash).
 //
-// `bulkIssuanceBatchId` is used to derive a deterministic `merkle_batches.batch_id`
-// (`bulk-<bulkIssuanceBatchId>`) so a retried BULK_CERTIFICATE_ISSUANCE job reuses the
-// same Merkle batch row instead of re-anchoring (and re-spending gas on) an already-
-// CONFIRMED root.
+// bulkIssuanceBatchId is used to derive a deterministic merkle_batches.batch_id
+// (bulk-<bulkIssuanceBatchId>) so a retried BULK_CERTIFICATE_ISSUANCE job reuses the
+// same Merkle batch row instead of re-anchoring (and re-spending gas on) an
+// already-CONFIRMED root.
 async function buildAndAnchorMerkleBatch(institutionId, bulkIssuanceBatchId, certificateVersionIds) {
   if (!certificateVersionIds.length) {
     return null;
@@ -101,7 +104,7 @@ async function buildAndAnchorMerkleBatch(institutionId, bulkIssuanceBatchId, cer
         data: { status: 'FAILED', error_message: String(err.message || err).slice(0, 2000) },
       });
       await prisma.merkle_batches.update({ where: { id: batch.id }, data: { status: 'FAILED' } });
-      throw err; // retryable by the job processor — a chain/network failure is transient
+      throw err; // retryable by the job processor: a chain/network failure is transient
     }
 
     txRow = await prisma.blockchain_transactions.update({
@@ -117,7 +120,7 @@ async function buildAndAnchorMerkleBatch(institutionId, bulkIssuanceBatchId, cer
 
     // trg_assert_merkle_batch_proof_count (deferred) requires exactly certificate_count
     // VERIFIED merkle_proofs rows to already exist the moment merkle_batches.status
-    // becomes CONFIRMED — both must commit atomically in one transaction.
+    // becomes CONFIRMED: both must commit atomically in one transaction.
     await prisma.$transaction(async (tx) => {
       for (let i = 0; i < entries.length; i += 1) {
         const { version, certificate } = entries[i];

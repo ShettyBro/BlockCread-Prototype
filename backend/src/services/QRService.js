@@ -1,9 +1,14 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const QRCode = require('qrcode');
 
-// QR encodes https://<DOMAIN>/verify/<certificateId>. No env var in the
-// frozen 21-variable namespace carries a public app
-// domain — CORS_ORIGINS is the only configured-origin information available, so its
-// first entry is used as the verification domain.
+// QR encodes https://<DOMAIN>/verify/<certificateId>. No env var carries a public app
+// domain directly, so CORS_ORIGINS's first entry is used as the verification domain.
 function verificationUrl(certificateId) {
   const origins = (process.env.CORS_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean);
   const domain = origins[0] || 'http://localhost:5173';

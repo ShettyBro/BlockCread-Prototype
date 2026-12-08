@@ -1,10 +1,17 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const { recordAudit } = require('../lib/audit');
 const { mapDbConstraintError } = require('../utils/dbError');
 const AppError = require('../utils/AppError');
 
 // SKILL and CERTIFICATION exist in the requirement_type enum but are not an
-// authoritative eligibility input in the prototype — rejected at the service layer.
+// authoritative eligibility input in the prototype: rejected at the service layer.
 const SUPPORTED_REQUIREMENT_TYPES = [
   'QUALIFICATION',
   'COURSE',
@@ -129,13 +136,13 @@ async function listJobs(recruiterId) {
   return prisma.jobs.findMany({ where: { recruiter_id: recruiterId }, orderBy: { created_at: 'desc' } });
 }
 
-// "Placement Officers can see recruiter jobs and the eligible
-// candidates belonging to their own institution only." The frozen endpoint list has one
-// GET /recruiter/jobs path shared by both roles (no separate placement-officer path), so
-// this reuses it — a Placement Officer isn't scoped to one recruiter the way
-// listJobs(recruiterId) is, so they instead see every job currently open for
-// eligibility, matching the same PUBLISHED-and-unexpired gate EligibilityService already
-// enforces before it will reveal any candidate for a job.
+// Placement Officers can see recruiter jobs and the eligible candidates belonging to
+// their own institution only. There's one GET /recruiter/jobs path shared by both
+// roles (no separate placement-officer path), so this reuses it. A Placement Officer
+// isn't scoped to one recruiter the way listJobs(recruiterId) is, so they instead see
+// every job currently open for eligibility, matching the same PUBLISHED-and-unexpired
+// gate EligibilityService already enforces before it will reveal any candidate for a
+// job.
 async function listPublishedJobs() {
   return prisma.jobs.findMany({
     where: { status: 'PUBLISHED', expires_at: { gt: new Date() } },
@@ -143,13 +150,13 @@ async function listPublishedJobs() {
   });
 }
 
-// Additive — students had no way to browse jobs at all.
+// Additive: students had no way to browse jobs at all.
 // Every published, unexpired job from every recruiter is shown regardless of domain
 // (students aren't scoped to "their" jobs the way institution roles are scoped to their
-// own institution — there's no such boundary between a student and a job posting), each
+// own institution: there's no such boundary between a student and a job posting), each
 // annotated with this student's own eligibility. Eligibility is read-only here (whatever
 // EligibilityService.refreshEligibilityForJob last computed) rather than triggering a
-// fresh evaluation per job per page load — a student who hasn't been evaluated yet for a
+// fresh evaluation per job per page load: a student who hasn't been evaluated yet for a
 // given job correctly reads UNKNOWN, which is one of the three real eligibility states,
 // not a bug to route around.
 async function listPublishedJobsForStudent(studentId) {
@@ -180,7 +187,7 @@ async function listPublishedJobsForStudent(studentId) {
   }));
 }
 
-// Same PUBLISHED-and-unexpired gate as EligibilityService.listEligibleCandidates — a
+// Same PUBLISHED-and-unexpired gate as EligibilityService.listEligibleCandidates: a
 // Placement Officer must never be able to look up a DRAFT/expired job's detail just by
 // guessing its id, matching what they're already allowed to see via /eligibility.
 async function getPublishedJob(jobId) {

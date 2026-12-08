@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useRef } from "react";
 import { motion, useInView } from "motion/react";
 
@@ -17,7 +24,7 @@ const STUB_HEIGHT = 40;
 
 // Root -> branches -> leaves, drawn as an actual tree: a trunk line grows down from the
 // root, a rail splits horizontally to each branch's x-position, then a stub drops into
-// each branch card — and a small glowing pulse physically travels that same path after
+// each branch card. A small glowing pulse physically travels that same path after
 // the lines finish drawing, then again down into each branch's leaves, so it genuinely
 // reads as data flowing from the root out into each subtree rather than a static diagram.
 export function TreeDiagram({ data }: { data: TreeData }) {
@@ -80,7 +87,7 @@ export function TreeDiagram({ data }: { data: TreeData }) {
           ))}
         </svg>
 
-        {/* traveling light: root -> down trunk -> across rail (all branches lit together) */}
+        {/* Traveling light: root -> down trunk -> across rail (all branches lit together) */}
         {inView && (
           <motion.span
             className="absolute h-2.5 w-2.5 rounded-full"

@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const { recordAudit } = require('../lib/audit');
 const CertificateService = require('./CertificateService');
@@ -7,11 +14,9 @@ const MerkleService = require('./MerkleService');
 const PreviewService = require('./PreviewService');
 const AppError = require('../utils/AppError');
 
-// "filter/select students by academic attributes such as course, semester,
-// passing year and other supported filters" — non-exhaustive. `studentIds` is an explicit
-// manual-selection escape hatch (not itself named text, but
-// "selects one or more students" wording in doesn't rule out direct selection, and
-// every filter still enforces tenant isolation).
+// Filters students by academic attributes such as course, semester, passing year, and
+// other supported filters (non-exhaustive). studentIds is an explicit manual-selection
+// escape hatch, which still enforces tenant isolation like every other filter.
 async function resolveSelectedStudents(institutionId, selectionFilters = {}) {
   if (Array.isArray(selectionFilters.studentIds) && selectionFilters.studentIds.length > 0) {
     return prisma.students.findMany({
@@ -48,8 +53,8 @@ async function resolveSelectedStudents(institutionId, selectionFilters = {}) {
   return students.filter((s) => matchingStudentIds.has(s.id));
 }
 
-// "previews one random selected student" — a lightweight count + single
-// sample, no durable state created.
+// Previews one random selected student: a lightweight count + single sample, no
+// durable state created.
 async function previewBulkIssuance(institutionId, { templateId, selectionFilters }) {
   if (!templateId) {
     throw new AppError('VALIDATION_ERROR', 'templateId is required.', 400);
@@ -66,10 +71,10 @@ async function previewBulkIssuance(institutionId, { templateId, selectionFilters
 
   // Filter mode's resolveSelectedStudents already only returns students with a real
   // academic record (it joins through academic_record_versions), but "Pick students"
-  // mode (studentIds) can select anyone regardless of whether they have one yet — the
+  // mode (studentIds) can select anyone regardless of whether they have one yet, and the
   // actual issuance pipeline (createCertificateVersionRecord) would fail those items
   // individually. Surfacing that here, per-student, is what makes the preview actually
-  // show "who all students" matched and whether each one is really issuable, instead of
+  // show which students matched and whether each one is really issuable, instead of
   // just a bare count.
   const academicRecords = students.length > 0
     ? await prisma.academic_records.findMany({ where: { student_id: { in: students.map((s) => s.id) } } })
@@ -84,10 +89,10 @@ async function previewBulkIssuance(institutionId, { templateId, selectionFilters
   }));
   const validCount = studentSummaries.filter((s) => s.ready).length;
 
-  // ("previews one random selected student") only required a name/ID sample,
-  // but a bare name told the institution admin nothing about what will actually be
-  // issued — reuses the exact same single-certificate preview renderer so this bulk
-  // preview is pixel-accurate too, not a second, divergent rendering path.
+  // A bare name/ID sample would tell the institution admin nothing about what will
+  // actually be issued, so this reuses the exact same single-certificate preview
+  // renderer: the bulk preview is pixel-accurate too, not a second, divergent
+  // rendering path.
   let sampleImageBase64;
   let sampleWarnings;
   if (sampleStudent && readyStudentIds.has(sampleStudent.id)) {
@@ -100,7 +105,7 @@ async function previewBulkIssuance(institutionId, { templateId, selectionFilters
       sampleWarnings = rendered.warnings;
     } catch {
       // A single sample render failing (e.g. transient storage issue) shouldn't block the
-      // whole filter preview — the counts/list above are still useful without it.
+      // whole filter preview: the counts/list above are still useful without it.
       sampleImageBase64 = undefined;
     }
   }
@@ -122,10 +127,10 @@ async function previewBulkIssuance(institutionId, { templateId, selectionFilters
   };
 }
 
-// creates a durable BULK_CERTIFICATE_ISSUANCE background_jobs
-// row + bulk_issuance_batches row and returns immediately; the internal async processor
-// (jobProcessor.js) runs processBulkIssuance in the same container.
-// Idempotency mirrors CertificateService.issueCertificate.
+// Creates a durable BULK_CERTIFICATE_ISSUANCE background_jobs row + bulk_issuance_batches
+// row and returns immediately; the internal async processor (jobProcessor.js) runs
+// processBulkIssuance in the same container. Idempotency mirrors
+// CertificateService.issueCertificate.
 async function createBulkIssuance(institutionId, { templateId, selectionFilters, idempotencyKey }, actorUserId, req) {
   if (!templateId) {
     throw new AppError('VALIDATION_ERROR', 'templateId is required.', 400);
@@ -136,8 +141,8 @@ async function createBulkIssuance(institutionId, { templateId, selectionFilters,
       where: { institution_id: institutionId, job_type: 'BULK_CERTIFICATE_ISSUANCE', idempotency_key: idempotencyKey },
     });
     if (existingJob) {
-      // reject a key reused with different inputs rather than silently
-      // returning the original (wrong) batch — same reasoning as CertificateService.
+      // Reject a key reused with different inputs rather than silently returning the
+      // original (wrong) batch: same reasoning as CertificateService.
       const original = existingJob.payload || {};
       const sameRequest =
         original.templateId === templateId &&
@@ -227,10 +232,10 @@ function workerConcurrency() {
 }
 
 // Processes one item of the batch end to end through the same pipeline single-certificate
-// issuance uses (creates independent issuance items; "the institution
-// can later retry the failed student through the normal single-certificate issuance
-// workflow" implies the same underlying engine). Returns { versionId } on success or
-// throws — the caller records the outcome per-item so one failure never cancels the batch.
+// issuance uses, so the institution can later retry a failed student through the
+// normal single-certificate workflow against the same underlying engine. Returns
+// { versionId } on success or throws; the caller records the outcome per-item so one
+// failure never cancels the batch.
 async function processOneItem(batch, student, sequenceNumber) {
   const { certificate, version } = await prisma.$transaction((tx) =>
     CertificateService.createCertificateVersionRecord(tx, {
@@ -281,10 +286,9 @@ async function processOneItem(batch, student, sequenceNumber) {
   }
 }
 
-// invoked by jobProcessor for a BULK_CERTIFICATE_ISSUANCE
-// job. Bounded internal concurrency only — never a separate worker/queue.
-// One student's failure never cancels the batch; only successfully-issued certificates
-// enter the Merkle batch.
+// Invoked by jobProcessor for a BULK_CERTIFICATE_ISSUANCE job. Bounded internal
+// concurrency only, never a separate worker/queue. One student's failure never
+// cancels the batch; only successfully-issued certificates enter the Merkle batch.
 async function processBulkIssuance(bulkIssuanceBatchId) {
   const batch = await prisma.bulk_issuance_batches.findUnique({ where: { id: bulkIssuanceBatchId } });
   const students = await resolveSelectedStudents(batch.institution_id, batch.selection_filters || {});
@@ -308,7 +312,7 @@ async function processBulkIssuance(bulkIssuanceBatchId) {
       failedCount += 1;
       // A failure inside CertificateService.createCertificateVersionRecord happens before
       // any certificate_version exists, so it cannot be recorded in
-      // bulk_issuance_certificates (certificate_version_id is NOT NULL there) — recorded
+      // bulk_issuance_certificates (certificate_version_id is NOT NULL there). Recorded
       // in the job's result JSON and the audit log instead. A real schema gap.
       if (!err.certificateVersionRecorded) {
         preVersionFailures.push({ studentId: student.id, error: String(err.message || err).slice(0, 500) });
@@ -358,12 +362,12 @@ async function processBulkIssuance(bulkIssuanceBatchId) {
   return { batchId: batch.id, status: finalStatus, generatedCount: successVersionIds.length, failedCount };
 }
 
-// "the institution can later retry the failed student through the normal
-// single-certificate issuance workflow" — this re-runs only the FAILED items of an
-// already-processed batch through the same per-item pipeline, in place, rather than
-// routing them through CertificateService.issueCertificate (which would mint a second,
-// unrelated background_jobs row and a brand-new certificate_id for what is really a retry
-// of the same bulk item).
+// Lets the institution retry a failed student through the normal single-certificate
+// issuance workflow: this re-runs only the FAILED items of an already-processed batch
+// through the same per-item pipeline, in place, rather than routing them through
+// CertificateService.issueCertificate (which would mint a second, unrelated
+// background_jobs row and a brand-new certificate_id for what is really a retry of the
+// same bulk item).
 async function retryFailedBulkIssuance(institutionId, bulkIssuanceBatchId) {
   const batch = await prisma.bulk_issuance_batches.findFirst({
     where: { id: bulkIssuanceBatchId, institution_id: institutionId },

@@ -1,8 +1,15 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const PDFDocument = require('pdfkit');
 const AppError = require('../utils/AppError');
 
-// 2,097,152 bytes (2 MiB) hard limit. Fail with
-// CERTIFICATE_ARTIFACT_TOO_LARGE — never silently degrade quality to fit.
+// 2,097,152 bytes (2 MiB) hard limit. Fail with CERTIFICATE_ARTIFACT_TOO_LARGE: never
+// silently degrade quality to fit.
 const MAX_ARTIFACT_BYTES = 2097152;
 
 // pdfkit ships only the 14 standard PDF fonts; Georgia/Roboto have no built-in
@@ -23,15 +30,15 @@ const ROMAN_VARIANT = { Times: 'Times-Roman', Helvetica: 'Helvetica' };
 const CERTIFICATE_ID_COLOR = '#D4AF37';
 
 // Renders a certificate PDF from a template's field layout + resolved field values.
-// `backgroundPngBuffer` is optional — the actual template PNG upload/storage path
+// backgroundPngBuffer is optional: the actual template PNG upload/storage path
 // (Filebase/R2 credentials) is not live-tested in this environment; when absent, the
-// certificate renders on a blank page of the template's declared
-// dimensions so the layout/text/QR/2MB-limit logic is still exercised and testable.
+// certificate renders on a blank page of the template's declared dimensions so the
+// layout/text/QR/2MB-limit logic is still exercised and testable.
 //
-// `templateFields`: array of template_fields rows (x/y/width/height are 0-1 fractions
+// templateFields: array of template_fields rows (x/y/width/height are 0-1 fractions
 // of width_px/height_px per the DB CHECK constraints).
-// `fieldValues`: map of field_key -> string, for TEXT/DATE/NUMBER fields.
-// `qrPngBuffer`: PNG buffer from QRService, placed at the QR_CODE field's position.
+// fieldValues: map of field_key -> string, for TEXT/DATE/NUMBER fields.
+// qrPngBuffer: PNG buffer from QRService, placed at the QR_CODE field's position.
 async function renderCertificatePdf({ template, templateFields, fieldValues, qrPngBuffer, certificateId, backgroundPngBuffer }) {
   const widthPx = Number(template.width_px);
   const heightPx = Number(template.height_px);
@@ -51,7 +58,7 @@ async function renderCertificatePdf({ template, templateFields, fieldValues, qrP
   }
 
   // The certificate ID's own font size scales off the QR code's actual rendered size
-  // instead of a fixed 10pt — previously unreadably small and left-aligned regardless of
+  // instead of a fixed 10pt. Previously unreadably small and left-aligned regardless of
   // how large the QR code was placed, with no relationship between the two even though
   // they're meant to read as one verification unit.
   const qrField = templateFields.find((f) => f.field_type === 'QR_CODE');
@@ -73,8 +80,9 @@ async function renderCertificatePdf({ template, templateFields, fieldValues, qrP
       // A QR code is inherently square; PDFKit's image stretches to fill exactly
       // whatever width/height are given, which distorts the actual QR pattern if a
       // saved field isn't square (the editor now enforces square QR fields going
-      // forward, but this keeps already-saved non-square fields readable too). Centering
-      // a square image sized to the smaller dimension avoids that distortion entirely.
+      // forward, but this keeps already-saved non-square fields readable too).
+      // Centering a square image sized to the smaller dimension avoids that
+      // distortion entirely.
       if (qrPngBuffer) {
         const size = w !== undefined && h !== undefined ? Math.min(w, h) : (w ?? h);
         const offsetX = w !== undefined ? (w - size) / 2 : 0;
@@ -84,7 +92,7 @@ async function renderCertificatePdf({ template, templateFields, fieldValues, qrP
       continue;
     }
     if (field.field_type === 'CERTIFICATE_ID') {
-      // Fixed gold, regardless of template design/background — this is the one piece of
+      // Fixed gold, regardless of template design/background: this is the one piece of
       // text a verifier must always be able to read to look the certificate up, so it
       // can't inherit a template author's text color and risk disappearing against a
       // dark or busy background the way a hardcoded black previously did.

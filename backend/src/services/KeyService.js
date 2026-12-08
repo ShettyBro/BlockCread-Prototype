@@ -1,16 +1,21 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const { generateEcdsaP256KeyPair, encryptPrivateKey, decryptPrivateKey, signPrehashedDigest } = require('../lib/keyCrypto');
 
-// each institution has exactly one active ECDSA P-256 signing key.
+// Each institution has exactly one active ECDSA P-256 signing key.
 // Enforced by the DB partial unique index uq_institution_one_active_key.
 //
-// institution_keys.cryptographic_profile_id (added via ALTER TABLE, not the initial
-// CREATE TABLE — easy to miss) must be set to BC-CRED-V1: trg_validate_issuer_key_profile
-// on certificate_versions rejects any UPDATE that sets a certificate_version's
-// cryptographic_profile_id unless the referenced institution_keys row has the *same*
-// cryptographic_profile_id. Leaving it NULL here would silently block every future
-// certificate signature write — caught while reading that trigger, before it could
-// surface as a real issuance failure.
+// institution_keys.cryptographic_profile_id must be set to BC-CRED-V1:
+// trg_validate_issuer_key_profile on certificate_versions rejects any UPDATE that sets
+// a certificate_version's cryptographic_profile_id unless the referenced
+// institution_keys row has the same cryptographic_profile_id. Leaving it NULL here
+// would silently block every future certificate signature write.
 async function generateInstitutionKey(institutionId, tx = prisma) {
   const { publicKeyPem, privateKeyPem } = generateEcdsaP256KeyPair();
   const encryptedReference = encryptPrivateKey(privateKeyPem);
@@ -38,7 +43,7 @@ async function generateInstitutionKey(institutionId, tx = prisma) {
 
 // Loads and decrypts the institution's active signing key, signs a prehashed 32-byte
 // credential_hash buffer, and discards the decrypted key material immediately.
-// input must already be the 32-byte hash — never re-hashed here.
+// input must already be the 32-byte hash: never re-hashed here.
 async function loadAndSign(institutionId, credentialHashBuffer) {
   const key = await prisma.institution_keys.findFirst({
     where: { institution_id: institutionId, status: 'ACTIVE' },

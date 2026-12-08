@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const {
   generateEcdsaP256KeyPair,
   encryptPrivateKey,
@@ -5,22 +12,21 @@ const {
   privateKeyPemToPublicKeyPem,
 } = require('./keyCrypto');
 
-// A single platform-level ECDSA P-256 key (not owned by any institution) used
-// only to sign managed-holder Verifiable Presentations. Encrypted with the same
+// A single platform-level ECDSA P-256 key (not owned by any institution) used only to
+// sign managed-holder Verifiable Presentations. Encrypted with the same
 // INSTITUTION_KEY_ENCRYPTION_KEY mechanism institution keys already use.
 //
-// There is no table in the locked SQL schema for a platform-level key, and the schema
-// isn't editable without explicit permission. Resolved by adding exactly one new
+// There is no table in the SQL schema for a platform-level key, so this is held as one
 // environment variable, PLATFORM_VP_PRIVATE_KEY, holding the AES-256-GCM encrypted blob,
 // rather than a schema addition or a non-persisted key.
 const VP_KEY_ID = 'blockcred-vp-v1';
 
 let cached;
 
-// If PLATFORM_VP_PRIVATE_KEY is set, decrypts and reuses it (stable across restarts —
-// the intended steady-state, generated once via scripts/generate-platform-vp-key.js and
-// stored in deployment secrets). If unset, generates an EPHEMERAL key for this process
-// only — VP signing still works, but every restart invalidates previously-issued VPs and
+// If PLATFORM_VP_PRIVATE_KEY is set, decrypts and reuses it: the intended steady
+// state, generated once via scripts/generate-platform-vp-key.js and stored in
+// deployment secrets. If unset, generates an EPHEMERAL key for this process only.
+// VP signing still works, but every restart invalidates previously-issued VPs and
 // changes the public key served at GET /api/v1/presentation-keys/blockcred-vp-v1, so a
 // loud warning is logged with the exact value to persist.
 function loadOrCreateVPKey() {

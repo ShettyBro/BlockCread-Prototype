@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { PortalLayout } from "../../layouts/PortalLayout";
@@ -10,8 +17,7 @@ import { getInstitutionNav } from "./nav";
 
 type JobStatus = { status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED"; current_stage: string | null; error_message: string | null };
 
-// Real, frozen revocation_reason_code enum (checked directly against the schema) — never
-// invented.
+// Real, frozen revocation_reason_code enum, checked directly against the schema, never invented.
 const REASON_CODES = [
   "ACADEMIC_RECORD_CORRECTION",
   "NAME_CORRECTION",
@@ -167,9 +173,7 @@ export default function IssuePage() {
   }
 
   // Capped at 90 attempts (3 minutes at 2s intervals) and surfaces a poll failure instead
-  // of silently going quiet — an unhandled error here used to leave the modal spinning
-  // forever with no way to close it, since the close button only appeared once job.status
-  // reached COMPLETED/FAILED, which a dead poll loop could never produce.
+  // of going quiet, since the close button only appears once job.status reaches COMPLETED/FAILED.
   function pollJob(jobId: string) {
     let attempts = 0;
     const interval = setInterval(async () => {

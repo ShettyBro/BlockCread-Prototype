@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const express = require('express');
 
 const JobService = require('../services/JobService');
@@ -13,12 +20,12 @@ const router = express.Router();
 
 router.use(authenticate);
 
-// Same expensive call (ZKPService.generateAndVerifyProof, 30-90s live) and same budget as
-// the partner /zkp route (routes/credentials.js) — keyed on the recruiter user, since
-// this route has no req.apiClient.
+// Same expensive call (ZKPService.generateAndVerifyProof) and same budget as the
+// partner /zkp route (routes/credentials.js), keyed on the recruiter user since this
+// route has no req.apiClient.
 const recruiterZkpLimit = createPartnerRateLimit('recruiter-zkp', 5 * 60 * 1000, 10, (req) => req.auth?.recruiterUserId);
 
-// A Placement Officer has no recruiterId of their own — they browse every job
+// A Placement Officer has no recruiterId of their own: they browse every job
 // currently open for eligibility rather than one recruiter's postings (see
 // JobService.listPublishedJobs for why).
 router.get('/jobs', requireRole('RECRUITER', 'PLACEMENT_OFFICER'), async (req, res, next) => {
@@ -42,10 +49,9 @@ router.post('/jobs', requireRole('RECRUITER'), async (req, res, next) => {
   }
 });
 
-// Additive (which never spelled out a single-job GET even
-// though the frontend recruiter Job Detail page always depended on one existing) — was
-// simply missing, leaving that page permanently broken for every recruiter. Also backs
-// the Placement Officer's read-only view of a published job (see JobService.getPublishedJob).
+// Additive: a single-job GET was simply missing, leaving the frontend's Job Detail
+// page permanently broken. Also backs the Placement Officer's read-only view of a
+// published job (see JobService.getPublishedJob).
 router.get('/jobs/:id', requireRole('RECRUITER', 'PLACEMENT_OFFICER'), async (req, res, next) => {
   try {
     const job =

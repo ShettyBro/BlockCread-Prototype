@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const crypto = require('crypto');
 const prisma = require('../lib/prisma');
 const { hashPassword, verifyPassword } = require('../lib/password');
@@ -163,8 +170,8 @@ async function refresh(rawRefreshToken, req) {
   }
 
   if (session.revoked_at) {
-    // Reuse of an already-rotated-out (or already-revoked) refresh token: revoke the whole
-    // family immediately: "reuse detection revokes the token family".
+    // Reuse of an already-rotated-out (or already-revoked) refresh token revokes the
+    // whole token family immediately.
     await prisma.$transaction([
       prisma.user_sessions.update({
         where: { id: session.id },
@@ -259,7 +266,7 @@ async function changePassword(userId, currentPassword, newPassword) {
 
   const newHash = await hashPassword(newPassword);
 
-  // "password reset revokes all active refresh sessions".
+  // Password reset revokes all active refresh sessions.
   await prisma.$transaction([
     prisma.users.update({
       where: { id: userId },
@@ -288,7 +295,7 @@ async function me(userId) {
   };
 }
 
-// no OTP/email reset in the prototype. Always returns the same generic
+// No OTP/email reset in this prototype. Always returns the same generic
 // contact-administrator instruction regardless of whether the login identifier
 // exists, to avoid account enumeration.
 function forgotPassword() {

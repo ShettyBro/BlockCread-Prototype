@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const crypto = require('crypto');
 const prisma = require('../lib/prisma');
 const { recordAudit } = require('../lib/audit');
@@ -48,8 +55,8 @@ async function upsertAcademicRecord(institutionId, studentId, payload, actorUser
     cgpa: payload.cgpa ?? existing?.cgpa ?? null,
     backlogs: payload.backlogs ?? existing?.backlogs ?? 0,
   };
-  // total_semesters = course_duration_years * 2 is a DB CHECK constraint (SQL line 607) —
-  // derive it rather than trust a separately-supplied value that could drift out of sync.
+  // total_semesters = course_duration_years * 2 is a DB CHECK constraint: derive it
+  // rather than trust a separately-supplied value that could drift out of sync.
   nextValues.total_semesters = nextValues.course_duration_years
     ? nextValues.course_duration_years * 2
     : existing?.total_semesters;
@@ -100,12 +107,12 @@ async function upsertAcademicRecord(institutionId, studentId, payload, actorUser
     } else {
       // First-ever creation: the deferred CONSTRAINT TRIGGER trg_assert_academic_current_version
       // unconditionally rejects a NULL current_version_id using the row snapshot captured
-      // at the statement that fired it — a separate INSERT-then-UPDATE sequence always
+      // at the statement that fired it. A separate INSERT-then-UPDATE sequence always
       // leaves a doomed NULL snapshot queued from the INSERT, regardless of what a later
-      // UPDATE sets (verified live before this fix). Pre-generating the
-      // version's UUID client-side and setting current_version_id in this same INSERT
-      // avoids ever creating a NULL-current_version_id snapshot at all — only possible
-      // because fk_academic_current_version was made DEFERRABLE INITIALLY DEFERRED.
+      // UPDATE sets. Pre-generating the version's UUID client-side and setting
+      // current_version_id in this same INSERT avoids ever creating a
+      // NULL-current_version_id snapshot at all, only possible because
+      // fk_academic_current_version was made DEFERRABLE INITIALLY DEFERRED.
       const versionId = crypto.randomUUID();
       const record = await tx.academic_records.create({
         data: {
@@ -211,9 +218,9 @@ async function upsertSemesterRecord(institutionId, studentId, semesterNumber, pa
 
   const nextCgpa = payload.cgpa ?? existing?.cgpa ?? null;
   const nextBacklogs = payload.backlogs ?? existing?.backlogs ?? 0;
-  // academic_record_status (ACTIVE/INACTIVE/COMPLETED) already exists on this table —
-  // reused directly rather than adding a new column: ACTIVE = "currently in this
-  // semester", COMPLETED = "passed", INACTIVE = available for a withdrawn/skipped term.
+  // academic_record_status (ACTIVE/INACTIVE/COMPLETED) already exists on this table,
+  // reused directly rather than adding a new column: ACTIVE = currently in this
+  // semester, COMPLETED = passed, INACTIVE = available for a withdrawn/skipped term.
   const nextStatus = payload.status ?? existing?.status ?? 'ACTIVE';
   const changedCertBoundFields = [];
   if (payload.cgpa !== undefined && String(existing?.cgpa ?? '') !== String(nextCgpa ?? '')) changedCertBoundFields.push('cgpa');
@@ -303,10 +310,9 @@ async function upsertSemesterRecord(institutionId, studentId, semesterNumber, pa
   return { semesterRecord, affectedCertificateVersionIds };
 }
 
-// Additive — upsertAcademicRecord/upsertSemesterRecord
-// existed as write-only endpoints with no way to read back what was already saved,
-// which meant the edit form had nothing to pre-fill and looked like there was no way to
-// edit an existing record at all.
+// Additive: upsertAcademicRecord/upsertSemesterRecord existed as write-only endpoints
+// with no way to read back what was already saved, which meant the edit form had
+// nothing to pre-fill.
 async function getAcademicRecord(institutionId, studentId) {
   const student = await prisma.students.findFirst({ where: { id: studentId, institution_id: institutionId } });
   if (!student) {

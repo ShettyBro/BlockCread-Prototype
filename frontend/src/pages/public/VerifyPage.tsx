@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useState } from "react";
 import { motion } from "motion/react";
 import { useParams } from "react-router-dom";
@@ -50,12 +57,12 @@ export default function VerifyPage() {
       </section>
 
       {/* This is the single most-visited page on the site (every QR scan and shared
-          verification link lands here) — it carries the same attraction content as the
+          verification link lands here): it carries the same attraction content as the
           landing page, not just the verification tool. */}
       <ComparisonSection />
       <AudienceSection onOpenInfo={setInfoRole} />
 
-      {/* Client-attraction strip — this page also has to sell the product */}
+      {/* Client-attraction strip: this page also has to sell the product */}
       <motion.section
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}

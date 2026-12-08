@@ -1,12 +1,18 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const filebase = require('../lib/storage/filebase');
 const r2 = require('../lib/storage/r2');
 
-// idempotent, retry-safe garbage collection for all 8
-// cleanup targets. NEVER touches blockchain_certificate_records, blockchain_transactions,
-// or PostgreSQL certificate/revocation history — this file has no code
-// path that deletes rows from those tables or from certificates/certificate_versions/
-// certificate_revocations.
+// Idempotent, retry-safe garbage collection for all 8 cleanup targets. NEVER touches
+// blockchain_certificate_records, blockchain_transactions, or PostgreSQL
+// certificate/revocation history: this file has no code path that deletes rows from
+// those tables or from certificates/certificate_versions/certificate_revocations.
 const GC_WINDOW_MS = 48 * 60 * 60 * 1000; // revocation-triggered cleanup
 const SHARED_PAYLOAD_WINDOW_MS = 72 * 60 * 60 * 1000; // recruiter shared-data cleanup
 const MAX_CLEANUP_ATTEMPTS = 5;
@@ -70,7 +76,7 @@ async function scheduleBulkPdfCleanup(bulkIssuanceBatchId, completedAt) {
 }
 
 // Called when a credential_requests row's delivered payload is created (ConsentService.
-// approveCredentialRequest) — exactly 72h from delivery.
+// approveCredentialRequest): exactly 72h from delivery.
 async function scheduleSharedPayloadCleanup(storageObjectId, deliveredAt) {
   await prisma.cleanup_jobs.create({
     data: {
@@ -89,8 +95,8 @@ function isNotFoundError(err) {
 
 async function processOneCleanupJob(job) {
   const storageObject = await prisma.storage_objects.findUnique({ where: { id: job.target_id } });
-  // Idempotent: already cleaned up, or the row is gone entirely —
-  // either way there is nothing left to delete, and that is success, not failure.
+  // Idempotent: already cleaned up, or the row is gone entirely. Either way there is
+  // nothing left to delete, and that is success, not failure.
   if (!storageObject || storageObject.status === 'DELETED' || storageObject.status === 'UNPINNED') {
     return;
   }
@@ -100,8 +106,8 @@ async function processOneCleanupJob(job) {
     const version = artifact ? await prisma.certificate_versions.findUnique({ where: { id: artifact.certificate_version_id } }) : null;
     const certificate = version ? await prisma.certificates.findUnique({ where: { id: version.certificate_id } }) : null;
     if (!certificate) {
-      // The owning certificate is gone (shouldn't happen — certificates are never
-      // deleted — but defensively idempotent rather than crashing on an orphan).
+      // The owning certificate is gone (shouldn't happen, certificates are never
+      // deleted, but defensively idempotent rather than crashing on an orphan).
       await prisma.storage_objects.update({ where: { id: storageObject.id }, data: { status: 'UNPINNED' } });
       return;
     }
@@ -132,7 +138,7 @@ async function processOneCleanupJob(job) {
 
 // Dispatched by GARBAGE_COLLECTION background jobs (lib/jobProcessor.js). Processes
 // every due cleanup_jobs row. A failed step increments attempts and records
-// error_message, staying QUEUED for retry on the next run, up to MAX_CLEANUP_ATTEMPTS —
+// error_message, staying QUEUED for retry on the next run, up to MAX_CLEANUP_ATTEMPTS;
 // beyond that it's marked FAILED terminally rather than retried forever.
 async function runGarbageCollection(limit = 50) {
   const dueJobs = await prisma.cleanup_jobs.findMany({

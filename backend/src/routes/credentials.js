@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const express = require('express');
 
 const prisma = require('../lib/prisma');
@@ -12,51 +19,42 @@ const AppError = require('../utils/AppError');
 
 const router = express.Router();
 
-// Budgets per API client. /zkp is far tighter than the others — real PLONK proof
-// generation measured 30-90s of CPU time live (ZKPService.js), so 10/5min bounds the
-// worst case to roughly one proof running at a time per client rather than a queue an
-// abusive/compromised client could pile onto indefinitely. /vc and /vp are fast,
-// synchronous DB-backed operations — 60/min matches the public verification endpoint's
-// own per-IP budget (verificationRateLimit.js).
+// Budgets per API client. /zkp is far tighter than the others since real PLONK proof
+// generation is CPU-expensive (ZKPService.js), so 10/5min bounds the worst case to
+// roughly one proof at a time per client. /vc and /vp are fast, synchronous DB-backed
+// operations, so 60/min matches the public verification endpoint's own per-IP budget
+// (verificationRateLimit.js).
 const verificationLimit = createPartnerRateLimit('partner-verification', 60 * 1000, 60);
 const vcLimit = createPartnerRateLimit('partner-vc', 60 * 1000, 60);
 const vpLimit = createPartnerRateLimit('partner-vp', 60 * 1000, 60);
 const zkpLimit = createPartnerRateLimit('partner-zkp', 5 * 60 * 1000, 10);
 
-// Every partner endpoint requires an already-GRANTED
-// consent_records row for (studentId, this API client) whose approved set covers what's
-// requested — never widened. HOW that consent_records row first gets GRANTED for an
-// API-client-initiated (as opposed to recruiter-initiated) relationship is not specified
-// anywhere in the exact M8 route list —
-// a known open gap. These endpoints correctly enforce the invariant once a consent
-// record exists; they do not invent the missing grant mechanism.
+// Every partner endpoint requires an already-GRANTED consent_records row for
+// (studentId, this API client) whose approved set covers what's requested, never
+// widened. These endpoints enforce that invariant once a consent record exists; how
+// that record first gets GRANTED for an API-client-initiated relationship (as opposed
+// to recruiter-initiated) is a known open gap, not something these routes solve.
 async function requireGrantedConsent(studentId, apiClientId) {
   const consent = await prisma.consent_records.findFirst({
     where: { student_id: studentId, api_client_id: apiClientId, status: 'GRANTED' },
     orderBy: { granted_at: 'desc' },
   });
   if (!consent) {
-    // No internal repo/doc reference in this message — it's returned directly to
+    // No internal repo/doc reference in this message: it's returned directly to
     // external partner API callers, who have no access to this repository.
     throw new AppError('CONSENT_REQUIRED', 'No granted consent exists for this student and API client.', 403);
   }
   return consent;
 }
 
-// "Issuance, bulk issuance, partner VC/VP/ZKP requests and other explicitly
-// marked mutations accept" an Idempotency-Key header, "a repeated key returns the
-// original operation result instead of creating duplicate logical operations." These
-// three routes are synchronous (no queued job the way certificate issuance uses), so
-// there's no natural row to key this off of the way CertificateService/BulkIssuanceService
-// do — reusing the existing `background_jobs` table (with the already-present
-// VC_GENERATION/VP_GENERATION/ZKP_GENERATION job_type enum values and the
-// `uq_background_job_idempotency_global` unique index, both already in the schema for
-// exactly the institution_id-IS-NULL case) as a plain idempotency-record store avoids a
-// schema change (the project's locked rule against editing the frozen schema file) —
-// job_type is restricted to
-// ('CERTIFICATE_ISSUANCE','BULK_CERTIFICATE_ISSUANCE','GARBAGE_COLLECTION') in
-// jobProcessor.js's own claim query, so a row created here in COMPLETED status is never
-// picked up by the background processor.
+// Partner VC/VP/ZKP requests accept an Idempotency-Key header: a repeated key returns
+// the original result instead of creating a duplicate operation. These routes are
+// synchronous (no queued job), so there's no natural row to key off of the way
+// CertificateService/BulkIssuanceService do. Reuses the existing background_jobs table
+// (VC_GENERATION/VP_GENERATION/ZKP_GENERATION job_type values, already in the schema)
+// as a plain idempotency-record store instead of a schema change. jobProcessor.js's own
+// claim query is restricted to the certificate/bulk/garbage-collection job types, so a
+// row created here is never picked up by the background processor.
 async function checkPartnerIdempotency(jobType, idempotencyKey, fingerprint) {
   if (!idempotencyKey) return null;
   const existing = await prisma.background_jobs.findFirst({
@@ -189,12 +187,11 @@ router.post('/vp', requireApiClientScope('REQUEST_VERIFIABLE_PRESENTATION'), vpL
   }
 });
 
-// real PLONK proof generation, synchronous within the request rather than a
-// queued job (no polling endpoint exists for an async result; measured 30-90s live).
-// `statement` carries only PUBLIC values (the threshold/expected value being proven
-// against) — the actual private claim value is re-derived server-side from the
-// certificate's own source academic record, never accepted from the caller (that would
-// defeat the purpose of the proof).
+// Real PLONK proof generation, synchronous within the request rather than a queued
+// job (no polling endpoint exists for an async result). statement carries only PUBLIC
+// values (the threshold/expected value being proven against); the actual private claim
+// value is re-derived server-side from the certificate's own source academic record,
+// never accepted from the caller.
 router.post('/zkp', requireApiClientScope('REQUEST_ZKP_PROOF'), zkpLimit, async (req, res, next) => {
   try {
     const { studentId, circuitIdentifier, statement } = req.body || {};

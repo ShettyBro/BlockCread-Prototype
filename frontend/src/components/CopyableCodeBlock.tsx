@@ -1,6 +1,13 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useState } from "react";
 
-// A dark, monospace, copy-to-clipboard code block — the same pattern most API-partner
+// A dark, monospace, copy-to-clipboard code block: the same pattern most API-partner
 // dashboards use to show a working sample request right next to a freshly generated key,
 // so an integrator can copy-paste it instead of guessing the request shape.
 export function CopyableCodeBlock({ code, label }: { code: string; label?: string }) {

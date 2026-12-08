@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const { hashPassword } = require('../lib/password');
 const { generateTempPassword } = require('../lib/idGen');
@@ -5,13 +12,13 @@ const { recordAudit } = require('../lib/audit');
 const registry = require('../lib/blockchain/registry');
 const AppError = require('../utils/AppError');
 
-// Additive, SUPER_ADMIN-only endpoints backing a real
-// platform dashboard: listing institutions/recruiters that already exist (previously only
-// creatable, never browsable), suspending/re-activating them, resetting a login's
-// password, and read-only platform metrics/audit/system-status. No schema change — every
-// field read below already exists; `institutions.status`/`recruiters.status` moving off
-// 'ACTIVE' already blocks login for every user under that tenant via authService's
-// existing resolveUserRole checks, so "revoke an institution" is exactly that toggle.
+// Additive, SUPER_ADMIN-only endpoints backing a real platform dashboard: listing
+// institutions/recruiters that already exist (previously only creatable, never
+// browsable), suspending/re-activating them, resetting a login's password, and
+// read-only platform metrics/audit/system-status. No schema change: every field read
+// below already exists. institutions.status/recruiters.status moving off 'ACTIVE'
+// already blocks login for every user under that tenant via authService's existing
+// resolveUserRole checks, so "revoke an institution" is exactly that toggle.
 
 const SETTABLE_STATUSES = ['ACTIVE', 'SUSPENDED', 'DISABLED'];
 const ISSUED_CERT_STATUSES = ['ISSUED', 'VALID', 'REVOKED'];
@@ -110,8 +117,8 @@ async function setInstitutionStatus(institutionId, status, actorUserId, req) {
   });
 
   // status != 'ACTIVE' already blocks login for this institution's whole user base via
-  // authService.resolveUserRole — but a user who is *currently mid-session* keeps their
-  // still-valid access token for up to 15 minutes. Revoking sessions here closes that gap
+  // authService.resolveUserRole, but a user currently mid-session keeps their still-valid
+  // access token for up to 15 minutes. Revoking sessions here closes that gap
   // immediately rather than waiting for natural token expiry.
   if (status !== 'ACTIVE') {
     const userIds = await prisma.institution_users.findMany({
@@ -171,8 +178,8 @@ async function setRecruiterStatus(recruiterId, status, actorUserId, req) {
 }
 
 // Resets any platform login's password (institution admin, recruiter HR user, student,
-// etc.) — same mechanics as a self-service password change (revokes every
-// active session), except admin-triggered and forcing a reset on next login.
+// etc.): same mechanics as a self-service password change (revokes every active
+// session), except admin-triggered and forcing a reset on next login.
 async function resetUserPassword(userId, actorUserId, req) {
   const user = await prisma.users.findUnique({ where: { id: userId } });
   if (!user) throw new AppError('RESOURCE_NOT_FOUND', 'User not found.', 404);
@@ -272,14 +279,12 @@ async function getRecentAuditLog(limit = 50) {
   }));
 }
 
-// Real, provider-neutral health signals only — database connectivity/latency, blockchain
+// Real, provider-neutral health signals only: database connectivity/latency, blockchain
 // RPC reachability, and this Node process's own uptime/memory. Deliberately does not call
-// any AWS-specific API (CloudWatch, EB health, etc.) even though the current deployment
-// happens to be on AWS: the project's locked Deployment Portability rule requires the
-// application to stay host-neutral, and an AWS SDK dependency here would violate that.
-// Infrastructure-
-// level metrics (instance CPU/memory, EB environment health) are available for free,
-// zero-code, in the AWS Elastic Beanstalk console itself — that's the right place for them.
+// any cloud-provider-specific API, since this application is meant to stay host-neutral
+// and deployable across any Docker-compatible host. Infrastructure-level metrics
+// (instance CPU/memory, host environment health) are available for free, zero-code, in
+// the hosting platform's own console instead.
 async function getSystemStatus() {
   const dbStart = Date.now();
   let database = { reachable: false, latencyMs: null };

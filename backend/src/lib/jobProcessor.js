@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const crypto = require('crypto');
 const prisma = require('./prisma');
 const ArtifactService = require('../services/ArtifactService');
@@ -5,28 +12,26 @@ const SelfVerificationService = require('../services/SelfVerificationService');
 const BulkIssuanceService = require('../services/BulkIssuanceService');
 const GCService = require('../services/GCService');
 
-// M5/M7: PostgreSQL-backed lease-based job processing,
-// co-located in the same process as Express (no separate worker container/Redis/queue).
-// Transient failures retry up to 3 times; integrity failures (a signature/
-// hash/artifact mismatch) are NOT retried and block activation immediately.
+// PostgreSQL-backed lease-based job processing, co-located in the same process as
+// Express (no separate worker container/Redis/queue). Transient failures retry up to
+// 3 times; integrity failures (a signature/hash/artifact mismatch) are NOT retried and
+// block activation immediately.
 //
-// CERTIFICATE_ISSUANCE is live-verified end-to-end via a synthetic-but-realistic
-// certificate, since a *real* institution issuance is still blocked on catalog data.
-// BULK_CERTIFICATE_ISSUANCE reuses the exact same
-// per-item pipeline (BulkIssuanceService.processOneItem -> ArtifactService ->
-// SelfVerificationService) bounded by WORKER_CONCURRENCY, so it inherits the same
-// live-verified crypto/storage/blockchain path; only the batch-orchestration logic itself
+// BULK_CERTIFICATE_ISSUANCE reuses the exact same per-item pipeline
+// (BulkIssuanceService.processOneItem -> ArtifactService -> SelfVerificationService)
+// bounded by WORKER_CONCURRENCY, so it inherits the same crypto/storage/blockchain
+// path as single-certificate issuance. Only the batch-orchestration logic itself
 // (selection, per-item failure isolation, Merkle batching) is new and not yet
 // live-tested against real chain/storage credentials.
 
 const WORKER_ID = `${process.pid}-${crypto.randomUUID()}`;
 const POLL_INTERVAL_MS = 5000;
 const MAX_RETRY_ATTEMPTS = 3;
-// GARBAGE_COLLECTION has no natural per-event trigger the way
-// CERTIFICATE_ISSUANCE does (a user action) — it must run periodically. Rather than
-// adding an external scheduler (forbidden — single container only), the
-// processor's own poll loop self-schedules a new GARBAGE_COLLECTION background_jobs row
-// once the previous one is no longer QUEUED/RUNNING and this interval has elapsed.
+// GARBAGE_COLLECTION has no natural per-event trigger the way CERTIFICATE_ISSUANCE
+// does (a user action): it must run periodically. An external scheduler is not an
+// option here (single container only), so the processor's own poll loop self-schedules a
+// new GARBAGE_COLLECTION background_jobs row once the previous one is no longer
+// QUEUED/RUNNING and this interval has elapsed.
 const GC_INTERVAL_MS = 5 * 60 * 1000;
 
 function leaseSeconds() {
@@ -37,9 +42,9 @@ function workerConcurrency() {
   return Number(process.env.WORKER_CONCURRENCY) || 2;
 }
 
-// Atomically claims up to `limit` jobs: either QUEUED, or RUNNING with an expired lease
-// (a stale job from a container restart). FOR UPDATE SKIP LOCKED
-// keeps this safe even if WORKER_CONCURRENCY runs multiple claims concurrently in-process.
+// Atomically claims up to the given limit of jobs: either QUEUED, or RUNNING with an expired
+// lease (a stale job from a container restart). FOR UPDATE SKIP LOCKED keeps this
+// safe even if WORKER_CONCURRENCY runs multiple claims concurrently in-process.
 async function claimJobs(limit) {
   return prisma.$queryRaw`
     UPDATE background_jobs
@@ -65,11 +70,10 @@ async function claimJobs(limit) {
 }
 
 // Distinguishes retryable transient failures from integrity failures that must block
-// immediately without retry. Errors thrown with
-// `err.integrityFailure = true` (e.g. artifact-too-large, signature mismatch) are
-// treated as non-retryable; everything else (network/storage errors) is transient.
-// Deterministic failures (re-running the exact same inputs would fail identically) must
-// never be retried, and /.
+// immediately without retry. Errors thrown with err.integrityFailure = true (e.g.
+// artifact-too-large, signature mismatch) are treated as non-retryable; everything
+// else (network/storage errors) is transient. Deterministic failures (re-running the
+// exact same inputs would fail identically) must never be retried.
 const NON_RETRYABLE_CODES = new Set(['CERTIFICATE_ARTIFACT_TOO_LARGE']);
 
 async function completeJobFailure(job, err) {
@@ -90,12 +94,12 @@ async function completeJobFailure(job, err) {
     },
   });
 
-  // BULK_CERTIFICATE_ISSUANCE has no single certificateVersionId of its own — per-item
+  // BULK_CERTIFICATE_ISSUANCE has no single certificateVersionId of its own. Per-item
   // failures are handled entirely inside BulkIssuanceService.processBulkIssuance, which
-  // never rethrows for an individual student's failure. Reaching this catch
-  // for a bulk job means processBulkIssuance itself threw, i.e. something outside the
-  // per-item pipeline broke (e.g. the batch row was missing) — there is no single
-  // certificate to mark FAILED.
+  // never rethrows for an individual student's failure. Reaching this catch for a bulk
+  // job means processBulkIssuance itself threw (something outside the per-item pipeline
+  // broke, e.g. the batch row was missing), so there's no single certificate to mark
+  // FAILED.
   if (isIntegrityFailure && job.job_type === 'CERTIFICATE_ISSUANCE') {
     await prisma.certificate_versions.update({
       where: { id: job.payload.certificateVersionId },
@@ -111,11 +115,10 @@ async function processCertificateIssuanceJob(job) {
     data: { status: 'ISSUED' },
   });
 
-  // certificate is never shown as VALID until self-verification
-  // passes. Runs in the same job/attempt — a transient self-verification failure here
-  // throws un-flagged (retryable), an integrity failure throws with
-  // err.integrityFailure = true (non-retryable, already sets certificate_versions to
-  // FAILED internally).
+  // The certificate is never shown as VALID until self-verification passes. Runs in
+  // the same job/attempt: a transient self-verification failure here throws
+  // un-flagged (retryable), an integrity failure throws with err.integrityFailure =
+  // true (non-retryable, already sets certificate_versions to FAILED internally).
   await SelfVerificationService.selfVerify(job.payload.certificateVersionId);
 }
 
@@ -185,9 +188,9 @@ function startProcessorLoop() {
 }
 
 // Graceful-shutdown hook (SIGTERM/SIGINT, see src/index.js): stops scheduling new poll
-// cycles and waits for whichever pollOnce call is currently in flight — each already-
-// claimed job's own DB transaction/lease still governs its own atomicity, but letting an
-// in-flight cycle finish avoids leaving a job's lease held right up to its expiry for no
+// cycles and waits for whichever pollOnce call is currently in flight. Each already-
+// claimed job's own DB transaction/lease still governs its own atomicity, but letting
+// an in-flight cycle finish avoids holding a job's lease right up to its expiry for no
 // reason on an ordinary container restart.
 async function stopProcessorLoop() {
   if (pollIntervalHandle) {

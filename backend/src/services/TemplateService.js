@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const sharp = require('sharp');
 const prisma = require('../lib/prisma');
 const { recordAudit } = require('../lib/audit');
@@ -8,25 +15,21 @@ const { artifactHash } = require('../lib/crypto/hash');
 
 const VERIFICATION_FIELD_TYPES = ['QR_CODE', 'CERTIFICATE_ID'];
 
-// "PNG only, maximum file size: 2 MB, explicit minimum and maximum
-// pixel dimensions, controlled A4 portrait or A4 landscape aspect ratio, original template
-// resolution preserved for final PDF rendering." never gives the exact min/max pixel
-// numbers, and (also Locked) never lists an endpoint for this upload at all — a real
-// contradiction between two locked sections. Resolving it per the project's own gap
-// process: the endpoint below is the minimum reasonable addition needed to satisfy it,
-// and these two bounds are the minimum reasonable numbers to satisfy "explicit minimum
-// and maximum pixel dimensions" — generous enough to comfortably cover common print
-// resolutions (a 300 DPI A4 page is ~2480x3508) while
-// still rejecting degenerate uploads (a 1x1 pixel image, or a pathological multi-megapixel
-// decompression-bomb-style PNG that would also blow past the 2MB cap in practice anyway).
+// Template background requirements: PNG only, maximum file size 2 MB, explicit minimum
+// and maximum pixel dimensions, controlled A4 portrait or landscape aspect ratio,
+// original resolution preserved for final PDF rendering. These two bounds are chosen
+// to comfortably cover common print resolutions (a 300 DPI A4 page is ~2480x3508)
+// while still rejecting degenerate uploads (a 1x1 pixel image, or a pathological
+// multi-megapixel decompression-bomb-style PNG that would also blow past the 2MB cap
+// in practice anyway).
 const MAX_BACKGROUND_BYTES = 2 * 1024 * 1024;
 const MIN_BACKGROUND_DIMENSION_PX = 600;
 const MAX_BACKGROUND_DIMENSION_PX = 6000;
 
-// PNG storage itself is M5 — this milestone only scaffolds template
-// metadata + field/group structure. Field-count and QR+ID-group rules are enforced by
-// the DB's own triggers (trg_validate_active_template_structure,
-// trg_validate_template_field_reference) on activation, not duplicated here.
+// This only scaffolds template metadata + field/group structure. Field-count and
+// QR+ID-group rules are enforced by the DB's own triggers
+// (trg_validate_active_template_structure, trg_validate_template_field_reference) on
+// activation, not duplicated here.
 async function createTemplate(institutionId, payload, actorUserId, req) {
   const { name, description, category, certificateTypeId, widthPx, heightPx, orientation, fields } = payload || {};
   if (!name || !widthPx || !heightPx || !orientation) {
@@ -67,11 +70,11 @@ async function createTemplate(institutionId, payload, actorUserId, req) {
 
       for (const field of fields) {
         const isVerificationField = VERIFICATION_FIELD_TYPES.includes(field.fieldType);
-        // The frozen schema has no dedicated column for a MANUAL text field's fixed
-        // value (only `data_source` for DATA_BOUND fields) — a real -vs-SQL gap.
-        // `formatting` JSONB already exists in the frozen schema as an extensible
-        // metadata bucket, so a manual value is stored there rather than inventing a
-        // new column. ArtifactService/PreviewService read it back the same way.
+        // The schema has no dedicated column for a MANUAL text field's fixed value
+        // (only data_source for DATA_BOUND fields). The formatting JSONB column
+        // already exists as an extensible metadata bucket, so a manual value is
+        // stored there rather than inventing a new column. ArtifactService/
+        // PreviewService read it back the same way.
         const isManualText = field.fieldType === 'TEXT' && field.inputMode === 'MANUAL';
         await tx.template_fields.create({
           data: {
@@ -126,13 +129,12 @@ async function createTemplate(institutionId, payload, actorUserId, req) {
   return template;
 }
 
-// Additive: a DRAFT
-// template's field layout stays editable up to activation ("Activated templates are
-// immutable... editing an activated template creates a new version" — by contrast, a
-// DRAFT one isn't described as one-shot), but createTemplate only ever accepted the full
-// field set once, at creation, with no way to revise it afterward. Nothing references
-// template_fields.id, and template_groups is only referenced by template_fields.group_id
-// (RESTRICT) — both leaf-safe to delete and recreate for a template that was never
+// Additive: a DRAFT template's field layout stays editable up to activation (activated
+// templates are immutable; editing one creates a new version), but createTemplate only
+// ever accepted the full field set once, at creation, with no way to revise it
+// afterward. Nothing references template_fields.id, and template_groups is only
+// referenced by template_fields.group_id (RESTRICT), both leaf-safe to delete and
+// recreate for a template that was never
 // activated/issued against, which trg_prevent_active_template_field_changes already
 // guarantees at the DB level (an ACTIVE template rejects this the same way it rejects
 // patchTemplate's column changes).
@@ -203,10 +205,10 @@ async function replaceFields(institutionId, templateId, fields, actorUserId, req
   return getOwnedTemplate(institutionId, templateId);
 }
 
-// Additive — templates were create-only from the
-// institution's own portal, with no way to browse what already exists (DRAFT or ACTIVE).
-// Real gap: an institution had no way to resume an in-progress DRAFT design, or to pick
-// an ACTIVE design by name rather than pasting a raw ID.
+// Additive: templates were create-only from the institution's own portal, with no way
+// to browse what already exists (DRAFT or ACTIVE). An institution had no way to resume
+// an in-progress DRAFT design, or to pick an ACTIVE design by name rather than pasting
+// a raw ID.
 async function listTemplates(institutionId) {
   return prisma.certificate_templates.findMany({
     where: { institution_id: institutionId },
@@ -214,7 +216,7 @@ async function listTemplates(institutionId) {
   });
 }
 
-// Additive — resuming a DRAFT design in the editor needs its already-saved fields, not
+// Additive: resuming a DRAFT design in the editor needs its already-saved fields, not
 // just the template row itself.
 async function getOwnedTemplateWithFields(institutionId, templateId) {
   const template = await getOwnedTemplate(institutionId, templateId);
@@ -222,7 +224,7 @@ async function getOwnedTemplateWithFields(institutionId, templateId) {
   return { ...template, fields };
 }
 
-// Additive — resuming a DRAFT needs to show the *real* uploaded background (not a
+// Additive: resuming a DRAFT needs to show the real uploaded background (not a
 // preview with sample data baked in) so the editor canvas matches what a fresh upload
 // looks like. Same short-lived signed-URL pattern already used for the verification
 // WebP (R2 objects are private, never a direct public URL).
@@ -284,7 +286,7 @@ async function patchTemplate(institutionId, templateId, { name, description, cat
 
 // the institution's uploaded certificate background. Only DRAFT templates are
 // mutable (trg_prevent_active_template_mutation enforces this at the DB level for
-// storage_object_id specifically, same as every other template column — see that
+// storage_object_id specifically, same as every other template column: see that
 // trigger's exact column list). Reuses the storage_objects/R2 pattern already established
 // by ArtifactService.js (upsert on the deterministic object key, so a retried upload for
 // the same template is idempotent rather than hitting a unique-constraint error).
@@ -325,7 +327,7 @@ async function uploadBackground(institutionId, templateId, pngBuffer, actorUserI
 
   // Controlled A4 portrait/landscape aspect ratio: reuses the template's own
   // aspect_ratio + aspect_ratio_tolerance columns (set from widthPx/heightPx at template
-  // creation) rather than inventing a second, separate tolerance value — the uploaded
+  // creation) rather than inventing a second, separate tolerance value: the uploaded
   // image must match the shape the institution already declared for this template.
   const imageAspectRatio = width / height;
   const templateAspectRatio = Number(template.aspect_ratio);
@@ -419,12 +421,12 @@ async function activateTemplate(institutionId, templateId, actorUserId, req) {
   return updated;
 }
 
-// Additive — an ACTIVE design had no way to be taken out
-// of issuance rotation short of deleting it outright (which DRAFT-only deleteTemplate
-// won't do for an ACTIVE design anyway). ARCHIVED is a real, already-defined
-// template_status value with nothing wired up to reach it. trg_prevent_active_template_
-// mutation only guards storage_object_id/dimensions/orientation/category/name while
-// status = ACTIVE — it never guards `status` itself, so this transition is safe.
+// Additive: an ACTIVE design had no way to be taken out of issuance rotation short of
+// deleting it outright (which DRAFT-only deleteTemplate won't do for an ACTIVE design
+// anyway). ARCHIVED is a real, already-defined template_status value with nothing
+// wired up to reach it. trg_prevent_active_template_mutation only guards
+// storage_object_id/dimensions/orientation/category/name while status = ACTIVE; it
+// never guards status itself, so this transition is safe.
 // certificateService.createCertificateVersionRecord only ever selects status: 'ACTIVE'
 // templates, so archiving one already stops new issuance against it with no separate
 // guard needed. Reactivating (ARCHIVED -> ACTIVE) is allowed back the same way.
@@ -451,11 +453,11 @@ async function setTemplateArchived(institutionId, templateId, archived, actorUse
   return updated;
 }
 
-// Additive — only DRAFT designs are deletable, for the
-// same reason only DRAFT designs are mutable at all (trg_prevent_active_template_mutation):
+// Additive: only DRAFT designs are deletable, for the same reason only DRAFT designs
+// are mutable at all (trg_prevent_active_template_mutation):
 // issuance only ever runs against an ACTIVE template (CertificateService.
 // createCertificateVersionRecord requires status: 'ACTIVE'), so a template that has never
-// left DRAFT can never have a certificate_versions row referencing it — making a real
+// left DRAFT can never have a certificate_versions row referencing it, making a real
 // delete (row + R2 background object) always safe, with no risk of hitting the
 // ON DELETE RESTRICT FKs an ACTIVE/ARCHIVED template's history would have.
 async function deleteTemplate(institutionId, templateId, actorUserId, req) {

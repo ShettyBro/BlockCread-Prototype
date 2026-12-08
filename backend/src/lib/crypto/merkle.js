@@ -1,10 +1,16 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const { ethers } = require('ethers');
 
 // OpenZeppelin MerkleProof-compatible sorted-pair tree.
-// For two `bytes32` static arguments, Solidity's `ABI.encode` and `ABI.encodePacked`
-// produce identical output (plain 32+32 byte concatenation — no dynamic-type offset
-// table is needed for static types) — verified against ethers.js before
-// relying on it.
+// For two bytes32 static arguments, Solidity's ABI.encode and ABI.encodePacked
+// produce identical output (plain 32+32 byte concatenation, no dynamic-type offset
+// table needed for static types): verified against ethers.js before relying on it.
 
 function toBuffer32(value) {
   const buf = Buffer.isBuffer(value) ? value : Buffer.from(ethers.getBytes(value));
@@ -16,7 +22,7 @@ function toBuffer32(value) {
 
 // leaf = Keccak-256(ABI.encode(bytes32(credential_hash), bytes32(certificate_id_hash)))
 // credentialHash: 32-byte Buffer or 0x-hex string. certificateIdHash: 32-byte Buffer
-// (raw SHA-256(UTF-8(certificate_id)) — see lib/crypto/hash.js certIdHashBytes).
+// (raw SHA-256(UTF-8(certificate_id)); see lib/crypto/hash.js certIdHashBytes).
 function leaf(credentialHash, certificateIdHash) {
   const credHashBuf = toBuffer32(credentialHash);
   const certIdHashBuf = toBuffer32(certificateIdHash);
@@ -24,7 +30,7 @@ function leaf(credentialHash, certificateIdHash) {
   return Buffer.from(ethers.getBytes(ethers.keccak256(packed)));
 }
 
-// parent = Keccak-256(ABI.encodePacked(min(left,right), max(left,right))) — sorted,
+// parent = Keccak-256(ABI.encodePacked(min(left,right), max(left,right))): sorted,
 // commutative. Odd node is promoted unchanged, never duplicated.
 function parent(left, right) {
   const l = toBuffer32(left);
@@ -34,9 +40,9 @@ function parent(left, right) {
   return Buffer.from(ethers.getBytes(ethers.keccak256(packed)));
 }
 
-// Builds the full tree level-by-level from already-sorted leaves (:
-// certificates must be sorted lexicographically by 10-char certificate ID by the caller
-// before leaf construction — this function does not re-sort, it only hashes).
+// Builds the full tree level-by-level from already-sorted leaves. Certificates must be
+// sorted lexicographically by 10-char certificate ID by the caller before leaf
+// construction: this function does not re-sort, it only hashes.
 // Returns { root, levels } where levels[0] is the leaf array and levels[last] is [root].
 function buildTree(sortedLeaves) {
   if (sortedLeaves.length === 0) {
@@ -60,7 +66,7 @@ function buildTree(sortedLeaves) {
 }
 
 // Generates a proof (array of sibling hashes, no position needed since parent is
-// commutative/sorted) for the leaf at `index` in `levels` (as returned by buildTree).
+// commutative/sorted) for the leaf at index in levels (as returned by buildTree).
 function generateProof(levels, index) {
   const proof = [];
   let idx = index;
@@ -72,7 +78,7 @@ function generateProof(levels, index) {
       proof.push(nodes[siblingIndex]);
     }
     // If there's no sibling (odd node promoted unchanged), no proof element is added
-    // for this level — the node itself carries forward unchanged.
+    // for this level: the node itself carries forward unchanged.
     idx = Math.floor(idx / 2);
   }
   return proof;

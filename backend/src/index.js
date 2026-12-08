@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 // Local dev convenience only: .env lives at the repo root (one level above backend/),
 // not next to this file. In Docker/production the platform injects real env vars
 // directly and no .env file exists in the image, so this call safely no-ops.
@@ -15,11 +22,9 @@ const server = app.listen(PORT, () => {
   console.log(`BlockCred API listening on port ${PORT} (${process.env.NODE_ENV || 'development'})`);
 });
 
-// SIGTERM (container stop/restart, e.g. `docker stop`, orchestrator rolling deploy) and
-// SIGINT (Ctrl+C in local dev) otherwise hit Node's default disposition — immediate
-// termination, with no chance to drain in-flight HTTP requests or let the job
-// processor's current poll cycle finish (see jobProcessor.js's stopProcessorLoop for why
-// that matters even though each job's own lease/transaction is independently safe). Only
+// SIGTERM (container stop/restart) and SIGINT (Ctrl+C) otherwise hit Node's default
+// immediate termination, with no chance to drain in-flight HTTP requests or let the job
+// processor's current poll cycle finish (see jobProcessor.js's stopProcessorLoop). Only
 // one shutdown should ever run even if both signals arrive.
 let shuttingDown = false;
 function gracefulShutdown(signal) {
@@ -33,17 +38,12 @@ function gracefulShutdown(signal) {
   }, 10000);
   forceExitTimer.unref();
 
-  // server.close()'s callback only fires once every open socket closes — Node does not
-  // force-close idle keep-alive connections on its own, so a single client sitting on an
-  // idle keep-alive socket (a load balancer, an orchestrator's own HTTP healthcheck) can
-  // otherwise stall the callback past the container runtime's SIGKILL grace period,
-  // discovered only by actually running this in Docker and sending SIGTERM with a
-  // healthcheck-warmed connection present (docker stop hit SIGKILL, exit 137, this
-  // handler's own log line printed but process.exit(0) never ran). closeIdleConnections()
-  // (Node >=18.2) drops idle sockets immediately while still letting any in-flight
-  // request finish before its connection counts as closable. Stopping the job processor
-  // is run concurrently with the HTTP drain, not nested inside its callback, so a slow
-  // HTTP drain can never block draining the job processor (or vice versa).
+  // server.close()'s callback only fires once every open socket closes, and Node won't
+  // force-close idle keep-alive connections on its own: a load balancer or healthcheck
+  // sitting on one can stall this past the container's SIGKILL grace period.
+  // closeIdleConnections() (Node >=18.2) drops idle sockets immediately while still
+  // letting in-flight requests finish. Stopping the job processor runs concurrently
+  // with the HTTP drain, not nested inside it, so neither can block the other.
   server.closeIdleConnections();
   const httpClosed = new Promise((resolve) => {
     server.close((err) => {

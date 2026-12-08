@@ -1,8 +1,14 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 
-// Premium button treatment (gradient + inner highlight + brightness-based hover/active,
-// not just a flat fill) — technique pulled from 21st.dev's "Rich Button" reference,
-// adapted to BlockCred's own accent/gold tokens instead of Tailwind's palette.
+// Gradient + inner highlight + brightness-based hover/active styling, not just a flat
+// fill, built on BlockCred's own accent/gold tokens.
 type Variant = "primary" | "gold" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 

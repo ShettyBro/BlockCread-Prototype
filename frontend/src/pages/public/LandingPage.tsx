@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { Link } from "react-router-dom";
@@ -73,7 +80,7 @@ export default function LandingPage() {
       <AmbientGlow />
       <SiteHeader />
 
-      {/* Hero — two-column, left-aligned like a normal marketing site, not a centered slide */}
+      {/* Hero: two-column, left-aligned like a normal marketing site, not a centered slide */}
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-6 pt-20 pb-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:px-10 lg:pt-28 lg:pb-32">
         <div>
           <motion.p
@@ -157,7 +164,7 @@ export default function LandingPage() {
         <HeroVisual />
       </section>
 
-      {/* How it works — new section, real added content */}
+      {/* How it works */}
       <motion.section
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}

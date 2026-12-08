@@ -22,8 +22,8 @@
 BlockCred is a decentralized academic credential platform. Institutions issue
 cryptographically signed certificates that are anchored on an Ethereum-compatible
 blockchain (currently the Sepolia testnet; originally piloted on Polygon Amoy),
-stored on IPFS, and independently verifiable by anyone in seconds — without a phone
-call to the issuing institution and without trusting a single database that any admin
+stored on IPFS, and independently verifiable by anyone in seconds, with no phone
+call to the issuing institution and no need to trust a single database that any admin
 could quietly edit.
 
 Students keep every certificate they've earned in one place and decide exactly what to
@@ -35,26 +35,26 @@ example, "CGPA is above 7.5") without ever seeing the underlying record.
 Backend and frontend are fully implemented and integrated: real PostgreSQL database, real
 ECDSA signing, real blockchain anchoring, real IPFS/object storage, real zero-knowledge
 proofs, real multi-tenant role-based access control. This is a live-tested prototype, not
-a production-hardened, audited, enterprise-scale system — it currently runs on a testnet
+a production-hardened, audited, enterprise-scale system. It currently runs on a testnet
 blockchain, has no automated test suite, and hasn't had an independent security audit. A
 browser extension is planned but not yet started.
 
 ## Features
 
-- **Tamper-evident issuance** — every certificate is hashed, signed with the issuing
+- **Tamper-evident issuance**: every certificate is hashed, signed with the issuing
   institution's own ECDSA key, and anchored to a public blockchain record the moment
   it's issued. Nothing about a valid certificate can be silently altered afterward.
-- **Instant public verification** — anyone can check a certificate by ID or QR code and
+- **Instant public verification**: anyone can check a certificate by ID or QR code and
   get a straight answer, backed by a live re-check of the signature and the on-chain
   record, not a cached result.
-- **Zero-knowledge proofs** — a student can prove a specific claim (a minimum CGPA, a
+- **Zero-knowledge proofs**: a student can prove a specific claim (a minimum CGPA, a
   qualification match, an eligibility threshold) without revealing the full academic
   record, using real Circom/PLONK circuits.
-- **W3C Verifiable Credentials & Presentations** — standards-compliant VC/VP issuance
+- **W3C Verifiable Credentials and Presentations**: standards-compliant VC/VP issuance
   for interoperability with external verifier tooling.
-- **Consent-based sharing** — recruiters request specific fields or proofs; students
+- **Consent-based sharing**: recruiters request specific fields or proofs; students
   approve, reduce, or reject each request individually. Nothing is shared automatically.
-- **Four dedicated portals** — Institution, Student, Recruiter, and Platform Admin, each
+- **Four dedicated portals**: Institution, Student, Recruiter, and Platform Admin, each
   scoped to exactly what that role needs and nothing more.
 
 ## Architecture
@@ -75,7 +75,7 @@ browser extension is planned but not yet started.
                         └───────────────────────────────────────┘
 ```
 
-The backend runs as a single containerized process — the Express API and its
+The backend runs as a single containerized process. The Express API and its
 background job processor share one runtime, with no separate worker service or message
 queue.
 
@@ -88,7 +88,7 @@ queue.
 | Database | PostgreSQL |
 | Blockchain | Solidity smart contract on Ethereum Sepolia (EVM-compatible; originally Polygon Amoy), ethers.js |
 | Zero-knowledge proofs | Circom 2, snarkjs (PLONK) |
-| Storage | Filebase/IPFS (canonical certificate PDFs), Cloudflare R2 (everything else — S3-compatible API) |
+| Storage | Filebase/IPFS (canonical certificate PDFs), Cloudflare R2 (everything else, S3-compatible API) |
 | Auth | JWT access tokens with rotating refresh tokens, role-based access control |
 
 ## Project structure

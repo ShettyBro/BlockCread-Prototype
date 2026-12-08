@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const express = require('express');
 
 const VerificationService = require('../services/VerificationService');
@@ -19,9 +26,9 @@ router.get('/stats', async (req, res, next) => {
   }
 });
 
-// public endpoint, no auth. The browser extension uses this same endpoint.
+// Public endpoint, no auth. The browser extension uses this same endpoint.
 // Response never includes phone/email/student_identifier/raw academic record/VC/VP/ZKP
-// witnesses — VerificationService already only returns the safe subset.
+// witnesses: VerificationService already only returns the safe subset.
 router.get('/:certificateId', checkVerificationRateLimit, async (req, res, next) => {
   try {
     const outcome = await VerificationService.verifyCertificate(req.params.certificateId, 'PUBLIC_ID', req);

@@ -1,14 +1,15 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const APIClientService = require('../services/APIClientService');
 const AppError = require('../utils/AppError');
 
-// Partner APIs specify the exact paths and required scope per endpoint but never the
-// exact Bearer token encoding for API clients (unlike user JWTs, which have a fully
-// specified login/refresh flow). `Authorization: Bearer <clientId>:<clientSecret>`
-// is the minimum reasonable decision: it reuses the standard Bearer scheme already used
-// everywhere else in this codebase (middleware/authenticate.js) rather than inventing a
-// new header, and needs no new token-issuance endpoint beyond what admin/api-clients
-// already returns at creation/rotation time.
-//
+// API clients authenticate as Authorization: Bearer <clientId>:<clientSecret>, reusing
+// the same Bearer scheme as user JWTs instead of a new header.
 // requiredScope: a credential_scope enum value the caller's api_client_scopes must include.
 function requireApiClientScope(requiredScope) {
   return async function apiClientAuthMiddleware(req, res, next) {
@@ -30,9 +31,8 @@ function requireApiClientScope(requiredScope) {
         throw new AppError('AUTH_INVALID_CREDENTIALS', 'Invalid API client credentials.', 401);
       }
       if (!result.scopes.includes(requiredScope)) {
-        // This has a scope-specific error code for exactly this — using
-        // it instead of the generic FORBIDDEN lets a partner integrator distinguish "wrong
-        // scope granted" from every other authorization failure programmatically.
+        // Its own error code so a partner integrator can tell "wrong scope" apart
+        // from other auth failures, instead of a generic FORBIDDEN.
         throw new AppError('INSUFFICIENT_SCOPE', 'This API client is not granted the required scope.', 403);
       }
 

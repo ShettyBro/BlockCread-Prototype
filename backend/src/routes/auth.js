@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const express = require('express');
 
 const authService = require('../services/AuthService');
@@ -12,13 +19,10 @@ const router = express.Router();
 const REFRESH_COOKIE_NAME = 'blockcred_refresh';
 const REFRESH_COOKIE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
-// sameSite: 'none' (not 'strict') is required for the deployment architecture the
-// frontend actually uses — a Vercel-hosted frontend calling an AWS-hosted backend are
-// two different registrable domains, and 'strict' silently drops the cookie on every
-// cross-site request, breaking the refresh flow entirely with no visible error. 'none'
-// requires secure:true (already set) per the cookie spec. CORS_ORIGINS + this backend's
-// existing Access-Control-Allow-Credentials:true already restrict which origins can even
-// receive the cookie, so this isn't loosening who can use it, only where it's sent from.
+// sameSite: 'none' (not 'strict') because the frontend and backend are on different
+// registrable domains; 'strict' would silently drop the cookie on every cross-site
+// request with no visible error. CORS_ORIGINS + Access-Control-Allow-Credentials:true
+// already restrict which origins can use this cookie.
 function setRefreshCookie(res, token) {
   res.cookie(REFRESH_COOKIE_NAME, token, {
     httpOnly: true,

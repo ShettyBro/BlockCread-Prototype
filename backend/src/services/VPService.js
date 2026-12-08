@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const crypto = require('crypto');
 const prisma = require('../lib/prisma');
 const { canonicalBytes } = require('../lib/crypto/jcs');
@@ -9,20 +16,19 @@ const VCService = require('./VCService');
 const r2 = require('../lib/storage/r2');
 const AppError = require('../utils/AppError');
 
-// managed-holder VP, challenge-bound, 15-min TTL,
-// signed with the platform VP key rather than any institution key. Same ecdsa-jcs-2019
-// caveat as VCService.js applies here too.
+// Managed-holder VP, challenge-bound, 15-min TTL, signed with the platform VP key
+// rather than any institution key. Same ecdsa-jcs-2019 caveat as VCService.js applies
+// here too.
 const CHALLENGE_TTL_MS = 15 * 60 * 1000;
-// trg_validate_vp_context (DB trigger) rejects vp_requests.expires_at whenever it exceeds
-// the *database server's own* NOW + 15 minutes at INSERT time. Computing expiresAt from
-// this application's Date.now and persisting that same value is therefore only safe if
-// it lands comfortably under that DB-side boundary — any clock skew between the app host
-// and the database (routine even for well-synced NTP clocks, let alone a locally-run app
-// against a remote Neon instance) can otherwise make a genuinely fresh, correctly-issued
-// challenge spuriously rejected the moment it's used, since both timestamps are computed
-// independently, moments apart, right at the 15-minute boundary. A conservative safety
-// margin avoids the whole class of skew/latency-dependent flakiness (found via live
-// testing — trust but verify the DB clock, not just the application's own).
+// trg_validate_vp_context (DB trigger) rejects vp_requests.expires_at whenever it
+// exceeds the database server's own NOW + 15 minutes at INSERT time. Computing
+// expiresAt from this application's Date.now and persisting that same value is
+// therefore only safe if it lands comfortably under that DB-side boundary: any clock
+// skew between the app host and the database can otherwise make a genuinely fresh,
+// correctly-issued challenge spuriously rejected the moment it's used, since both
+// timestamps are computed independently, moments apart, right at the 15-minute
+// boundary. A conservative safety margin avoids the whole class of skew/latency-
+// dependent flakiness.
 const CHALLENGE_SAFETY_MARGIN_MS = 30 * 1000;
 
 function apiDomain() {
@@ -31,7 +37,7 @@ function apiDomain() {
 }
 
 // challenges are one-time, random, at least 32 characters, stored hashed.
-// The raw challenge is returned to the caller exactly once — only the hash persists.
+// The raw challenge is returned to the caller exactly once: only the hash persists.
 async function issueChallenge(apiClientId, studentId, credentialVersionId, domain) {
   if (!domain) {
     throw new AppError('VALIDATION_ERROR', 'domain is required.', 400);
@@ -55,10 +61,11 @@ async function issueChallenge(apiClientId, studentId, credentialVersionId, domai
 }
 
 // consentRecordId must reference an existing GRANTED consent_records row whose
-// approved_scopes already cover every entry in requestedScopes (trg_validate_vp_scope_request
-// enforces this — 's requested_scopes ⊆ approved_scopes ⊆ api_client_granted_scopes
-// chain). There's still an open gap on how that consent record itself gets created for
-// an API-client (as opposed to the fully-specified recruiter flow).
+// approved_scopes already cover every entry in requestedScopes
+// (trg_validate_vp_scope_request enforces the requested_scopes subset-of-approved_scopes
+// subset-of-api_client_granted_scopes chain). There's still an open gap on how that
+// consent record itself gets created for an API-client (as opposed to the
+// fully-specified recruiter flow).
 async function createVPRequest(
   apiClientId,
   studentId,
@@ -127,13 +134,12 @@ async function buildVPDocument(vpRequest, allowedClaims) {
   return { ...documentWithoutProof, proof: { ...proofConfig, proofValue } };
 }
 
-// the challenge is consumed atomically only when
-// this transaction commits, via the AFTER UPDATE trigger trg_consume_vp_challenge_once —
-// NOT by any application-level check beforehand. If two callers race to finalize VP
-// requests sharing the same verification_challenge_id, the trigger's
-// `UPDATE... WHERE consumed_at IS NULL` guarantees at most one UPDATE affects a row,
-// and the loser's transaction is rolled back by the RAISE EXCEPTION — never a
-// check-then-act race at the application layer.
+// The challenge is consumed atomically only when this transaction commits, via the
+// AFTER UPDATE trigger trg_consume_vp_challenge_once, not by any application-level
+// check beforehand. If two callers race to finalize VP requests sharing the same
+// verification_challenge_id, the trigger's UPDATE... WHERE consumed_at IS NULL
+// guarantees at most one UPDATE affects a row, and the loser's transaction is rolled
+// back by the RAISE EXCEPTION: never a check-then-act race at the application layer.
 async function finalizeVPRequest(vpRequestId, allowedClaims) {
   const vpRequest = await prisma.vp_requests.findUnique({ where: { id: vpRequestId } });
   if (!vpRequest) {
@@ -158,10 +164,10 @@ async function finalizeVPRequest(vpRequestId, allowedClaims) {
       });
     });
   } catch (err) {
-    // The challenge was already consumed (or expired) by a concurrent/earlier attempt —
+    // The challenge was already consumed (or expired) by a concurrent/earlier attempt:
     // this specific VP request loses the race. The R2 object we just uploaded is orphaned
-    // (harmless: VP_CACHE objects are never treated as source of truth, and R2 is
-    // delivery-layer only per ) but never referenced by any READY/VERIFIED row.
+    // (harmless: VP_CACHE objects are never treated as source of truth, R2 is
+    // delivery-layer only) but never referenced by any READY/VERIFIED row.
     await r2.deleteObject(process.env.R2_BUCKET, objectKey).catch(() => {});
     throw err;
   }
@@ -184,7 +190,7 @@ async function finalizeVPRequest(vpRequestId, allowedClaims) {
 }
 
 // storage_objects.institution_id is NOT NULL, but a GLOBAL_PLATFORM-scoped API client has
-// no institution_id of its own — falls back to the certificate's issuing institution
+// no institution_id of its own: falls back to the certificate's issuing institution
 // (the only institution meaningfully "associated" with this VP's content).
 async function resolveFallbackInstitutionId(vpRequest) {
   const version = await prisma.certificate_versions.findUnique({ where: { id: vpRequest.credential_version_id } });

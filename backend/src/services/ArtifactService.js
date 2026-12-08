@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const PDFService = require('./PDFService');
 const WebPService = require('./WebPService');
@@ -16,7 +23,7 @@ function sha256hexOf(str) {
   return crypto.createHash('sha256').update(str, 'utf8').digest('hex');
 }
 
-// orchestrates the full artifact pipeline for a
+// Orchestrates the full artifact pipeline for a
 // single certificate version: render PDF -> enforce 2MB limit -> render WebP -> compute
 // credential_hash -> institution ECDSA signature -> Filebase upload (PDF, canonical) ->
 // R2 upload (WebP) -> write storage_objects + certificate_artifacts rows -> anchor on the
@@ -39,7 +46,7 @@ async function processCertificateArtifacts(certificateVersionId) {
     specialization: snapshot.specialization,
     // student_identifier/semester are real certificate_snapshots columns
     // (SnapshotService.buildSnapshot already populates both) that were never actually
-    // surfaced to the renderer — a real, confirmed gap, not by design.
+    // surfaced to the renderer: a real, confirmed gap, not by design.
     student_identifier: snapshot.student_identifier,
     semester: snapshot.semester,
     cgpa: snapshot.cgpa !== null ? Number(snapshot.cgpa).toFixed(1) : undefined,
@@ -55,9 +62,9 @@ async function processCertificateArtifacts(certificateVersionId) {
 
   const qrPngBuffer = await QRService.generateQrPng(certificate.certificate_id);
 
-  // an institution-uploaded background (TemplateService.uploadBackground) is
-  // optional — a template can still be activated and issued against without one, in which
-  // case both renderers fall back to a blank page, exactly as before this was wired up.
+  // An institution-uploaded background (TemplateService.uploadBackground) is optional:
+  // a template can still be activated and issued against without one, in which case
+  // both renderers fall back to a blank page.
   let backgroundPngBuffer;
   if (template.storage_object_id) {
     const backgroundObject = await prisma.storage_objects.findUnique({ where: { id: template.storage_object_id } });
@@ -136,11 +143,10 @@ async function processCertificateArtifacts(certificateVersionId) {
 
     // R2: verification WebP (never the source of truth for validity).
     // upsert, not create: object_key is deterministic (institution+certificate ID), so a
-    // job retried after this transaction previously committed but a *later* step failed
+    // job retried after this transaction previously committed but a later step failed
     // (anchorOnChain, self-verification) would otherwise hit the (provider, bucket,
-    // object_key) unique constraint re-running from the top of this function — found via
-    // live testing against real infrastructure (a real ArtifactService.js retry produced
-    // exactly this P2002-equivalent failure). Same fix class as VCService's cache upsert.
+    // object_key) unique constraint re-running from the top of this function. Confirmed
+    // live against real infrastructure. Same fix class as VCService's cache upsert.
     const webpKey = `certificates/verification/${certificate.institution_id}/${certificate.certificate_id}.webp`;
     await r2.upload(process.env.R2_BUCKET, webpKey, webpBuffer, 'image/webp');
     const webpStorageObject = await tx.storage_objects.upsert({
@@ -171,7 +177,7 @@ async function processCertificateArtifacts(certificateVersionId) {
     });
 
     // Filebase: canonical PDF (source-of-truth decentralized artifact). Same
-    // retry-safety reasoning as the WebP upsert above — pdfKey is equally deterministic.
+    // retry-safety reasoning as the WebP upsert above: pdfKey is equally deterministic.
     const { key: pdfKey, cid } = await filebase.uploadCertificatePdf(
       process.env.FILEBASE_BUCKET || 'blockcred',
       certificate.certificate_id,
@@ -224,10 +230,9 @@ async function processCertificateArtifacts(certificateVersionId) {
     issuedAtDate,
   });
 
-  // M9: Poseidon commitments for ZKP-enabled claims, generated at issuance
-  // time. Best-effort — a commitment-generation failure never blocks a certificate
-  // from reaching VALID (same "delivery-layer failures don't invalidate certificates"
-  // reasoning; no trigger requires these rows to exist).
+  // Poseidon commitments for ZKP-enabled claims, generated at issuance time.
+  // Best-effort: a commitment-generation failure never blocks a certificate from
+  // reaching VALID; no trigger requires these rows to exist.
   await CommitmentService.generateCommitmentsForVersion(version.id).catch((err) => {
     console.error(`Commitment generation failed for certificate_version ${version.id}:`, err.message);
   });
@@ -235,14 +240,14 @@ async function processCertificateArtifacts(certificateVersionId) {
   return result;
 }
 
-// "anchorCertificate hash inputs" (exact formulas):
+// anchorCertificate hash inputs (exact formulas):
 //   certificateIdHash = SHA-256(UTF-8(certificate_id))
 //   institutionIdHash = SHA-256(UTF-8(institution.id::text))
 //   issuerKeyIdHash = SHA-256(UTF-8(institution_keys.key_id))
 //   artifactHash = the canonical (PDF) artifact_hash, decoded to bytes32
 // Idempotent: skips if a blockchain_certificate_records row already exists for this
 // version (e.g. a retried job after a transient chain failure) rather than re-anchoring
-// and wasting gas — the contract itself would also reject a duplicate anchor.
+// and wasting gas; the contract itself would also reject a duplicate anchor.
 async function anchorOnChain({ version, certificate, institution, issuerKey, credHash, artifactHash: pdfArtifactHash, issuedAtDate }) {
   const existing = await prisma.blockchain_certificate_records.findUnique({
     where: { certificate_version_id: version.id },
@@ -294,7 +299,7 @@ async function anchorOnChain({ version, certificate, institution, issuerKey, cre
         where: { id: txRow.id },
         data: { status: 'FAILED', error_message: String(err.message || err).slice(0, 2000) },
       });
-      throw err; // retryable by jobProcessor — a chain/network failure is transient
+      throw err; // retryable by jobProcessor: a chain/network failure is transient
     }
 
     txRow = await prisma.blockchain_transactions.update({

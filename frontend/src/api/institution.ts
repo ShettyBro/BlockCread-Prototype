@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { apiRequest, apiBaseUrl, getAccessToken, ApiClientError } from "./client";
 
 export type InstitutionStats = {
@@ -110,8 +117,8 @@ export type TemplateFieldInput = {
   required?: boolean;
   dataSource?: string;
   credentialFieldDefinitionId?: string;
-  // Persisted in template_fields.formatting JSONB — see backend TemplateService.js for
-  // why (the frozen schema has no dedicated column for a MANUAL field's fixed value).
+  // Persisted in template_fields.formatting JSONB: see backend TemplateService.js for
+  // why (the schema has no dedicated column for a MANUAL field's fixed value).
   manualText?: string;
 };
 
@@ -265,7 +272,7 @@ export const institutionApi = {
     apiRequest<{ url: string; expiresInSeconds: number }>(`/api/v1/institution/certificates/${certificateDbId}/view-image`, {
       method: "POST",
     }),
-  // Binary response, not JSON — apiRequest can't handle this, so this fetches and checks
+  // Binary response, not JSON: apiRequest can't handle this, so this fetches and checks
   // the auth/error envelope itself, same as apiRequest does, then hands back a Blob the
   // caller can push through a temporary <a download> to trigger a real file save.
   downloadCertificatePdf: async (certificateDbId: string): Promise<Blob> => {

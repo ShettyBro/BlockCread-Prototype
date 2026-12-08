@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import jsQR from "jsqr";
@@ -14,17 +21,16 @@ function extractCertificateId(raw: string): string {
     const match = url.pathname.match(/\/verify\/([^/]+)/);
     if (match) return decodeURIComponent(match[1]);
   } catch {
-    // not a URL — treat the raw scanned text as the certificate ID itself
+    // not a URL: treat the raw scanned text as the certificate ID itself
   }
   return raw.trim();
 }
 
 // Pure-JS decoding (jsQR, sampling video frames onto a canvas) rather than the native
-// Barcode Detection API — that API is still unsupported in a lot of real browsers
-// (most iOS Safari versions, several desktop browsers) and would otherwise skip asking
-// for the camera at all there. This works identically everywhere getUserMedia works, so
-// the camera permission prompt is always real (spec "request camera permission
-// correctly", never a fake/simulated one).
+// Barcode Detection API, which is still unsupported in a lot of real browsers (most
+// iOS Safari versions, several desktop browsers) and would otherwise skip asking for
+// the camera at all there. This works identically everywhere getUserMedia works, so
+// the camera permission prompt is always real, never a simulated one.
 export function QrScanner({ open, onClose, onDetected }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -46,7 +52,7 @@ export function QrScanner({ open, onClose, onDetected }: Props) {
         }
         streamRef.current = stream;
         // The <video>/<canvas> elements are always mounted while the modal is open (see
-        // render below) — never gated behind `permissionState` — so videoRef.current is
+        // render below), never gated behind permissionState, so videoRef.current is
         // already a real DOM node here regardless of state, and it's safe to flip to
         // "granted" (making the viewfinder visible) before attaching the stream, rather
         // than trying to play a still-display:none video in browsers that pause decoding

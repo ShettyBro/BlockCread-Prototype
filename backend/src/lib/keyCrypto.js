@@ -1,9 +1,16 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const crypto = require('crypto');
 const ecdsa = require('./crypto/ecdsa');
 
 // Institution private keys are AES-256-GCM encrypted with INSTITUTION_KEY_ENCRYPTION_KEY
-// before being stored in institution_keys.private_key_reference. Never persisted, logged, or returned
-// as plaintext.
+// before being stored in institution_keys.private_key_reference. Never persisted,
+// logged, or returned as plaintext.
 const ENCRYPTION_PREFIX = 'aes256gcm';
 
 function getEncryptionKey() {
@@ -62,7 +69,7 @@ function pemToRawPublicKey(publicKeyPem) {
   return Buffer.concat([Buffer.from([0x04]), Buffer.from(jwk.x, 'base64url'), Buffer.from(jwk.y, 'base64url')]);
 }
 
-// Signs a pre-hashed 32-byte credential_hash buffer. Never re-hashes the input
+// Signs a pre-hashed 32-byte credential_hash buffer. Never re-hashes the input.
 // Returns RAW_RS_64 (64 bytes: r‖s, no DER).
 function signPrehashedDigest(privateKeyPem, digestBuffer) {
   return ecdsa.sign(digestBuffer, pemToRawPrivateScalar(privateKeyPem));

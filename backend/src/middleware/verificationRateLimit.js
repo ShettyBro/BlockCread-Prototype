@@ -1,6 +1,13 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const AppError = require('../utils/AppError');
 
-// public verification rate limits.
+// Public verification rate limits:
 //   Per IP: 60 requests/minute (burst 20)
 //   Per certificate ID + IP: 10 requests/5 minutes
 // Same in-memory sliding-window approach as loginRateLimit.js and for the same reason

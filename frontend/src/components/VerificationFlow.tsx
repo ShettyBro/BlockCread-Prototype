@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useEffect, useRef, useState, useCallback } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { verificationApi } from "../api/verification";
@@ -7,8 +14,8 @@ import { QrScanner } from "./QrScanner";
 
 type Stage = "idle" | "popup-spin" | "popup-reveal" | "settled";
 
-// Locked wording — plain-language first; technical terms only ever appear in the
-// secondary "details" area below, never here.
+// Plain-language first; technical terms only ever appear in the secondary "details"
+// area below, never here.
 const CHECK_STEPS = ["Checking credential", "Verifying issuer", "Checking record integrity", "Confirming blockchain record"];
 
 const STATUS_COPY: Record<VerificationResult["status"], string> = {
@@ -24,7 +31,7 @@ const STATUS_COPY: Record<VerificationResult["status"], string> = {
 };
 
 // A freshly issued certificate's on-chain anchor can still be confirming when someone
-// scans its QR code seconds later — these three statuses mean "ask again shortly," not
+// scans its QR code seconds later. These three statuses mean "ask again shortly," not
 // "this is broken," so we quietly retry a few times before ever showing a failure state.
 const PENDING_STATUSES = new Set<VerificationResult["status"]>([
   "BLOCKCHAIN_UNCONFIRMED",
@@ -132,7 +139,7 @@ export function VerificationFlow({ initialCertId }: { initialCertId?: string }) 
 
   return (
     <div className="w-full max-w-5xl">
-      {/* Search bar — always in its normal spot on the page */}
+      {/* Search bar: always in its normal spot on the page */}
       <div className="flex flex-col gap-3 sm:flex-row">
         <input
           value={certId}
@@ -287,7 +294,7 @@ export function VerificationFlow({ initialCertId }: { initialCertId?: string }) 
         </AnimatePresence>
       </div>
 
-      {/* Popup overlay — pops to the front of the whole page while checking */}
+      {/* Popup overlay: pops to the front of the whole page while checking */}
       <AnimatePresence>
         {showingOverlay && (
           <motion.div
@@ -348,7 +355,7 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-// Currently deployed on Ethereum Sepolia (chain 11155111) — mainnet etherscan.io has no
+// Currently deployed on Ethereum Sepolia (chain 11155111); mainnet etherscan.io has no
 // record of a testnet transaction, which is why "it can't be found" there. Polygon kept
 // separate in case a Polygon-anchored certificate is ever checked again (pre-migration
 // history, or if the network is switched back).
@@ -390,7 +397,7 @@ function TransactionDetailRow({ network, hash }: { network: string | null; hash:
   );
 }
 
-// A4 landscape proportions (297:210 ≈ 1.414:1) — this preview mirrors the real
+// A4 landscape proportions (297:210 ≈ 1.414:1): this preview mirrors the real
 // certificate's actual page shape (A4 landscape is the product default) rather than an
 // arbitrary square card.
 function CertificateFace({
@@ -440,7 +447,7 @@ function CertificateFace({
         >
           <div className="flex items-center gap-2">
             <img src="/logo.png" alt="" className="h-8 w-8 sm:h-9 sm:w-9" draggable={false} />
-            {/* Fixed gold rather than the theme's --ink token — this sits on top of an
+            {/* Fixed gold rather than the theme's --ink token: this sits on top of an
                 arbitrary institution certificate background, not the app's own UI surface,
                 so it needs a color that reads on any background, light or dark. */}
             <span

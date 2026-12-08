@@ -1,17 +1,24 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const sharp = require('sharp');
 
-// a watermarked preview image for the public
-// verification page. Rendered directly from the same template + field data as the PDF
-// (via sharp SVG-overlay compositing) rather than rasterizing the generated PDF's first
-// page — avoids depending on an external PDF-rasterization toolchain (Ghostscript/
-// ImageMagick) that doesn't suit a minimal Docker image.
+// Renders a watermarked preview image for the public verification page. Rendered
+// directly from the same template + field data as the PDF (via sharp SVG-overlay
+// compositing) rather than rasterizing the generated PDF's first page, avoiding a
+// dependency on an external PDF-rasterization toolchain (Ghostscript/ImageMagick)
+// that doesn't suit a minimal Docker image.
 
 function escapeXml(value) {
   return String(value).replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 }
 
-// librsvg (via sharp/libvips) rasterizes SVG <text> against system fontconfig fonts —
-// the Docker image only has fontconfig + Liberation installed (see Dockerfile), so any
+// librsvg (via sharp/libvips) rasterizes SVG <text> against system fontconfig fonts.
+// The Docker image only has fontconfig + Liberation installed (see Dockerfile), so any
 // editor-selected family must map onto one of those two actually-installed families
 // (matches PDFService.js's own FONT_FAMILY fallback mapping for the same set of choices).
 const SVG_FONT_FAMILY = {
@@ -22,7 +29,7 @@ const SVG_FONT_FAMILY = {
   Roboto: 'Liberation Sans',
 };
 
-// Matches PDFService.js's CERTIFICATE_ID_COLOR and the frontend's --gold design token —
+// Matches PDFService.js's CERTIFICATE_ID_COLOR and the frontend's --gold design token:
 // fixed regardless of template design/background, with a thin dark stroke so it stays
 // legible even against a light or busy template (a plain black fill, used previously,
 // disappeared entirely on dark-background templates since verifiers need this text to
@@ -68,8 +75,8 @@ function buildTextOverlaySvg(widthPx, heightPx, templateFields, fieldValues, cer
   );
 }
 
-// verification WebP carries a visible "VERIFICATION COPY" watermark
-// (distinct from the canonical PDF) so it is never mistaken for the official artifact.
+// The verification WebP carries a visible "VERIFICATION COPY" watermark (distinct
+// from the canonical PDF) so it is never mistaken for the official artifact.
 function buildWatermarkSvg(widthPx, heightPx) {
   const fontSize = Math.round(Math.min(widthPx, heightPx) * 0.08);
   return Buffer.from(`
@@ -81,13 +88,13 @@ function buildWatermarkSvg(widthPx, heightPx) {
   `);
 }
 
-// backgroundPngBuffer is optional — see PDFService.js for why (no live storage
+// backgroundPngBuffer is optional: see PDFService.js for why (no live storage
 // credentials in this environment yet). qrPngBuffer is composited at the template's
 // QR_CODE field position so the preview visually matches the canonical PDF.
 // includeWatermark defaults to true (the real, public-verification-page WebP always
-// carries it) — explicitly false for a pre-issuance preview, which
-// exists to show the institution admin what the certificate will actually look like once
-// issued (print-ready, same as the canonical PDF), not what a public verifier sees.
+// carries it), explicitly false for a pre-issuance preview, which exists to show the
+// institution admin what the certificate will actually look like once issued
+// (print-ready, same as the canonical PDF), not what a public verifier sees.
 async function renderVerificationWebp({ template, templateFields, fieldValues, certificateId, qrPngBuffer, backgroundPngBuffer, includeWatermark = true }) {
   const widthPx = Number(template.width_px);
   const heightPx = Number(template.height_px);
@@ -107,7 +114,7 @@ async function renderVerificationWebp({ template, templateFields, fieldValues, c
     const qrWidth = qrField.width ? Math.round(Number(qrField.width) * widthPx) : undefined;
     const qrHeight = qrField.height ? Math.round(Number(qrField.height) * heightPx) : undefined;
     // fit: 'contain' (not sharp's default 'cover') so a non-square saved field never
-    // crops/zooms into the QR pattern — it letterboxes within the box instead, which
+    // crops/zooms into the QR pattern: it letterboxes within the box instead, which
     // still scans correctly. A genuinely square field (the editor now enforces this for
     // any template designed after 2026-08-19) never needs the letterbox at all.
     const resizedQr =

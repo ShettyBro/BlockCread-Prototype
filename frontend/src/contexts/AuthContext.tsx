@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { authApi } from "../api/auth";
 import { setUnauthorizedHandler } from "../api/client";
@@ -28,9 +35,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => setUnauthorizedHandler(null);
   }, []);
 
-  // The access token only ever lives in memory — on a hard page
-  // reload it's gone, so the only way to know if the visitor still has a valid session
-  // is to try the refresh-token cookie once on mount.
+  // The access token only ever lives in memory. On a hard page reload it's gone, so
+  // the only way to know if the visitor still has a valid session is to try the
+  // refresh-token cookie once on mount.
   useEffect(() => {
     (async () => {
       try {
@@ -54,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    // Clear local session state immediately so the UI responds instantly — the
+    // Clear local session state immediately so the UI responds instantly: the
     // server-side refresh-token revocation doesn't need to block that.
     setUser(null);
     setForcePasswordReset(false);

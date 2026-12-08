@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { memo, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import type { EditorField } from "./types";
 import { SNAP_THRESHOLD } from "./types";
@@ -48,7 +55,7 @@ export const FieldBox = memo(function FieldBox({
   zoom: number;
   // widthPx / heightPx of the real certificate page. Fields are stored as normalized
   // 0-1 fractions of each axis independently, so "equal width and height fractions" is
-  // only pixel-square when the page itself is square — for A4 (~1.41:1), it isn't.
+  // only pixel-square when the page itself is square; for A4 (~1.41:1), it isn't.
   // Needed to keep the QR box genuinely square in real pixels, not just in fraction units.
   pageAspect: number;
   canvasRef: RefObject<HTMLDivElement | null>;
@@ -60,7 +67,7 @@ export const FieldBox = memo(function FieldBox({
   onGuideChange: (guide: { x: number | null; y: number | null }) => void;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
-  // Live values during an interaction — a ref, not state, so a drag/resize never triggers
+  // Live values during an interaction: a ref, not state, so a drag/resize never triggers
   // a React re-render; only the final pointerup commits into parent state (and history).
   const live = useRef<Rect>({ x: field.x, y: field.y, width: field.width, height: field.height });
 
@@ -171,12 +178,12 @@ export const FieldBox = memo(function FieldBox({
         if (hasS) { height = Math.max(minSize, py - y); }
 
         if (isVerification) {
-          // A QR code is inherently square in real pixels — a non-square box either
+          // A QR code is inherently square in real pixels: a non-square box either
           // crops (sharp's default resize fit) or stretches (PDFKit) the actual rendered
           // QR, which is exactly the "zoomed in / distorted QR" bug this locks out at
-          // the source. Width/height are normalized fractions of two *different* axes
+          // the source. Width/height are normalized fractions of two different axes
           // (page width vs. page height), so "equal fractions" only means pixel-square
-          // when the page itself is square — for A4 it isn't, hence pageAspect.
+          // when the page itself is square; for A4 it isn't, hence pageAspect.
           const isCorner = (hasW || hasE) && (hasN || hasS);
           let sizeW = isCorner ? Math.max(width, height / pageAspect) : hasE || hasW ? width : height / pageAspect;
           sizeW = Math.max(sizeW, minSize, minSize / pageAspect);
@@ -207,7 +214,7 @@ export const FieldBox = memo(function FieldBox({
   const isVerification = field.kind === "verification";
   // Real WYSIWYG: the box shows the field's actual configured font/size/style, scaled by
   // the canvas's current zoom (field.fontSize is a document-pixel value, same unit the
-  // real PDF/WebP renderers use) — previously hardcoded to a fixed 10px regardless of
+  // real PDF/WebP renderers use), previously hardcoded to a fixed 10px regardless of
   // what was set, so the editor never matched what actually got rendered.
   const textStyle: CSSProperties = isVerification
     ? {}

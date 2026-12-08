@@ -1,8 +1,15 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 // Base58 (Bitcoin alphabet) + multibase 'z' prefix, per the W3C Data Integrity spec's
-// convention for `proof.proofValue`. No
-// existing dependency provides this; the algorithm is a standard, well-known big-number
-// base conversion (identical in structure to every other base58 implementation, e.g.
-// bs58/bitcore) — implemented directly rather than adding a package for ~30 lines.
+// convention for proof.proofValue. No existing dependency provides this; the algorithm
+// is a standard, well-known big-number base conversion (identical in structure to
+// every other base58 implementation, e.g. bs58/bitcore), implemented directly rather
+// than adding a package for ~30 lines.
 const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const ALPHABET_MAP = new Map([...ALPHABET].map((c, i) => [c, i]));
 
@@ -22,7 +29,7 @@ function base58Encode(buffer) {
     }
   }
   // One leading-zero digit is already implicit in the digits=[0] seed; for each
-  // additional leading zero *byte* (bar the last, to avoid double-counting an
+  // additional leading zero byte (bar the last, to avoid double-counting an
   // all-zero buffer), push one more explicit zero digit.
   for (let k = 0; buffer[k] === 0 && k < buffer.length - 1; k += 1) {
     digits.push(0);

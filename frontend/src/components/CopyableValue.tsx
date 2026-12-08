@@ -1,7 +1,14 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useState } from "react";
 
-// A single labeled value (login ID, temp password, an internal ID, ...) with a
-// click-to-copy button next to it — same interaction as CopyableEmail, generalized to any
+// A single labeled value (login ID, temp password, an internal ID, etc.) with a
+// click-to-copy button next to it: same interaction as CopyableEmail, generalized to any
 // short text value instead of only an email/mailto link.
 export function CopyableValue({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);

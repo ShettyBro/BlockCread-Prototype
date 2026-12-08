@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const { hashPassword } = require('../lib/password');
 const { slugify, buildLoginId, generateTempPassword, generateInstitutionCode } = require('../lib/idGen');
@@ -32,10 +39,10 @@ async function createInstitution({ name, adminName, phone }, actorUserId, req) {
           institution_code: institutionCode,
           name,
           slug,
-          // No -described "pending approval" transition exists once an institution is
-          // created by Super Admin with an immediately-usable admin account, so the
-          // institution is created ACTIVE rather than left at the SQL default PENDING
-          // (which has no described path back to ACTIVE).
+          // No "pending approval" transition exists once an institution is created by
+          // Super Admin with an immediately-usable admin account, so the institution is
+          // created ACTIVE rather than left at the SQL default PENDING (which has no
+          // path back to ACTIVE).
           status: 'ACTIVE',
         },
       });
@@ -44,7 +51,7 @@ async function createInstitution({ name, adminName, phone }, actorUserId, req) {
 
       const adminUser = await tx.users.create({
         data: {
-          // Short institution_code (not the full slug) — see generateInstitutionCode.
+          // Short institution_code (not the full slug): see generateInstitutionCode.
           login_id: buildLoginId('INSTITUTION_ADMIN', institutionCode.toLowerCase()),
           display_name: adminName,
           phone: phone || null,

@@ -1,7 +1,14 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { motion } from "motion/react";
 
 // Positioned to clear the card's actual printed content (logo top-left, name/body in the
-// middle, cert ID + seal along the bottom) — each badge sits in the empty margin outside
+// middle, cert ID + seal along the bottom). Each badge sits in the empty margin outside
 // the card edge rather than overlapping it, so nothing on the certificate gets covered.
 const BADGES = [
   { label: "SHA-256 hashed", delay: 0.6, top: "-9%", left: "-13%" },
@@ -9,11 +16,10 @@ const BADGES = [
   { label: "Anchored on Polygon", delay: 1.0, bottom: "-9%", left: "-11%" },
 ];
 
-// A built, not photographed, hero graphic — a tilted certificate card with the real
+// A built, not photographed, hero graphic: a tilted certificate card with the real
 // brand mark, floating gently with a fixed soft 3D tilt (not a full free-orbiting 3D
-// scene, matching the project's "some animation, not completely 3D" direction) plus a
-// few small trust badges drifting in around it so the hero communicates more than the
-// headline text alone.
+// scene) plus a few small trust badges drifting in around it so the hero communicates
+// more than the headline text alone.
 export function HeroVisual() {
   return (
     <div className="relative mx-auto w-full max-w-md" style={{ perspective: "1400px" }}>
@@ -33,7 +39,7 @@ export function HeroVisual() {
             // Intentionally no fixed aspect-ratio: at max-w-md this content naturally
             // lands close to A4-landscape proportions anyway, but locking the ratio
             // forced the height down on narrow mobile viewports while the content
-            // height stayed fixed — the certificate ID/seal row was clipped off the
+            // height stayed fixed: the certificate ID/seal row was clipped off the
             // bottom by overflow-hidden. Letting height follow content keeps every
             // field visible at any width.
             borderColor: "var(--gold)",
@@ -45,7 +51,7 @@ export function HeroVisual() {
             className="pointer-events-none absolute inset-2.5 rounded-xl border"
             style={{ borderColor: "color-mix(in srgb, var(--gold) 35%, transparent)" }}
           />
-          {/* Faint corner flourishes — a common certificate motif, kept subtle */}
+          {/* Faint corner flourishes: a common certificate motif, kept subtle */}
           {[
             { top: "10px", left: "10px", rotate: "0deg" },
             { top: "10px", right: "10px", rotate: "90deg" },
@@ -99,7 +105,7 @@ export function HeroVisual() {
               </div>
             </div>
 
-            {/* Gold seal medallion — real curved "VERIFIED" text via an SVG textPath */}
+            {/* Gold seal medallion: real curved "VERIFIED" text via an SVG textPath */}
             <div className="relative h-[70px] w-[70px] shrink-0">
               <motion.svg
                 viewBox="0 0 100 100"

@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 // One-time operator-run bootstrap for the first SUPER_ADMIN account.
 // Not an HTTP endpoint — no such endpoint exists, so this is a CLI-only path.
 //

@@ -1,13 +1,20 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const canonicalize = require('canonicalize');
 
-// builds canonical_credential_v1 from already-materialized
-// snapshot/version/institution/student data (never raw PostgreSQL rows). Only credential
-// claims and stable credential context are included; operational UUIDs, job IDs, storage
-// URLs, cache/GC/workflow state, blockchain tx hash, Merkle proof, and current revocation
-// status are excluded — never pass those fields into this function.
+// Builds canonical_credential_v1 from already-materialized snapshot/version/
+// institution/student data (never raw PostgreSQL rows). Only credential claims and
+// stable credential context are included; operational UUIDs, job IDs, storage URLs,
+// cache/GC/workflow state, blockchain tx hash, Merkle proof, and current revocation
+// status are excluded: never pass those fields into this function.
 //
-// `decimalToNumber` converts Prisma Decimal (NUMERIC columns) to a plain JS number.
-// CGPA is NUMERIC(3,1) — values in the 1.0-10.0 range at one decimal place round-trip
+// decimalToNumber converts Prisma Decimal (NUMERIC columns) to a plain JS number.
+// CGPA is NUMERIC(3,1): values in the 1.0-10.0 range at one decimal place round-trip
 // exactly through standard IEEE-754 double formatting, so this stays deterministic.
 function decimalToNumber(value) {
   if (value === null || value === undefined) return undefined;

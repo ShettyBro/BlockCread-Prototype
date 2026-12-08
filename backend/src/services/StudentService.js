@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const { hashPassword } = require('../lib/password');
 const { generateTempPassword } = require('../lib/idGen');
@@ -14,7 +21,7 @@ async function registerStudent(institutionId, payload, actorUserId, req) {
     throw new AppError('VALIDATION_ERROR', 'studentIdentifier, firstName, and email are required.', 400);
   }
   // Stored uppercase so it's a single canonical form regardless of how it was typed
-  // (roll numbers get entered inconsistently in practice) — any consumer that needs a
+  // (roll numbers get entered inconsistently in practice). Any consumer that needs a
   // different case (e.g. the ZKP module hashing a witness) lowercases it on their own side
   // rather than this being stored lowercase and every display path having to re-uppercase.
   const studentIdentifier = payload.studentIdentifier.trim().toUpperCase();
@@ -32,8 +39,8 @@ async function registerStudent(institutionId, payload, actorUserId, req) {
     student = await prisma.$transaction(async (tx) => {
       const user = await tx.users.create({
         data: {
-          // Email is now required and already globally unique (users.email UNIQUE) — using
-          // it directly as the login ID gives students something they'll actually
+          // Email is required and already globally unique (users.email UNIQUE); using it
+          // directly as the login ID gives students something they'll actually
           // remember, instead of the old st.<id>.<institution-slug>@blockcred.in form.
           login_id: email,
           display_name: [firstName, middleName, lastName].filter(Boolean).join(' '),
@@ -79,7 +86,7 @@ async function registerStudent(institutionId, payload, actorUserId, req) {
   } catch (err) {
     if (err.code === 'P2002') {
       // users.email and users.login_id are UNIQUE platform-wide (one shared identity
-      // table backs every portal's login) — students.student_identifier is only unique
+      // table backs every portal's login); students.student_identifier is only unique
       // per institution. All three funnel through the same P2002 here, so err.meta.target
       // (Prisma's actual violated-column list) decides the real cause instead of always
       // blaming "identifier already exists," which was actively misleading when the real
@@ -194,8 +201,8 @@ async function updateStudentName(institutionId, studentId, { firstName, middleNa
   return { student: updated, affectedCertificateVersionIds };
 }
 
-// Additive — an Academic Manager had no way to reset a
-// student's password at all if they forgot it, anywhere in the app. Same mechanics as
+// Additive: an Academic Manager had no way to reset a student's password at all if
+// they forgot it, anywhere in the app. Same mechanics as
 // PlatformAdminService.resetUserPassword (temp password, forced reset, session
 // revocation), reimplemented here rather than reused so the audit trail correctly
 // attributes this to the institution actor (actorType INSTITUTION_USER) instead of
@@ -244,13 +251,13 @@ async function resetStudentPassword(institutionId, studentId, actorUserId, req) 
 
 const SETTABLE_STUDENT_STATUSES = ['ACTIVE', 'SUSPENDED', 'DISABLED'];
 
-// Additive — there was no way to remove/deactivate a
-// student either. A hard DELETE isn't viable once a student has an academic record or
-// certificate (both reference students.id with ON DELETE RESTRICT) and would destroy
-// certificate history for a real credential-issuance record — status is set to DISABLED
-// instead (same soft-removal pattern PlatformAdminService already uses for institutions/
-// recruiters), which also disables the student's own login (users.status), not just their
-// roster entry, and revokes any active session immediately.
+// Additive: there was no way to remove/deactivate a student either. A hard DELETE
+// isn't viable once a student has an academic record or certificate (both reference
+// students.id with ON DELETE RESTRICT) and would destroy certificate history for a
+// real credential-issuance record. Status is set to DISABLED instead (same
+// soft-removal pattern PlatformAdminService already uses for institutions/recruiters),
+// which also disables the student's own login (users.status), not just their roster
+// entry, and revokes any active session immediately.
 async function setStudentStatus(institutionId, studentId, status, actorUserId, req) {
   if (!SETTABLE_STUDENT_STATUSES.includes(status)) {
     throw new AppError('VALIDATION_ERROR', `status must be one of: ${SETTABLE_STUDENT_STATUSES.join(', ')}.`, 400);
@@ -291,13 +298,13 @@ async function setStudentStatus(institutionId, studentId, status, actorUserId, r
   return { id: updated.id, status: updated.status };
 }
 
-// Additive — "remove a student" can't mean a real SQL
-// DELETE: students.id is referenced by academic_records/certificates with
-// ON DELETE RESTRICT, and certificates/their blockchain anchors must never become
-// deletable (a locked project rule). So this is the closest honest equivalent — permanently revoke
-// every certificate this student holds (same permanent, on-chain-aware revocation every
-// other revoke path uses) and disable their login for good — and unlike setStudentStatus,
-// it deliberately has no reverse/"re-enable" direction.
+// Additive: "remove a student" can't mean a real SQL DELETE: students.id is
+// referenced by academic_records/certificates with ON DELETE RESTRICT, and
+// certificates/their blockchain anchors must never become deletable. So this is the
+// closest honest equivalent: permanently revoke every certificate this student holds
+// (same permanent, on-chain-aware revocation every other revoke path uses) and
+// disable their login for good. Unlike setStudentStatus, it deliberately has no
+// reverse/"re-enable" direction.
 async function removeStudent(institutionId, studentId, actorUserId, req) {
   const student = await prisma.students.findFirst({ where: { id: studentId, institution_id: institutionId } });
   if (!student) {

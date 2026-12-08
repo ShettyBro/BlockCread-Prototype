@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const crypto = require('crypto');
 const prisma = require('../lib/prisma');
 const poseidon = require('../lib/zkp/poseidon');
@@ -8,16 +15,14 @@ const { canonicalBytes } = require('../lib/crypto/jcs');
 const r2 = require('../lib/storage/r2');
 const AppError = require('../utils/AppError');
 
-// ZKP generation is synchronous within the request (like
-// VC/VP's own "on-demand" framing) rather than dispatched as a separate
-// ZKP_GENERATION background job: real PLONK proving for these circuits measured 30-90s
-// live in this environment, and the exact M8/M9 route list has no polling endpoint
-// for an async ZKP job's result, so a queue-then-poll design would require inventing an
-// endpoint for it. `zkp_requests`/`zkp_proofs` rows are still written (REQUESTED ->
-// GENERATING -> READY/FAILED) for the same audit-trail reasons as every other
-// workflow table, even though nothing external polls them mid-flight. This is
-// a real prototype-scale tradeoff (long HTTP round-trips, no reverse-proxy timeout
-// headroom checked).
+// ZKP generation is synchronous within the request (like VC/VP's own on-demand
+// framing) rather than dispatched as a separate ZKP_GENERATION background job: real
+// PLONK proving for these circuits is CPU-expensive, and there is no polling endpoint
+// for an async ZKP job's result, so a queue-then-poll design would require inventing
+// one. zkp_requests/zkp_proofs rows are still written (REQUESTED -> GENERATING ->
+// READY/FAILED) for the same audit-trail reasons as every other workflow table, even
+// though nothing external polls them mid-flight. This is a real prototype-scale
+// tradeoff (long HTTP round-trips, no reverse-proxy timeout headroom checked).
 
 async function findCommitment(certificateVersionId, fieldKey) {
   const fieldDef = await prisma.credential_field_definitions.findFirst({ where: { field_key: fieldKey } });
@@ -31,12 +36,9 @@ async function findCommitment(certificateVersionId, fieldKey) {
 // statement: circuit-specific public threshold(s), e.g. { thresholdScaled: 80 } for
 // cgpa_at_least, { qualificationId: '<uuid>' } for qualification_match.
 // requesterContext: { requesterType: 'STUDENT'|'RECRUITER'|'API_CLIENT', requesterId,
-// consentRecordId } — validate_zkp_requester/validate_zkp_target_context (DB
+// consentRecordId }. validate_zkp_requester/validate_zkp_target_context (DB
 // triggers) require both requester_id (matching an ACTIVE row of the stated type) and a
-// GRANTED consent_record_id for RECRUITER/API_CLIENT requesters. An earlier version of
-// this function hardcoded requester_type='API_CLIENT' with no requester_id at all,
-// which is fully blocking for every caller (including the recruiter proof-request path,
-// which is not an API client) — found live during end-to-end testing.
+// GRANTED consent_record_id for RECRUITER/API_CLIENT requesters.
 async function generateAndVerifyProof(certificateVersionId, circuitIdentifier, statement, requesterContext) {
   if (!requesterContext?.requesterType || !requesterContext?.requesterId || !requesterContext?.consentRecordId) {
     throw new AppError('VALIDATION_ERROR', 'A valid requester context (with granted consent) is required to generate a ZKP proof.', 400);
@@ -46,10 +48,10 @@ async function generateAndVerifyProof(certificateVersionId, circuitIdentifier, s
   if (!version) {
     throw new AppError('RESOURCE_NOT_FOUND', 'Certificate version not found.', 404);
   }
-  // always check current status first — REVOKED must never yield a proof. This
-  // check runs BEFORE the cache-read below too (a locked project rule: never skip the
-  // current-status check when returning a cached result) — a certificate revoked after a
-  // proof was cached must not have that cache entry served just because it still exists.
+  // Always check current status first: REVOKED must never yield a proof. This check
+  // runs before the cache-read below too, since never skip the current-status check
+  // when returning a cached result: a certificate revoked after a proof was cached
+  // must not have that cache entry served just because it still exists.
   if (version.status !== 'VALID') {
     throw new AppError('VALIDATION_ERROR', `Certificate is not currently VALID (status: ${version.status}).`, 400);
   }
@@ -61,18 +63,14 @@ async function generateAndVerifyProof(certificateVersionId, circuitIdentifier, s
 
   const certificate = await prisma.certificates.findUnique({ where: { id: version.certificate_id }, select: { institution_id: true } });
 
-  // "operational proof caching" with a 15-minute default lifetime and an exact
-  // cache-key format. Found that the R2 upload
-  // at the bottom of this function was write-only — nothing ever read it back, so
-  // every request regenerated a full 30-90s PLONK proof even for an identical repeat within
-  // the cache window. `permission_id` in the key format refers to `credential_permissions`
-  // (schema table), but that table is never populated anywhere in this codebase — the
-  // API-partner consent-grant mechanism that would create rows there doesn't exist yet.
-  // `requesterContext.consentRecordId` is the actual
-  // authorization-scoping value driving every real ZKP request today, so it's used as the
-  // practical stand-in: it preserves the key format's real purpose (two different grants
-  // for the same statement never collide on one cache entry) without inventing a use of a
-  // table nothing else reads or writes.
+  // Operational proof caching with a 15-minute default lifetime. permission_id would
+  // normally refer to credential_permissions, but that table is never populated
+  // anywhere in this codebase: the API-partner consent-grant mechanism that would
+  // create rows there doesn't exist yet. requesterContext.consentRecordId is the
+  // actual authorization-scoping value driving every real ZKP request today, so it's
+  // used as the practical stand-in: it preserves the key format's real purpose (two
+  // different grants for the same statement never collide on one cache entry) without
+  // inventing a use of a table nothing else reads or writes.
   const statementHash = crypto.createHash('sha256').update(canonicalBytes(statement)).digest('hex');
   const cacheKey = `zkp:v1:${certificateVersionId}:${circuitIdentifier}:${circuit.version}:${statementHash}:${requesterContext.consentRecordId}`;
 
@@ -92,14 +90,15 @@ async function generateAndVerifyProof(certificateVersionId, circuitIdentifier, s
       const res = await fetch(url);
       if (res.ok) {
         const cached = await res.json();
-        // Cheap re-verify even on a cache hit (milliseconds, vs. 30-90s to regenerate) —
-        // a cached proof is never trusted just because the object exists, same "always
-        // verify before returning" principle as a freshly generated one.
+        // Cheap re-verify even on a cache hit (milliseconds, vs. the cost of a fresh
+        // PLONK proof): a cached proof is never trusted just because the object
+        // exists, same always-verify-before-returning principle as a freshly
+        // generated one.
         const stillValid = await verifier.verifyProof(circuitIdentifier, cached.publicSignals, cached.proof);
         if (stillValid) return { ...cached, cached: true };
       }
     } catch {
-      // Any cache-read/parse/verify failure falls through to a fresh generation below —
+      // Any cache-read/parse/verify failure falls through to a fresh generation below:
       // a broken cache must never block a legitimate request.
     }
   }
@@ -128,12 +127,12 @@ async function generateAndVerifyProof(certificateVersionId, circuitIdentifier, s
     await prisma.zkp_requests.update({ where: { id: zkpRequest.id }, data: { status: 'FAILED' } });
     if (err.code === 'ZKP_UNAVAILABLE') throw new AppError('STORAGE_UNAVAILABLE', 'ZKP circuit artifacts are unavailable.', 503);
     // A witness-generation failure most often means the underlying predicate is false
-    // (e.g. CGPA genuinely below threshold) — never surfaced as a crash, but also never
+    // (e.g. CGPA genuinely below threshold): never surfaced as a crash, but also never
     // silently treated as success.
     throw new AppError('ZKP_INVALID', 'Unable to generate a proof for the requested statement.', 400);
   }
 
-  // always verify before returning/caching — a proof is never trusted
+  // Always verify before returning/caching: a proof is never trusted
   // merely because generation succeeded.
   const isValid = await verifier.verifyProof(circuitIdentifier, publicSignals, proof);
   if (!isValid) {
@@ -157,11 +156,11 @@ async function generateAndVerifyProof(certificateVersionId, circuitIdentifier, s
 
   const result = { proof, publicSignals, circuitIdentifier, protocol: 'plonk', curve: 'bn128' };
 
-  // R2 cache, 15-min TTL (enforced by the `created_at` freshness window on the
-  // read path above, not by any R2-side expiration). Also writes a `storage_objects`
-  // tracking row — same upsert pattern VCService.getOrGenerateVC already uses for its own
-  // cache — since that's what the read path above actually queries to know a fresh entry
-  // exists; the raw R2 upload alone (the only thing this used to do) is invisible to it.
+  // R2 cache, 15-min TTL (enforced by the created_at freshness window on the read
+  // path above, not by any R2-side expiration). Also writes a storage_objects tracking
+  // row, same upsert pattern VCService.getOrGenerateVC already uses for its own cache,
+  // since that's what the read path above actually queries to know a fresh entry
+  // exists; the raw R2 upload alone is invisible to it.
   const buffer = Buffer.from(JSON.stringify(result), 'utf8');
   await r2.upload(process.env.R2_BUCKET, cacheKey, buffer, 'application/json')
     .then(() => {
@@ -183,7 +182,7 @@ async function generateAndVerifyProof(certificateVersionId, circuitIdentifier, s
       });
     })
     .catch(() => {
-      // Caching is an optimization, never a correctness requirement — the proof itself
+      // Caching is an optimization, never a correctness requirement: the proof itself
       // was already generated and verified above regardless of whether this succeeds.
     });
 
@@ -192,11 +191,11 @@ async function generateAndVerifyProof(certificateVersionId, circuitIdentifier, s
 
 // Decrypts stored salts and builds the exact witness shape each circuit expects.
 // CRITICAL: the actual private claim value (e.g. the real CGPA) is never accepted from
-// the HTTP caller (that would defeat the entire purpose of a zero-knowledge proof — the
+// the HTTP caller (that would defeat the entire purpose of a zero-knowledge proof: the
 // verifier/recruiter/API-partner must never see it). It is re-derived server-side from
-// the *same* authoritative source CommitmentService used when the commitment was
+// the same authoritative source CommitmentService used when the commitment was
 // originally created (certificate_versions.source_academic_record_version_id ->
-// academic_record_versions), so the caller-supplied `statement` contains only the
+// academic_record_versions), so the caller-supplied statement contains only the
 // public threshold/expected value being proven against, never the secret itself.
 async function buildCircuitInput(circuitIdentifier, certificateVersionId, statement) {
   const version = await prisma.certificate_versions.findUnique({ where: { id: certificateVersionId } });
@@ -255,7 +254,7 @@ async function buildCircuitInput(circuitIdentifier, certificateVersionId, statem
 
   if (circuitIdentifier === 'academic_eligibility') {
     // The circuit itself, its trusted-setup artifacts, and its zkp_circuits row all
-    // already existed — only this witness-construction branch was ever missing.
+    // already existed; only this witness-construction branch was ever missing.
     // Composite proof over all 4 already-committed claims in one shot,
     // exact public-input order per the circuit's own `component main {public [...]}` list.
     const [q, c, b, g] = await Promise.all([

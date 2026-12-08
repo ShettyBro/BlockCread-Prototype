@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const express = require('express');
 
 const CatalogService = require('../services/CatalogService');
@@ -41,7 +48,7 @@ router.get('/credential-fields', async (req, res, next) => {
   }
 });
 
-// Additive — see CatalogService.findOrCreateQualification.
+// Additive: see CatalogService.findOrCreateQualification.
 // ACADEMIC_MANAGER only, matching who manages academic records elsewhere.
 router.post('/qualifications', requireRole('ACADEMIC_MANAGER'), async (req, res, next) => {
   try {

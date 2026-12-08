@@ -1,8 +1,15 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const { verifyAccessToken } = require('../lib/jwt');
 const AppError = require('../utils/AppError');
 
 // Populates req.auth from the access token only. Institution/recruiter/student identity
-// comes exclusively from this server-issued, signed context — never from client-supplied
+// comes exclusively from this server-issued, signed context, never from client-supplied
 // request body/query/params.
 function authenticate(req, res, next) {
   const header = req.headers.authorization;
@@ -31,9 +38,8 @@ function authenticate(req, res, next) {
     forcePasswordReset: payload.forcePasswordReset ?? false,
   };
 
-  // a user flagged for mandatory password reset must not be able to
-  // use the system until they change it — only the two routes that make that possible
-  // (changing the password, and reading who-am-I to know a reset is pending) stay reachable.
+  // A user flagged for mandatory password reset can't use the system until they
+  // change it: only change-password and who-am-I stay reachable.
   const path = req.originalUrl.split('?')[0];
   const resetExempt = path === '/api/v1/auth/change-password' || path === '/api/v1/auth/me';
   if (req.auth.forcePasswordReset && !resetExempt) {

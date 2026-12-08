@@ -1,11 +1,18 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const fs = require('fs');
 const path = require('path');
 const snarkjs = require('snarkjs');
 
-// Circuit artifacts live outside backend/ (repo root
-// circuits/build/<circuit_identifier>/{circuit.wasm,circuit_final.zkey,verification_key.json}
-// a sibling directory to backend/, same relationship as contracts/ for M7's Hardhat
-// artifacts). If artifacts are absent (e.g. a deployment that never ran the circuit
+// Circuit artifacts live outside backend/, at repo-root
+// circuits/build/<circuit_identifier>/{circuit.wasm,circuit_final.zkey,verification_key.json},
+// a sibling directory to backend/ the same way contracts/ holds its own Hardhat
+// artifacts. If artifacts are absent (e.g. a deployment that never ran the circuit
 // build step), this degrades gracefully to ZKP_UNAVAILABLE rather than crashing.
 const CIRCUITS_BUILD_DIR = path.join(__dirname, '..', '..', '..', '..', 'circuits', 'build');
 
@@ -33,12 +40,12 @@ function assertArtifactsExist(circuitIdentifier) {
 }
 
 // input: an object of { signalName: string|BigInt } matching the circuit's declared
-// input signals (both public and private) — snarkjs.plonk.fullProve handles both
-// witness calculation and PLONK proving. Never throws for a wrong-shaped `input` in a
-// way that leaks which specific witness value was wrong — a witness-generation failure
-// (including a false predicate, e.g. proving CGPA >= threshold when it isn't) surfaces
-// as a generic error, exactly what should happen: an unsatisfiable circuit for false
-// claims is the whole point.
+// input signals (both public and private). snarkjs.plonk.fullProve handles both
+// witness calculation and PLONK proving. A wrong-shaped input never leaks which
+// specific witness value was wrong: a witness-generation failure (including a false
+// predicate, e.g. proving CGPA >= threshold when it isn't) surfaces as a generic
+// error, exactly what should happen, since an unsatisfiable circuit for false claims
+// is the whole point.
 async function generateProof(circuitIdentifier, input) {
   assertArtifactsExist(circuitIdentifier);
   const { wasmPath, zkeyPath } = circuitPaths(circuitIdentifier);

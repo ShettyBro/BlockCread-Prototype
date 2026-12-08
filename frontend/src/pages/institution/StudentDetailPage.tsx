@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { PortalLayout } from "../../layouts/PortalLayout";
@@ -86,10 +93,8 @@ export default function StudentDetailPage() {
         setLoadedRecord(true);
       })
       .catch((err) => {
-        // A missing record legitimately returns { record: null, semesters: [] } rather
-        // than throwing — reaching this catch means the request itself genuinely failed
-        // (network/permission/server), which previously looked identical to "no record
-        // yet" with no way to tell the two apart or retry.
+        // A missing record returns { record: null, semesters: [] } rather than throwing,
+        // so reaching this catch means the request itself genuinely failed.
         setAcademicRecordError(isApiError(err) ? err.message : "Couldn't load this student's academic record.");
         setLoadedRecord(true);
       });
@@ -149,8 +154,8 @@ export default function StudentDetailPage() {
         backlogs: Number(form.backlogs || 0),
       });
 
-      // Save every semester row that either already exists (keep it in sync) or has
-      // been given a non-default value — one button updates the whole record at once.
+      // Save every semester row that already exists or has a non-default value, so one
+      // button updates the whole record at once.
       const byNumber = new Map(semesters.map((s) => [s.semester_number, s]));
       for (let num = 1; num <= totalSemesters; num++) {
         const existing = byNumber.get(num);

@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useEffect, useState } from "react";
 import { PortalLayout } from "../../layouts/PortalLayout";
 import { useAuth } from "../../contexts/AuthContext";
@@ -28,7 +35,7 @@ export default function JobsPage() {
 
   function handleApply(job: StudentJob) {
     // Opening the recruiter's URL is not the same as BlockCred confirming an
-    // application was submitted — there's no such confirmation to show, so this stays a
+    // application was submitted. There's no such confirmation to show, so this stays a
     // plain external link, never a fabricated "Application submitted" message.
     if (job.applicationUrl) {
       window.open(job.applicationUrl, "_blank", "noopener,noreferrer");

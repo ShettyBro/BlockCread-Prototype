@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../hooks/useTheme";
@@ -7,7 +14,7 @@ import type { Role } from "../api/types";
 
 type NavItem = { label: string; to: string };
 
-// The exact role a logged-in user holds — distinct from `roleLabel`, which is the portal
+// The exact role a logged-in user holds: distinct from roleLabel, which is the portal
 // they're in (e.g. every Institution Admin/Academic Manager/Placement Officer all see
 // "Institution" as the portal name, but previously had no indication of which of the
 // three they actually were).
@@ -111,7 +118,7 @@ export function PortalLayout({ roleLabel, displayName, navItems, title, children
         <SidebarContent roleLabel={roleLabel} navItems={navItems} />
       </aside>
 
-      {/* Mobile drawer — burger + proper drawer, body-scroll lock, explicit close. */}
+      {/* Mobile drawer: burger + proper drawer, body-scroll lock, explicit close. */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50 sm:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setDrawerOpen(false)} />

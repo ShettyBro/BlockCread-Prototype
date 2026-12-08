@@ -1,11 +1,18 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import type { Role } from "../../api/types";
 
 // Institution Admin, Academic Manager, and Placement Officer all log into the same
-// `/institution` portal, but the backend restricts most write actions to specific roles
+// /institution portal, but the backend restricts most write actions to specific roles
 // (template/certificate/issuance/revocation: INSTITUTION_ADMIN only; student creation and
 // academic records: ACADEMIC_MANAGER only). Showing every nav item to every role meant a
 // Manager or Placement Officer would click a link the backend immediately rejects,
-// landing back at the login screen — this filters the sidebar to match what a role can
+// landing back at the login screen. This filters the sidebar to match what a role can
 // actually do, matching RequireAuth's own per-route role lists in App.tsx.
 export function getInstitutionNav(role: Role | undefined) {
   const base = [

@@ -1,14 +1,18 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const crypto = require('crypto');
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
-// 10-char Base62, case-sensitive, randomly generated, not
-// derived from student data, not a cryptographic hash. suggests
-// randomBytes(8) mapped to "first 10 chars", which is ambiguous (8 bytes maps 1:1 to only
-// 8 alphabet characters, not 10) — using randomBytes(10), one byte per output character
-// via modulo, satisfies the actual frozen contract exactly and more simply. A
-// small modulo bias (256 % 62 != 0) is acceptable: this is a convenience lookup key, not
-// a cryptographic secret.
+// 10-char Base62, case-sensitive, randomly generated: not derived from student data,
+// not a cryptographic hash. Uses randomBytes(10), one byte per output character via
+// modulo. The small modulo bias (256 % 62 != 0) is acceptable since this is a
+// convenience lookup key, not a cryptographic secret.
 function generateCertificateId() {
   const bytes = crypto.randomBytes(10);
   let id = '';

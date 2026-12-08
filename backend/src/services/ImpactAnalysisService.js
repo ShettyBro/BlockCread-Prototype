@@ -1,8 +1,15 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 
 // certificate_snapshots columns that mirror certificate-bound academic/profile data.
 // A changed field is "certificate-bound" for a given certificate only if that
-// certificate's snapshot actually captured it (non-null) — different certificate types
+// certificate's snapshot actually captured it (non-null): different certificate types
 // display different subsets of fields.
 const SNAPSHOT_COLUMN_BY_FIELD = {
   student_name: 'student_name',
@@ -17,19 +24,16 @@ const SNAPSHOT_COLUMN_BY_FIELD = {
 };
 
 // student_name/student_identifier are declared NOT NULL on certificate_snapshots (every
-// snapshot always captures them) — unlike the schema's other mirrored columns, which are
+// snapshot always captures them), unlike the schema's other mirrored columns, which are
 // nullable because different certificate types show different subsets of fields. Prisma's
-// generated filter type for a non-nullable String column has no `not: null` variant at
-// all, so building `{ not: null }` for either of these two throws
-// PrismaClientValidationError at request time — only ever hit once a caller actually
-// passes 'student_name'/'student_identifier' in changedFields, which nothing did until
-// updateStudentName got a route wired to it and this was exercised for the first time.
+// generated filter type for a non-nullable String column has no not: null variant at
+// all, so building { not: null } for either of these two throws
+// PrismaClientValidationError at request time.
 const ALWAYS_PRESENT_COLUMNS = new Set(['student_name', 'student_identifier']);
 
 // Returns the certificate_version_id list for this student's currently-VALID
 // certificates whose snapshot depends on any of the given changed fields. Revoke +
-// reissue of the returned versions is implemented in a later milestone (M6/M7); M2
-// only identifies impact.
+// reissue of the returned versions is handled elsewhere; this only identifies impact.
 async function findAffectedCertificateVersions(studentId, changedFields) {
   const relevantColumns = changedFields
     .map((f) => SNAPSHOT_COLUMN_BY_FIELD[f])
@@ -59,7 +63,7 @@ async function findAffectedCertificateVersions(studentId, changedFields) {
   }
 
   // A changed always-present column (name/identifier) means every one of this student's
-  // currently-VALID certificates is affected — no snapshot filtering needed, since those
+  // currently-VALID certificates is affected: no snapshot filtering needed, since those
   // two columns are never null on any snapshot row.
   if (relevantColumns.some((c) => ALWAYS_PRESENT_COLUMNS.has(c))) {
     return versions.map((v) => v.id);

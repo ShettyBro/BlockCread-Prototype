@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useRef } from "react";
 import { motion, useInView } from "motion/react";
 
@@ -9,7 +16,7 @@ export type FlowStep = {
 
 // A vertical animated pipeline: the connecting line "draws" itself top-to-bottom
 // (an SVG pathLength animation, not a 3D scene) as it scrolls into view, and each step
-// node fades in staggered along the way — reads as data/execution flowing down the
+// node fades in staggered along the way. Reads as data/execution flowing down the
 // pipeline in order, which is what an issuance or verification sequence actually is.
 export function FlowDiagram({ steps }: { steps: FlowStep[] }) {
   const ref = useRef(null);

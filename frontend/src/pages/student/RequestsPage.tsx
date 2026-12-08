@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useEffect, useState } from "react";
 import { PortalLayout } from "../../layouts/PortalLayout";
 import { Button } from "../../components/Button";
@@ -39,7 +46,7 @@ export default function RequestsPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<{ id: string; kind: "approve" | "reject" } | null>(null);
   const [rejectReason, setRejectReason] = useState("");
-  // Only available for the duration of this page visit — the backend doesn't persist
+  // Only available for the duration of this page visit: the backend doesn't persist
   // proof outcomes anywhere they can be looked up again later, only returns them once in
   // the approve response, so this is honestly empty again after a reload rather than
   // silently disappearing without explanation.

@@ -1,15 +1,19 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useState } from "react";
 import type { SemesterRecord } from "../../api/institution";
 
 export type SemesterStatus = "ACTIVE" | "INACTIVE" | "COMPLETED";
 export type SemesterDraft = { cgpa: string; backlogs: string; status: SemesterStatus };
 
-// Defaults to INACTIVE ("Not yet"), never ACTIVE — an unset semester the admin hasn't
-// touched yet must not silently read as "the student is currently in this semester." With
-// ACTIVE as the old default, every semester up to totalSemesters that hadn't been
-// explicitly set showed as "Currently in" simultaneously (e.g. semester 3 AND semester 4
-// both reading "Currently in" at once, which can't be true — a student is in at most one
-// semester at a time).
+// Defaults to INACTIVE, never ACTIVE, so an unset semester never silently reads as the
+// student's current one; multiple semesters defaulting to ACTIVE would all show as
+// "Currently in" at once, which can't be true since a student is in at most one at a time.
 export function defaultSemesterDraft(existing?: SemesterRecord): SemesterDraft {
   return { cgpa: existing?.cgpa ?? "", backlogs: String(existing?.backlogs ?? 0), status: existing?.status ?? "INACTIVE" };
 }
@@ -29,11 +33,8 @@ export function useSemesterDrafts(semesters: SemesterRecord[]) {
     setSemesterDrafts(Object.fromEntries(nextSemesters.map((s) => [s.semester_number, defaultSemesterDraft(s)])));
   }
 
-  // A student can only be actively in at most one semester at once — everything before it
-  // should be COMPLETED (or explicitly marked INACTIVE if it was skipped/withdrawn) and
-  // everything after it hasn't started. Checked at save time rather than blocked live in
-  // the UI, since a manager filling the table top-to-bottom will pass through invalid
-  // intermediate states on the way to a valid final one.
+  // Checked at save time, not blocked live in the UI, since filling the table top-to-bottom
+  // passes through invalid intermediate states (more than one ACTIVE) on the way to a valid one.
   function validateSingleActive(totalSemesters: number): string | null {
     const activeCount = Array.from({ length: totalSemesters }, (_, i) => i + 1).filter(
       (num) => draftFor(num).status === "ACTIVE",

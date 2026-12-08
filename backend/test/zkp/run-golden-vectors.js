@@ -1,17 +1,20 @@
-// Golden vector regression suite for the ZKP library. Same self-generated-then-locked-baseline pattern as
-// test/crypto/run-golden-vectors.js (see that file's header for the full rationale).
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
+// Golden vector regression suite for the ZKP library. Same self-generated-then-locked
+// baseline pattern as test/crypto/run-golden-vectors.js.
 //
-// PLONK proofs are randomized (blinded) per generation, so proof *bytes* are never
-// byte-identical across runs even for the same witness — the deterministic invariants
+// PLONK proofs are randomized (blinded) per generation, so proof bytes are never
+// byte-identical across runs even for the same witness. The deterministic invariants
 // checked here are: (1) Poseidon commitment values for fixed inputs, (2) circuit public
-// signals for fixed witnesses, (3) proof validity itself (a fresh proof for a
-// TRUE statement always verifies; witness generation for a FALSE statement always
-// fails). The Poseidon implementation itself was verified
-// against the actual compiled Poseidon(4) circuit (bit-for-bit identical output for
-// inputs [1,2,3,4]) before being locked in.
+// signals for fixed witnesses, (3) proof validity itself (a fresh proof for a TRUE
+// statement always verifies; witness generation for a FALSE statement always fails).
 //
-// Run with: node test/zkp/run-golden-vectors.js (slow: real PLONK proving, ~30-90s per
-// circuit measured live in this environment).
+// Run with: node test/zkp/run-golden-vectors.js (slow: real PLONK proving per circuit).
 
 const fs = require('fs');
 const path = require('path');
@@ -44,7 +47,7 @@ function loadOrInit(filename, computed) {
 
 async function main() {
   // ---------------------------------------------------------------------
-  // 1. Poseidon commitment — fixed inputs, deterministic output.
+  // 1. Poseidon commitment: fixed inputs, deterministic output.
   // ---------------------------------------------------------------------
   const fixedCommitment = await poseidon.commitment(2n, 85n, 12345n, 999n);
   const commitmentVector = loadOrInit('poseidon-commitment.json', {
@@ -55,7 +58,7 @@ async function main() {
     `expected ${commitmentVector.expectedCommitment}, got ${fixedCommitment}`);
 
   // ---------------------------------------------------------------------
-  // 2. credentialBindingField / credentialBindingHashHex — fixed inputs.
+  // 2. credentialBindingField / credentialBindingHashHex: fixed inputs.
   // ---------------------------------------------------------------------
   const bindingField = await poseidon.credentialBindingField('K7mQ2xP9La', 1);
   const bindingHashHex = poseidon.credentialBindingHashHex('K7mQ2xP9La', 1);
@@ -69,7 +72,7 @@ async function main() {
   check('credentialBindingHashHex is 64 lowercase hex chars', /^[0-9a-f]{64}$/.test(bindingHashHex));
 
   // ---------------------------------------------------------------------
-  // 3. CGPA_AT_LEAST — real proof for a TRUE statement (8.5 >= 8.0) must verify.
+  // 3. CGPA_AT_LEAST: real proof for a TRUE statement (8.5 >= 8.0) must verify.
   // ---------------------------------------------------------------------
   {
     const credBinding = await poseidon.credentialBindingField('GOLDENVEC1', 1);
@@ -94,7 +97,7 @@ async function main() {
   }
 
   // ---------------------------------------------------------------------
-  // 4. CGPA_AT_LEAST — a FALSE statement (7.5 >= 8.0) must fail witness generation,
+  // 4. CGPA_AT_LEAST: a FALSE statement (7.5 >= 8.0) must fail witness generation,
   //    i.e. no proof can be produced for a claim that isn't actually true.
   // ---------------------------------------------------------------------
   {
@@ -119,7 +122,7 @@ async function main() {
   }
 
   // ---------------------------------------------------------------------
-  // 5. QUALIFICATION_MATCH — true statement must verify.
+  // 5. QUALIFICATION_MATCH: true statement must verify.
   // ---------------------------------------------------------------------
   {
     const credBinding = await poseidon.credentialBindingField('GOLDENVEC3', 1);

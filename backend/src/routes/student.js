@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const express = require('express');
 
 const StudentPortalService = require('../services/StudentPortalService');
@@ -63,7 +70,7 @@ router.post('/credential-requests/:id/approve', async (req, res, next) => {
   }
 });
 
-// Additive — read-only "My Profile" tab.
+// Additive: read-only "My Profile" tab.
 router.get('/profile', async (req, res, next) => {
   try {
     sendSuccess(res, await StudentPortalService.getMyProfile(req.auth.studentId));
@@ -72,7 +79,7 @@ router.get('/profile', async (req, res, next) => {
   }
 });
 
-// Additive — see JobService.listPublishedJobsForStudent.
+// Additive: see JobService.listPublishedJobsForStudent.
 router.get('/jobs', async (req, res, next) => {
   try {
     sendSuccess(res, { items: await JobService.listPublishedJobsForStudent(req.auth.studentId) });

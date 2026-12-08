@@ -1,8 +1,15 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const r2 = require('../lib/storage/r2');
 const AppError = require('../utils/AppError');
 
-// student-facing certificate views, always scoped to req.auth.studentId
+// Student-facing certificate views, always scoped to req.auth.studentId
 // (never a client-supplied student id).
 async function listMyCertificates(studentId) {
   const certificates = await prisma.certificates.findMany({
@@ -45,9 +52,9 @@ async function getMyCertificate(studentId, certificateDbId) {
   };
 }
 
-// "view a watermarked WebP of a valid certificate through a private 15-minute
-// R2 URL". Revoked certificates remain visible historically, but their WebP viewer is
-// disabled (same pattern already used identically in VerificationService step 12).
+// Serves a watermarked WebP of a valid certificate through a private 15-minute R2 URL.
+// Revoked certificates remain visible historically, but their WebP viewer is disabled
+// (same pattern already used identically in VerificationService).
 async function getViewImage(studentId, certificateDbId) {
   const certificate = await prisma.certificates.findFirst({ where: { id: certificateDbId, student_id: studentId } });
   if (!certificate) {
@@ -70,9 +77,8 @@ async function getViewImage(studentId, certificateDbId) {
   return { url, expiresInSeconds: 900 };
 }
 
-// Additive — read-only "My Profile" tab. Corrections go
-// through the institution (this student portal has no write path to academic_records),
-// so this only ever reads.
+// Additive: read-only "My Profile" tab. Corrections go through the institution (this
+// student portal has no write path to academic_records), so this only ever reads.
 async function getMyProfile(studentId) {
   const student = await prisma.students.findUnique({ where: { id: studentId } });
   if (!student) {

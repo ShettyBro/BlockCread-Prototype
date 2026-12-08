@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -68,7 +75,7 @@ export function SiteHeader() {
     };
   }, [mobileOpen]);
 
-  // The nav-links list is only reachable through this mobile panel below `sm` — closing
+  // The nav-links list is only reachable through this mobile panel below sm. Closing
   // it on route change (rather than only on link-click) also covers navigation triggered
   // any other way (e.g. browser back) while the panel happens to be open.
   useEffect(() => {

@@ -1,5 +1,12 @@
-// Matches the real, frozen catalog plus confirmed backend additions
-// (RATE_LIMITED, AUTH_TOO_MANY_ATTEMPTS, IDEMPOTENCY_CONFLICT usage, etc.).
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
+// Matches the error codes the backend actually returns (RATE_LIMITED,
+// AUTH_TOO_MANY_ATTEMPTS, IDEMPOTENCY_CONFLICT, etc. included).
 export type ErrorCode =
   | "AUTH_INVALID_CREDENTIALS"
   | "AUTH_SESSION_EXPIRED"
@@ -53,8 +60,8 @@ export type AuthUser = {
   studentId: string | null;
 };
 
-// frozen public verification taxonomy — exactly 9 values, plus ISSUED
-// which only ever appears internally (never returned to an external caller).
+// Public verification taxonomy: exactly 9 values, plus ISSUED which only ever appears
+// internally (never returned to an external caller).
 export type VerificationStatus =
   | "VALID"
   | "MALFORMED_ID"

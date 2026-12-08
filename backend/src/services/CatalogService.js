@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const crypto = require('crypto');
 const prisma = require('../lib/prisma');
 const AppError = require('../utils/AppError');
@@ -11,9 +18,9 @@ function slugCode(name) {
   return `${base}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 }
 
-// Read-only for the prototype ( M2: "write endpoints optional"). Catalog write
-// endpoints are intentionally not implemented — qualification_catalog/course_catalog
-// remain unseeded pending an approved dataset.
+// Read-only for the prototype. Catalog write endpoints are intentionally not
+// implemented: qualification_catalog/course_catalog remain unseeded pending an
+// approved dataset.
 async function listQualifications() {
   return prisma.qualification_catalog.findMany({
     where: { status: 'ACTIVE' },
@@ -35,9 +42,9 @@ async function listSpecializations(courseId) {
   });
 }
 
-// Additive — needed so the certificate editor can bind a
-// DATA_BOUND field to a real credential_field_definitions row (required by
-// trg_validate_template_field_reference) without hardcoding UUIDs in frontend source.
+// Additive: needed so the certificate editor can bind a DATA_BOUND field to a real
+// credential_field_definitions row (required by trg_validate_template_field_reference)
+// without hardcoding UUIDs in frontend source.
 async function listCredentialFields() {
   return prisma.credential_field_definitions.findMany({
     where: { status: 'ACTIVE', allowed_for_template: true },
@@ -45,14 +52,12 @@ async function listCredentialFields() {
   });
 }
 
-// Additive (; CatalogService.js's own original comment
-// documented catalog writes as "intentionally not implemented" for the prototype phase —
-// superseded by explicit real-world need: qualification_id/course_id are NOT NULL
-// foreign keys, so a genuinely free-text "type your own" qualification/course in the UI
-// is only possible if it's first turned into a real catalog row. `name` is UNIQUE, so
-// this is a find-or-create (idempotent by name) rather than a plain insert — two
-// institutions typing the same qualification name reuse one shared row rather than
-// erroring, matching this project's established idempotent-upsert pattern elsewhere.
+// Additive: qualification_id/course_id are NOT NULL foreign keys, so a genuinely
+// free-text "type your own" qualification/course in the UI is only possible if it's
+// first turned into a real catalog row. name is UNIQUE, so this is a find-or-create
+// (idempotent by name) rather than a plain insert: two institutions typing the same
+// qualification name reuse one shared row rather than erroring, matching this
+// project's established idempotent-upsert pattern elsewhere.
 async function findOrCreateQualification(name) {
   const trimmed = String(name || '').trim();
   if (!trimmed) throw new AppError('VALIDATION_ERROR', 'A qualification name is required.', 400);

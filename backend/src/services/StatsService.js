@@ -1,18 +1,24 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 
-// Additive endpoints supporting real (never fabricated) counts on the frontend hero/
-// dashboard.; existing endpoints and their behavior are
-// unchanged — these are pure additions, read-only, no new tables, no schema change.
+// Additive endpoints supporting real (never fabricated) counts on the frontend
+// hero/dashboard. Existing endpoints and their behavior are unchanged: these are pure
+// additions, read-only, no new tables, no schema change.
 
 // "Issued" here means the certificate has actually left DRAFT/GENERATING/FAILED and has
-// (or had) a real signed/anchored version — ISSUED, VALID, and REVOKED all count (a
+// (or had) a real signed/anchored version: ISSUED, VALID, and REVOKED all count (a
 // revoked certificate was still genuinely issued at some point); DRAFT/GENERATING/FAILED
 // do not, since no real credential exists yet (or ever, for FAILED).
 const ISSUED_STATUSES = ['ISSUED', 'VALID', 'REVOKED'];
 
-// Platform-wide, public — no tenant-scoped data, only aggregate counts (no institution
-// name, no student data, nothing already restricts on the public verification
-// endpoint). Safe to expose without authentication for the landing page.
+// Platform-wide, public: no tenant-scoped data, only aggregate counts (no institution
+// name, no student data). Safe to expose without authentication for the landing page.
 async function getPublicStats() {
   const [certificatesIssued, verificationsPerformed, verificationsLast30Days] = await Promise.all([
     prisma.certificates.count({ where: { status: { in: ISSUED_STATUSES } } }),
@@ -22,7 +28,7 @@ async function getPublicStats() {
   return { certificatesIssued, verificationsPerformed, verificationsLast30Days };
 }
 
-// Institution-scoped — req.auth.institutionId only, never a client-supplied institution
+// Institution-scoped: req.auth.institutionId only, never a client-supplied institution
 // ID (same tenant-isolation discipline as every other institution/* route).
 async function getInstitutionStats(institutionId) {
   const [students, certificatesIssued, activeTemplates, versionIds] = await Promise.all([
@@ -31,7 +37,7 @@ async function getInstitutionStats(institutionId) {
     prisma.certificate_templates.count({ where: { institution_id: institutionId, status: 'ACTIVE' } }),
     // certificate_versions' relation to certificates is Prisma-disambiguated with a long
     // auto-generated name (this table has two relations to certificate_versions), so a
-    // single nested-filter count would need that exact generated name — two plain
+    // single nested-filter count would need that exact generated name, so two plain
     // queries here are simpler and don't depend on remembering it.
     prisma.certificate_versions.findMany({
       where: { certificates_certificate_versions_certificate_idTocertificates: { institution_id: institutionId } },

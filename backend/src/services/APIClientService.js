@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const crypto = require('crypto');
 const prisma = require('../lib/prisma');
 const { recordAudit } = require('../lib/audit');
@@ -7,7 +14,7 @@ const AppError = require('../utils/AppError');
 // server-generated, never user-chosen, so there is no rainbow-table/guessing concern
 // that would call for a keyed hash. Deliberately not reusing lib/refreshToken.js's
 // HMAC(JWT_REFRESH_SECRET) helper, which is keyed for a different secret domain
-// (session refresh tokens) — conflating the two would tie API client secrets to that
+// (session refresh tokens); conflating the two would tie API client secrets to that
 // key's rotation lifecycle for no benefit.
 function hashSecret(secret) {
   return crypto.createHash('sha256').update(secret, 'utf8').digest('hex');
@@ -26,10 +33,10 @@ function secretHashesMatch(a, b) {
   return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
 }
 
-// POST /api/v1/admin/api-clients — SUPER_ADMIN only, platform-wide.
+// POST /api/v1/admin/api-clients: SUPER_ADMIN only, platform-wide.
 // trg_validate_api_client_tenant_scope requires exactly one of
 // institution_id/recruiter_id to be set to match tenantScope (or neither for
-// GLOBAL_PLATFORM) — read directly before writing to match it.
+// GLOBAL_PLATFORM); read directly before writing to match it.
 async function createApiClient(
   { applicationName, organizationName, contactName, contactEmail, purpose, tenantScope, institutionId, recruiterId, scopes, expiresAt },
   actorUserId,
@@ -104,9 +111,9 @@ async function createApiClient(
   return { id: client.id, clientId: client.client_id, clientSecret: secret, scopes };
 }
 
-// POST /api/v1/admin/api-clients/:id/rotate-secret — SUPER_ADMIN only.
-// Old secret is immediately invalid (overwritten, not appended) — there is no dual-secret
-// grace window in this prototype.
+// POST /api/v1/admin/api-clients/:id/rotate-secret: SUPER_ADMIN only.
+// Old secret is immediately invalid (overwritten, not appended); there is no
+// dual-secret grace window in this prototype.
 async function rotateSecret(apiClientId, actorUserId, req) {
   const client = await prisma.api_clients.findUnique({ where: { id: apiClientId } });
   if (!client) {
@@ -132,9 +139,9 @@ async function rotateSecret(apiClientId, actorUserId, req) {
 }
 
 // Used by the partner-API Bearer auth middleware (routes/credentials.js): client sends
-// `clientId:clientSecret` and this resolves + verifies it, mirroring authService.login's
-// server-side-only role resolution ( — the client's tenant/scope context
-// always comes from this lookup, never from client-supplied claims).
+// clientId:clientSecret and this resolves + verifies it, mirroring authService.login's
+// server-side-only role resolution. The client's tenant/scope context always comes
+// from this lookup, never from client-supplied claims.
 async function authenticateApiClient(clientId, secret) {
   const client = await prisma.api_clients.findUnique({ where: { client_id: clientId } });
   if (!client || client.status !== 'ACTIVE') {
@@ -153,9 +160,8 @@ async function authenticateApiClient(clientId, secret) {
   return { client, scopes: grantedScopes.map((s) => s.api_scopes.scope) };
 }
 
-// Additive — the admin console could create API clients
-// and rotate their secret, but never actually see the ones that already exist, let alone
-// edit or remove one.
+// Additive: the admin console could create API clients and rotate their secret, but
+// never actually see the ones that already exist, let alone edit or remove one.
 async function listApiClients() {
   const clients = await prisma.api_clients.findMany({
     orderBy: { created_at: 'desc' },
@@ -216,11 +222,12 @@ async function updateApiClient(
   return { id: updated.id, status: updated.status, expiresAt: updated.expires_at };
 }
 
-// A real DELETE, not just a status flip — only actually possible for a client that was
+// A real DELETE, not just a status flip, only actually possible for a client that was
 // never used (api_client_scopes rows are pure join-table rows, always safe to clear
 // first; consent_records/credential_disclosure_events/recruiter_verifications etc. are
-// real activity history and stay ON DELETE RESTRICT, so a client with any of that history
-// can't be hard-deleted — the caller should SUSPEND/REVOKE it via updateApiClient instead).
+// real activity history and stay ON DELETE RESTRICT, so a client with any of that
+// history can't be hard-deleted: the caller should SUSPEND/REVOKE it via
+// updateApiClient instead).
 async function deleteApiClient(apiClientId, actorUserId, req) {
   const client = await prisma.api_clients.findUnique({ where: { id: apiClientId } });
   if (!client) {
@@ -236,7 +243,7 @@ async function deleteApiClient(apiClientId, actorUserId, req) {
     if (err.code === 'P2003') {
       throw new AppError(
         'VALIDATION_ERROR',
-        'This API client has activity history (consent records, credential requests, or verifications) and cannot be deleted — set its status to REVOKED instead.',
+        'This API client has activity history (consent records, credential requests, or verifications) and cannot be deleted. Set its status to REVOKED instead.',
         409,
       );
     }

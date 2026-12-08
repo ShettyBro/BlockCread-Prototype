@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { apiRequest } from "./client";
 
 export type MyCertificate = {
@@ -12,7 +19,7 @@ export type MyCertificate = {
 
 // Matches the real credential_request_status enum. INFORMATION_DELIVERED is what
 // approving actually sets (delivery happens synchronously in the same call, so a
-// separate "APPROVED"-then-"delivered" step never really exists) — the UI still calls
+// separate "APPROVED"-then-"delivered" step never really exists): the UI still calls
 // it "Approved" to the student, since from their side that's exactly what happened.
 export type CredentialRequestStatus =
   | "PENDING_STUDENT"

@@ -1,10 +1,17 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useIsDesktop } from "../hooks/useIsDesktop";
 
 // Product decision: institution and recruiter tooling (login and every portal page) only
 // ever renders on a tablet-or-larger screen. A phone visitor sees this instead, on both
-// the login page and any deep link straight into the portal — never the real form/data.
+// the login page and any deep link straight into the portal: never the real form/data.
 export function DesktopOnlyGate({ children }: { children: ReactNode }) {
   const isDesktop = useIsDesktop();
 

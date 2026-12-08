@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 
 const ENGINE_VERSION = 'v1';
@@ -60,11 +67,11 @@ function evaluateRequirement(requirement, academicRecordVersion, catalogOptionId
   return { ...base, outcome: compare(requirement.operator, academicValue, expected) ? 'PASS' : 'FAIL' };
 }
 
-// Three-valued (Kleene) logic — the design specifies ALL/ANY combination and that any
-// individual UNKNOWN excludes a candidate, but does not give an explicit group-level
-// tri-state truth table. Kleene logic is the standard, principled extension of ALL/ANY
-// to a PASS/FAIL/UNKNOWN domain: for ALL, any FAIL dominates (short-circuits to FAIL)
-// before any UNKNOWN can promote the result; for ANY, any PASS dominates over UNKNOWN.
+// Three-valued (Kleene) logic: any individual UNKNOWN excludes a candidate, but ALL/ANY
+// combination still needs a group-level tri-state rule. Kleene logic is the standard,
+// principled extension of ALL/ANY to a PASS/FAIL/UNKNOWN domain: for ALL, any FAIL
+// dominates (short-circuits to FAIL) before any UNKNOWN can promote the result; for
+// ANY, any PASS dominates over UNKNOWN.
 function combineOutcomes(logic, outcomes) {
   if (logic === 'ALL') {
     if (outcomes.some((o) => o === 'FAIL')) return 'FAIL';
@@ -83,8 +90,8 @@ function outcomeToResult(outcome) {
   return 'UNKNOWN';
 }
 
-// deterministic evaluation for one student against one job. Requires the
-// student to already have a current academic_record_version — eligibility_evaluation_
+// Deterministic evaluation for one student against one job. Requires the student to
+// already have a current academic_record_version: eligibility_evaluation_
 // snapshots.academic_record_version_id is NOT NULL, so a student with no academic
 // record cannot be evaluated at all (naturally excluded, not an UNKNOWN evaluation).
 async function evaluateStudentForJob(job, groups, requirementsByGroup, catalogOptionIdsByRequirement, student) {
@@ -128,9 +135,9 @@ async function evaluateStudentForJob(job, groups, requirementsByGroup, catalogOp
   };
 }
 
-// recalculates eligibility for every student across every institution
-// (recruiters see eligible candidates across institutions), persists an immutable
-// snapshot per evaluation, and upserts the current eligibility_results row.
+// Recalculates eligibility for every student across every institution (recruiters see
+// eligible candidates across institutions), persists an immutable snapshot per
+// evaluation, and upserts the current eligibility_results row.
 async function refreshEligibilityForJob(jobId) {
   const job = await prisma.jobs.findUnique({ where: { id: jobId } });
   if (!job) return { evaluated: 0 };
@@ -160,7 +167,7 @@ async function refreshEligibilityForJob(jobId) {
   let evaluated = 0;
   for (const student of students) {
     const outcome = await evaluateStudentForJob(job, groups, requirementsByGroup, catalogOptionIdsByRequirement, student);
-    if (!outcome) continue; // no academic record yet — not evaluable, silently skipped
+    if (!outcome) continue; // no academic record yet: not evaluable, silently skipped
 
     const snapshot = await prisma.eligibility_evaluation_snapshots.create({
       data: {
@@ -198,14 +205,13 @@ async function refreshEligibilityForJob(jobId) {
   return { evaluated };
 }
 
-// Recruiters never receive student details beyond the eligible list — institution
-// name + student name only, before a credential request.
+// Recruiters never receive student details beyond the eligible list: institution name
+// + student name only, before a credential request.
 //
-// "Active eligibility and new credential requests are allowed only
-// while: status = PUBLISHED AND expires_at > NOW" — a DRAFT or expired job must never
-// surface its eligible-candidate list, to any caller. Found missing entirely during a
-// white-box audit; the underlying evaluation/snapshot machinery is unaffected, this only
-// gates what's returned here.
+// Active eligibility and new credential requests are allowed only while
+// status = PUBLISHED AND expires_at > NOW. A DRAFT or expired job must never surface
+// its eligible-candidate list, to any caller; the underlying evaluation/snapshot
+// machinery is unaffected, this only gates what's returned here.
 async function listEligibleCandidates(jobId, institutionId) {
   const job = await prisma.jobs.findUnique({ where: { id: jobId } });
   if (!job || job.status !== 'PUBLISHED' || !job.expires_at || job.expires_at <= new Date()) {
@@ -222,10 +228,10 @@ async function listEligibleCandidates(jobId, institutionId) {
   });
 
   // Current semester + course are only included on the institutionId-scoped path (the
-  // Placement Officer route above, own-institution staff looking at their own students —
-  // already have full roster access via the Students page) — never on the cross-
-  // institution RECRUITER path, which stays at the minimal name+institution shape the
-  // comment above documents.
+  // Placement Officer route above; own-institution staff looking at their own students
+  // already have full roster access via the Students page), never on the
+  // cross-institution RECRUITER path, which stays at the minimal name+institution
+  // shape the comment above documents.
   let academicByStudentId = new Map();
   if (institutionId && results.length > 0) {
     const academicRecords = await prisma.academic_records.findMany({

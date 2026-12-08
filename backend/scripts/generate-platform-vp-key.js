@@ -1,4 +1,11 @@
 #!/usr/bin/env node
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 // One-time operator script: generates the platform VP signing key
 // (blockcred-vp-v1) and prints the AES-256-GCM encrypted value to set as
 // PLATFORM_VP_PRIVATE_KEY in deployment secrets. Requires INSTITUTION_KEY_ENCRYPTION_KEY

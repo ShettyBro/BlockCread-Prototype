@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const express = require('express');
 
 const StudentService = require('../services/StudentService');
@@ -19,7 +26,7 @@ const router = express.Router();
 
 router.use(authenticate);
 
-// institution identity is always the authenticated user's own institution —
+// Institution identity is always the authenticated user's own institution:
 // every handler below uses req.auth.institutionId, never a client-supplied value.
 
 // Additive endpoint backing real dashboard counts (students/
@@ -70,7 +77,7 @@ router.get(
   },
 );
 
-// Additive — see StudentService.resetStudentPassword.
+// Additive: see StudentService.resetStudentPassword.
 router.post('/students/:id/reset-password', requireRole('ACADEMIC_MANAGER'), async (req, res, next) => {
   try {
     sendSuccess(res, await StudentService.resetStudentPassword(req.auth.institutionId, req.params.id, req.auth.userId, req));
@@ -79,7 +86,7 @@ router.post('/students/:id/reset-password', requireRole('ACADEMIC_MANAGER'), asy
   }
 });
 
-// Additive — see StudentService.setStudentStatus.
+// Additive: see StudentService.setStudentStatus.
 router.post('/students/:id/status', requireRole('ACADEMIC_MANAGER'), async (req, res, next) => {
   try {
     sendSuccess(res, await StudentService.setStudentStatus(req.auth.institutionId, req.params.id, req.body?.status, req.auth.userId, req));
@@ -88,7 +95,7 @@ router.post('/students/:id/status', requireRole('ACADEMIC_MANAGER'), async (req,
   }
 });
 
-// Additive — see StudentService.removeStudent.
+// Additive: see StudentService.removeStudent.
 router.post('/students/:id/remove', requireRole('ACADEMIC_MANAGER'), async (req, res, next) => {
   try {
     sendSuccess(res, await StudentService.removeStudent(req.auth.institutionId, req.params.id, req.auth.userId, req));
@@ -97,8 +104,8 @@ router.post('/students/:id/remove', requireRole('ACADEMIC_MANAGER'), async (req,
   }
 });
 
-// Additive — StudentService.updateStudentContactInfo/
-// updateStudentName already existed with no route ever wired to either.
+// Additive: StudentService.updateStudentContactInfo/updateStudentName already
+// existed with no route ever wired to either.
 router.patch('/students/:id/contact', requireRole('ACADEMIC_MANAGER'), async (req, res, next) => {
   try {
     const { email, phone } = req.body || {};
@@ -129,7 +136,7 @@ router.patch('/students/:id/name', requireRole('ACADEMIC_MANAGER'), async (req, 
   }
 });
 
-// Additive — see AcademicRecordService.getAcademicRecord.
+// Additive: see AcademicRecordService.getAcademicRecord.
 router.get(
   '/students/:id/academic-record',
   requireRole('INSTITUTION_ADMIN', 'ACADEMIC_MANAGER', 'PLACEMENT_OFFICER'),
@@ -177,9 +184,9 @@ router.put(
   },
 );
 
-// Additive — CertificateTypeService already existed fully
-// built (create + list) but had no route anywhere. Same INSTITUTION_ADMIN scope as
-// template/certificate management below.
+// Additive: CertificateTypeService already existed fully built (create + list) but
+// had no route anywhere. Same INSTITUTION_ADMIN scope as template/certificate
+// management below.
 router.post('/certificate-types', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     const result = await CertificateTypeService.createCertificateType(req.auth.institutionId, req.body || {}, req.auth.userId, req);
@@ -212,8 +219,8 @@ router.post('/certificate-types/:id/status', requireRole('INSTITUTION_ADMIN'), a
   }
 });
 
-// exact paths. INSTITUTION_ADMIN only — Academic Manager/Placement Officer
-// cannot issue or revoke, and template/certificate operations are treated the same way.
+// INSTITUTION_ADMIN only: Academic Manager/Placement Officer cannot issue or
+// revoke, and template/certificate operations are treated the same way.
 
 router.post('/templates', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
@@ -224,7 +231,7 @@ router.post('/templates', requireRole('INSTITUTION_ADMIN'), async (req, res, nex
   }
 });
 
-// Additive — see TemplateService.listTemplates/
+// Additive: see TemplateService.listTemplates/
 // getOwnedTemplateWithFields for why (no way to browse or resume a DRAFT before this).
 router.get('/templates', requireRole('INSTITUTION_ADMIN', 'ACADEMIC_MANAGER', 'PLACEMENT_OFFICER'), async (req, res, next) => {
   try {
@@ -250,7 +257,7 @@ router.get('/templates/:id/background-url', requireRole('INSTITUTION_ADMIN'), as
   }
 });
 
-// Additive — see TemplateService.deleteTemplate.
+// Additive: see TemplateService.deleteTemplate.
 router.delete('/templates/:id', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     sendSuccess(res, await TemplateService.deleteTemplate(req.auth.institutionId, req.params.id, req.auth.userId, req));
@@ -259,7 +266,7 @@ router.delete('/templates/:id', requireRole('INSTITUTION_ADMIN'), async (req, re
   }
 });
 
-// Additive — see TemplateService.setTemplateArchived.
+// Additive: see TemplateService.setTemplateArchived.
 router.post('/templates/:id/archive', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     sendSuccess(res, await TemplateService.setTemplateArchived(req.auth.institutionId, req.params.id, true, req.auth.userId, req));
@@ -291,14 +298,11 @@ router.patch('/templates/:id', requireRole('INSTITUTION_ADMIN'), async (req, res
   }
 });
 
-// PNG upload for a template's certificate background — added to
-// resolve a contradiction in the spec between the upload requirement and the
-// frozen endpoint list, which never included it. Raw binary body
-// (Content-Type: image/png), not JSON — express.raw's own `limit` enforces the
-// exact 2 MB cap at the body-parser level, before TemplateService.uploadBackground's own
-// checks even run. Scoped to this one route only; the global express.json limit
-// (app.js) is untouched for every other endpoint since body-parsers are content-type-gated
-// and simply skip a request whose Content-Type they don't own.
+// PNG upload for a template's certificate background. Raw binary body
+// (Content-Type: image/png), not JSON: express.raw's own limit enforces the 2 MB
+// cap at the body-parser level, before TemplateService.uploadBackground's own checks
+// run. Scoped to this route only; the global express.json limit (app.js) is untouched
+// elsewhere since body-parsers are content-type-gated.
 router.post(
   '/templates/:id/background',
   requireRole('INSTITUTION_ADMIN'),
@@ -322,7 +326,7 @@ router.post(
   },
 );
 
-// Additive — see TemplateService.replaceFields for why a
+// Additive: see TemplateService.replaceFields for why a
 // DRAFT template's field layout needed a real update path.
 router.put('/templates/:id/fields', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
@@ -348,8 +352,8 @@ router.post('/templates/:id/activate', requireRole('INSTITUTION_ADMIN'), async (
   }
 });
 
-// Additive — a full A4 preview during template design,
-// before any student/issuance exists. See PreviewService.previewTemplateSample.
+// Additive: a full A4 preview during template design, before any student/issuance
+// exists. See PreviewService.previewTemplateSample.
 router.post('/templates/:id/preview', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     const result = await PreviewService.previewTemplateSample(req.auth.institutionId, req.params.id);
@@ -359,7 +363,7 @@ router.post('/templates/:id/preview', requireRole('INSTITUTION_ADMIN'), async (r
   }
 });
 
-// Additive — see CertificateService.listCertificates.
+// Additive: see CertificateService.listCertificates.
 router.get('/certificates', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     const { studentId, q } = req.query || {};
@@ -369,10 +373,8 @@ router.get('/certificates', requireRole('INSTITUTION_ADMIN'), async (req, res, n
   }
 });
 
-// mandatory preview before real issuance. Creates
-// nothing (no certificate ID, no DB record, no storage upload, no blockchain write) —
-// found missing from the implementation during a release audit; PDFService/WebPService
-// already existed, so this was implementable, not an gap.
+// Mandatory preview before real issuance. Creates nothing: no certificate ID,
+// DB record, storage upload, or blockchain write.
 router.post('/certificates/preview', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     const result = await PreviewService.previewCertificate(req.auth.institutionId, req.body || {});
@@ -398,7 +400,7 @@ router.post('/certificates/issue', requireRole('INSTITUTION_ADMIN'), async (req,
   }
 });
 
-// Additive — see CertificateService.getIssuedCertificateView.
+// Additive: see CertificateService.getIssuedCertificateView.
 router.post('/certificates/:id/view-image', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     sendSuccess(res, await CertificateService.getIssuedCertificateView(req.auth.institutionId, req.params.id));
@@ -407,7 +409,7 @@ router.post('/certificates/:id/view-image', requireRole('INSTITUTION_ADMIN'), as
   }
 });
 
-// Additive — see CertificateService.downloadIssuedCertificatePdf.
+// Additive: see CertificateService.downloadIssuedCertificatePdf.
 // Not a JSON response: sends the raw PDF bytes directly so the browser downloads a real
 // file instead of the client having to base64-decode a JSON payload.
 router.get('/certificates/:id/pdf', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
@@ -421,7 +423,7 @@ router.get('/certificates/:id/pdf', requireRole('INSTITUTION_ADMIN'), async (req
   }
 });
 
-// revocation is permanent — no un-revoke endpoint exists.
+// Revocation is permanent: no un-revoke endpoint exists.
 router.post('/certificates/:id/revoke', requireRole('INSTITUTION_ADMIN'), async (req, res, next) => {
   try {
     const result = await RevocationService.revokeCertificate(

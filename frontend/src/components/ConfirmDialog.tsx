@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 import { useEffect, useRef } from "react";
 import { Button } from "./Button";
 
@@ -11,8 +18,8 @@ export type ConfirmRequest = {
 
 // The one shared confirmation dialog for every consequential action across the app
 // (issuance, revocation, template activation, publishing a job, creating a privileged
-// user, ...) — never a browser confirm()/alert(). `request` is null when nothing is being
-// confirmed; passing a request opens the dialog. `busy` disables both buttons and swaps
+// user, etc.), never a browser confirm()/alert(). request is null when nothing is being
+// confirmed; passing a request opens the dialog. busy disables both buttons and swaps
 // the confirm label to a loading state while the real backend call is in flight.
 export function ConfirmDialog({
   request,

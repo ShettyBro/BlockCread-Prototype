@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Sudeep J Shivashettar. All rights reserved.
+ * Author: Sudeep J Shivashettar
+ * Project: BlockCred - Decentralised Certificate Issuance and Verification System Using Blockchain
+ *
+ * SPDX-License-Identifier: UNLICENSED
+ */
 const prisma = require('../lib/prisma');
 const { recordAudit } = require('../lib/audit');
 const { certIdHashBytes } = require('../lib/crypto/hash');
@@ -9,14 +16,14 @@ const { mapDbConstraintError } = require('../utils/dbError');
 const REVOCABLE_STATUSES = ['ISSUED', 'VALID'];
 const GC_WINDOW_MS = 48 * 60 * 60 * 1000; // gc_after = revoked_at + 48h (DB CHECK also enforces this)
 
-// revocation is permanent — no un-revoke exists anywhere in this
-// codebase. INSTITUTION_ADMIN only.
+// Revocation is permanent: no un-revoke exists anywhere in this codebase.
+// INSTITUTION_ADMIN only.
 async function revokeCertificate(institutionId, certificateId, { reasonCode, reasonText }, actorUserId, req) {
   if (!reasonCode) {
     throw new AppError('VALIDATION_ERROR', 'reasonCode is required.', 400);
   }
   if (!reasonText || !reasonText.trim()) {
-    throw new AppError('VALIDATION_ERROR', 'reasonText is required — explain why this certificate is being revoked.', 400);
+    throw new AppError('VALIDATION_ERROR', 'reasonText is required. Explain why this certificate is being revoked.', 400);
   }
 
   const certificate = await prisma.certificates.findFirst({
@@ -71,23 +78,22 @@ async function revokeCertificate(institutionId, certificateId, { reasonCode, rea
       return revocation;
     });
   } catch (err) {
-    // Found via live testing: an invalid reasonCode (not one of the frozen
-    // revocation_reason_code enum values) previously reached this point unhandled and
-    // produced an opaque 500 — this function never called mapDbConstraintError at all.
+    // An invalid reasonCode (not one of the revocation_reason_code enum values) must
+    // map to a clean 400 rather than an opaque 500.
     const mapped = mapDbConstraintError(err, 'Invalid reasonCode or revocation request.');
     if (mapped) throw mapped;
     throw err;
   }
 
-  // public WebP display is disabled immediately on revocation because
-  // VerificationService already gates WebP delivery on status === 'VALID' — no separate
-  // storage_objects mutation needed for that. schedule the actual deletion of
-  // the IPFS PDF, R2 WebP, and any VC/VP/ZKP caches for gc_after = revoked_at + 48h.
+  // Public WebP display is disabled immediately on revocation because
+  // VerificationService already gates WebP delivery on status === 'VALID': no separate
+  // storage_objects mutation needed for that. Schedules the actual deletion of the
+  // IPFS PDF, R2 WebP, and any VC/VP/ZKP caches for gc_after = revoked_at + 48h.
   await GCService.scheduleRevocationCleanup(version.id, revokedAt);
 
-  // only anchored certificates (blockchain_certificate_records exists)
-  // have anything to revoke on-chain. A certificate that was never anchored (e.g. the
-  // blockchain step failed and was never retried) has nothing to revoke there.
+  // Only anchored certificates (blockchain_certificate_records exists) have anything
+  // to revoke on-chain. A certificate that was never anchored (e.g. the blockchain
+  // step failed and was never retried) has nothing to revoke there.
   const chainRecord = await prisma.blockchain_certificate_records.findUnique({
     where: { certificate_version_id: version.id },
   });
@@ -134,9 +140,9 @@ async function revokeOnChain(institutionId, certificate, version, chainRecord, r
     ]);
   } catch (err) {
     // On-chain revocation failing does not undo the already-committed PostgreSQL
-    // revocation (revocation is permanent regardless) — it's recorded as a
-    // FAILED blockchain_transactions row for operator follow-up, not surfaced as an
-    // error to the caller (the certificate IS revoked; the chain write can be retried
+    // revocation (revocation is permanent regardless). It's recorded as a FAILED
+    // blockchain_transactions row for operator follow-up, not surfaced as an error to
+    // the caller (the certificate IS revoked; the chain write can be retried
     // out-of-band).
     await prisma.$transaction([
       prisma.blockchain_transactions.update({

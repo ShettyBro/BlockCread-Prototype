@@ -1,18 +1,12 @@
 FROM node:24.18.0-bookworm-slim
 
 # Prisma's query engine needs libssl at runtime to talk to PostgreSQL; the bookworm-slim
-# base image doesn't include it, which otherwise produces "Prisma failed to detect the
-# libssl/openssl version to use... Defaulting to openssl-1.1.x" and unreliable behavior
-# (Prisma's own suggested fix). fontconfig + fonts-liberation are for WebPService.js's
-# SVG-based certificate-preview text rendering (sharp/libvips shells out to librsvg,
-# which needs a real installed font to rasterize <text> at all) — the bookworm-slim base
-# has zero fonts installed, so every dynamic text field silently rendered as empty
-# "tofu" glyph boxes at a fixed fallback size (font-size was effectively ignored too,
-# since there was no real font to size against). Liberation Sans/Serif are
-# metric-compatible with Arial/Helvetica and Times New Roman/Georgia respectively — the
-# exact families this project's template editor already offers. PDFService.js's PDF
-# output is unaffected by any of this: PDFKit embeds its own standard-14 font outlines
-# and never depends on system-installed fonts.
+# base image doesn't include it. fontconfig and fonts-liberation are for WebPService.js's
+# SVG-based certificate-preview text rendering (sharp/libvips shells out to librsvg, which
+# needs a real installed font to rasterize text at all). Liberation Sans/Serif are
+# metric-compatible with Arial/Helvetica and Times New Roman/Georgia, the exact families
+# this project's template editor offers. PDFService.js is unaffected: PDFKit embeds its
+# own standard-14 font outlines and never depends on system-installed fonts.
 RUN apt-get update && apt-get install -y --no-install-recommends openssl fontconfig fonts-liberation \
     && fc-cache -f \
     && rm -rf /var/lib/apt/lists/*
@@ -31,21 +25,19 @@ COPY backend/src ./src
 # connect to a database.
 RUN DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder" npx prisma generate
 
-# backend/src/lib/zkp/prover.js locates circuit artifacts by walking 4 directories up
-# from its own location, matching this
-# repo's local layout where circuits/ is a sibling of backend/. Since only backend/src is
-# copied into this image (not the whole repo tree), that same walk from
-# /app/src/lib/zkp lands at the filesystem root, not /app -- so the artifacts must be
-# copied to /circuits/build here, not /app/circuits/build, or proof generation would
-# still fail with ZKP_UNAVAILABLE despite the files being present in the image somewhere.
-# Only the exact 3 files per circuit prover.js/verifier.js read at runtime are tracked in
-# git (see .gitignore) and therefore present in this build context.
+# backend/src/lib/zkp/prover.js locates circuit artifacts by walking 4 directories up from
+# its own location, matching this repo's local layout where circuits/ is a sibling of
+# backend/. Only backend/src is copied into this image, so that same walk from
+# /app/src/lib/zkp lands at the filesystem root, not /app. The artifacts must be copied to
+# /circuits/build here, not /app/circuits/build, or proof generation fails with
+# ZKP_UNAVAILABLE despite the files being present in the image. Only the exact 3 files per
+# circuit that prover.js/verifier.js read at runtime are tracked in git (see .gitignore).
 COPY circuits/build /circuits/build
 
-# Build-time integrity gate: fails the build (not just at runtime) if any ZKP artifact is
-# missing, empty, or doesn't match its recorded SHA-256 —
-# catching a bad artifact/build-context problem here instead of silently shipping a
-# broken image that only fails once someone actually requests a proof.
+# Build-time integrity gate: fails the build, not just at runtime, if any ZKP artifact is
+# missing, empty, or doesn't match its recorded SHA-256. This catches a bad artifact or
+# build-context problem here instead of shipping an image that only fails once someone
+# actually requests a proof.
 RUN set -e; \
     for pair in \
       "cgpa_at_least/circuit.wasm:8a920c073a8564f56cf8bff7370ff950775e348cb2bd7e6bd54a2adff6eb9683" \
@@ -72,10 +64,10 @@ RUN set -e; \
     done; \
     echo "All 15 ZKP circuit artifacts present and hash-verified."
 
-# The node:*-bookworm-slim base image ships a pre-created, unprivileged `node` user
-# (uid/gid 1000) specifically for this purpose. Running as root inside the container is
-# unnecessary privilege the process never needs — switching here is a pure hardening
-# step with no effect on application behavior.
+# The node:*-bookworm-slim base image ships a pre-created, unprivileged node user
+# (uid/gid 1000) for this purpose. Running as root inside the container is unnecessary
+# privilege the process never needs; switching here is a pure hardening step with no
+# effect on application behavior.
 RUN chown -R node:node /app /circuits
 USER node
 
@@ -88,5 +80,4 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD node -e "fetch('http://localhost:'+(process.env.PORT||3000)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-CMD ["node", "src/index.js"]
-# fix deploymnet 
+CMD ["node", "src/index.js"] 
