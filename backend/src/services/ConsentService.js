@@ -329,12 +329,39 @@ async function approveCredentialRequest(studentId, requestId, { approvedClaims, 
     throw new AppError('VALIDATION_ERROR', 'Student has no currently VALID certificate to share.', 400);
   }
 
-  // Pre-generated so it can be handed to ZKPService below (which requires a real
-  // consentRecordId up front) before the consent_records row itself is actually created
-  // further down in the transaction: same client-generated-id pattern used elsewhere in
-  // this codebase (e.g. AcademicRecordService) to avoid a create-then-reference ordering
-  // problem.
+  // trg_validate_consent_claim_sets checks every claim key here against
+  // credential_field_definitions, which only catalogs real certificate/snapshot-backed
+  // fields. SKILLS is deliberately not one of those (see the comment on disclosedValues
+  // below), so it has to be dropped from the two arrays this specific trigger reads; the
+  // full claim set (SKILLS included) still lives untouched on credential_requests, which
+  // has no such "known field" check, and in the delivered payload below.
+  const consentRecordClaims = (arr) => arr.filter((c) => c !== 'SKILLS');
+
+  // consent_records has to exist, committed, with status GRANTED before
+  // generateProveOnlyProofs runs: ZKPService's own zkp_requests insert is guarded by
+  // trg_validate_zkp_authorization_context, which requires a matching GRANTED
+  // consent_records row for the consent_record_id it's given. Creating this row only
+  // after the ZKP step (as a later step in the one $transaction below) meant that row
+  // never existed yet when the trigger ran, so every "prove only" claim silently came
+  // back satisfied: false -- not because the predicate was false, but because the
+  // referenced consent didn't exist yet. Created standalone, ahead of time, specifically
+  // so ZKPService has something real to point at.
   const consentRecordId = crypto.randomUUID();
+  const consent = await prisma.consent_records.create({
+    data: {
+      id: consentRecordId,
+      credential_request_id: request.id,
+      student_id: studentId,
+      recruiter_user_id: request.recruiter_user_id,
+      purpose: request.purpose || 'Recruiter credential request',
+      requested_claims: consentRecordClaims(request.requested_claims),
+      requested_proofs: request.requested_proofs,
+      approved_claims: consentRecordClaims(finalApprovedClaims),
+      approved_proofs: finalApprovedProofs,
+      status: 'GRANTED',
+      granted_at: new Date(),
+    },
+  });
 
   const disclosedValues = {};
   for (const claim of finalApprovedClaims) {
@@ -393,22 +420,8 @@ async function approveCredentialRequest(studentId, requestId, { approvedClaims, 
       },
     });
 
-    const consent = await tx.consent_records.create({
-      data: {
-        id: consentRecordId,
-        credential_request_id: request.id,
-        student_id: studentId,
-        recruiter_user_id: request.recruiter_user_id,
-        purpose: request.purpose || 'Recruiter credential request',
-        requested_claims: request.requested_claims,
-        requested_proofs: request.requested_proofs,
-        approved_claims: finalApprovedClaims,
-        approved_proofs: finalApprovedProofs,
-        status: 'GRANTED',
-        granted_at: new Date(),
-      },
-    });
-
+    // consent_records was already created above (ahead of the ZKP step, see comment
+    // there) -- nothing left to do with it here except reference its id.
     await tx.credential_disclosure_events.create({
       data: {
         consent_record_id: consent.id,
