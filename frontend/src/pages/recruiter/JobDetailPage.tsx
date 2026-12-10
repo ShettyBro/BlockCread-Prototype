@@ -142,6 +142,16 @@ export default function JobDetailPage() {
   // list, so resolving the name here needs no extra endpoint and no backend change.
   const studentNameById = new Map(eligible.map((c) => [c.studentId, c.studentName]));
 
+  // requests is already ordered newest-first (ConsentService.listRecruiterCredentialRequests),
+  // so the first match per student here is their latest request. Clicking "Request
+  // details" previously gave no visible feedback at all once it finished -- the button
+  // just reverted to its original label, so a successful send looked identical to
+  // nothing having happened. That's what was producing repeated duplicate requests.
+  const latestRequestByStudent = new Map<string, CredentialRequestRow>();
+  for (const r of requests) {
+    if (!latestRequestByStudent.has(r.student_id)) latestRequestByStudent.set(r.student_id, r);
+  }
+
   if (!job) {
     return (
       <PortalLayout roleLabel="Recruiter" displayName={user?.displayName ?? ""} navItems={NAV} title="Job posting">
@@ -226,17 +236,25 @@ export default function JobDetailPage() {
         {eligible.length === 0 ? (
           <p className="p-4 text-sm text-ink-faint">No eligible candidates yet — refresh after publishing.</p>
         ) : (
-          eligible.map((c) => (
-            <div key={c.studentId} className="flex items-center justify-between border-b p-4 text-sm last:border-0" style={{ borderColor: "var(--border)" }}>
-              <div>
-                <p>{c.studentName}</p>
-                <p className="text-xs text-ink-faint">{c.institutionName}</p>
+          eligible.map((c) => {
+            const existing = latestRequestByStudent.get(c.studentId);
+            return (
+              <div key={c.studentId} className="flex items-center justify-between border-b p-4 text-sm last:border-0" style={{ borderColor: "var(--border)" }}>
+                <div>
+                  <p>{c.studentName}</p>
+                  <p className="text-xs text-ink-faint">{c.institutionName}</p>
+                  {existing && (
+                    <p className="mt-1 text-[11px] font-medium" style={{ color: STATUS_TONE[existing.status] }}>
+                      Already requested — {existing.status.replace("_", " ")}
+                    </p>
+                  )}
+                </div>
+                <Button size="sm" variant="secondary" onClick={() => handleRequestCredentials(c.studentId)} disabled={requesting === c.studentId}>
+                  {requesting === c.studentId ? "Sending…" : existing ? "Request again" : "Request details"}
+                </Button>
               </div>
-              <Button size="sm" variant="secondary" onClick={() => handleRequestCredentials(c.studentId)} disabled={requesting === c.studentId}>
-                {requesting === c.studentId ? "Sending…" : "Request details"}
-              </Button>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
 
