@@ -50,6 +50,7 @@ export type CircuitIdentifier =
 export type CredentialRequestRow = {
   id: string;
   job_id: string | null;
+  student_id: string;
   status: "PENDING_STUDENT" | "APPROVED" | "REJECTED" | "EXPIRED";
   requested_claims: string[];
   requested_proofs: string[];

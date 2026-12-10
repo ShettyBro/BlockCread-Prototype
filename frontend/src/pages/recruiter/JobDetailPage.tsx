@@ -136,6 +136,12 @@ export default function JobDetailPage() {
     }
   }
 
+  // Eligible-candidates is the only recruiter-facing endpoint that returns a
+  // student's display name; credential_requests rows carry only student_id. Every
+  // request on this page was sent to someone drawn from this same job's eligible
+  // list, so resolving the name here needs no extra endpoint and no backend change.
+  const studentNameById = new Map(eligible.map((c) => [c.studentId, c.studentName]));
+
   if (!job) {
     return (
       <PortalLayout roleLabel="Recruiter" displayName={user?.displayName ?? ""} navItems={NAV} title="Job posting">
@@ -239,7 +245,15 @@ export default function JobDetailPage() {
         {requests.length === 0 ? (
           <p className="rounded-2xl border p-4 text-sm text-ink-faint" style={{ borderColor: "var(--border)" }}>Nothing sent yet.</p>
         ) : (
-          requests.map((r) => <RequestRow key={r.id} request={r} qualifications={qualifications} onError={setError} />)
+          requests.map((r) => (
+            <RequestRow
+              key={r.id}
+              request={r}
+              qualifications={qualifications}
+              onError={setError}
+              studentName={studentNameById.get(r.student_id)}
+            />
+          ))
         )}
       </div>
 
@@ -330,10 +344,12 @@ function RequestRow({
   request,
   qualifications,
   onError,
+  studentName,
 }: {
   request: CredentialRequestRow;
   qualifications: CatalogItem[];
   onError: (msg: string) => void;
+  studentName?: string;
 }) {
   const [receivedOpen, setReceivedOpen] = useState(false);
   const [received, setReceived] = useState<Record<string, unknown> | null>(null);
@@ -408,10 +424,16 @@ function RequestRow({
     <div className="rounded-2xl border p-4 text-sm" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p>{request.purpose ?? "Credential request"}</p>
-          <p className="font-mono text-[11px] text-ink-faint">{request.id}</p>
+          <p className="font-display text-base">{studentName ?? "Unknown candidate"}</p>
+          <p className="text-xs text-ink-muted">{request.purpose ?? "Credential request"}</p>
+          <p className="mt-0.5 font-mono text-[11px] text-ink-faint">{request.id}</p>
         </div>
-        <span className="text-xs font-medium" style={{ color: STATUS_TONE[request.status] }}>{request.status.replace("_", " ")}</span>
+        <span
+          className="rounded-full px-2.5 py-1 text-[11px] font-medium"
+          style={{ color: STATUS_TONE[request.status], background: "var(--surface-raised)", border: `1px solid ${STATUS_TONE[request.status]}` }}
+        >
+          {request.status.replace("_", " ")}
+        </span>
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
